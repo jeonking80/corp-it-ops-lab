@@ -147,7 +147,11 @@ function Invoke-MaskCheck {
     $awsKeyPattern = '\bAKIA[0-9A-Z]{16}\b'
     $webhookPattern = 'https://(?:hooks\.slack\.com/services/[A-Za-z0-9/_-]+|discord(?:app)?\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+)'
     $wgKeyPattern = '(?i)\b(?:PrivateKey|PresharedKey)\s*=\s*(?!<|YOUR_|REPLACE_|REDACTED|EXAMPLE|MASKED|\*+)[A-Za-z0-9+/=]{20,}'
-    $passwordAssignPattern = '(?i)(?:^|[\s,;{"''$])(?:[A-Za-z0-9_]*?(?:password|passwd|pwd))["'']?\s*[:=]\s*["'']?(?!<|YOUR_|REPLACE_|REDACTED|EXAMPLE|MASKED|\$|Read-Host|\*+|__|null\b|true\b|false\b)[A-Za-z0-9!@#$%^&*_+\-=]{4,}["'']?'
+    $placeholderLookahead = '(?!<|YOUR_|REPLACE_|REDACTED|EXAMPLE|MASKED|\$|\*+|__|null\b|true\b|false\b)'
+    $cmdletLookahead = '(?!(?:Get|Set|New|Read|ConvertTo|ConvertFrom|Import|Export|Invoke|Resolve|Test|Select|Find|Join|Split|Format|Out|Write)-[A-Za-z]+\b)'
+    $quotedSecret = '(?:"' + $placeholderLookahead + '[^"\r\n]{4,}"|''' + $placeholderLookahead + '[^''\r\n]{4,}'')'
+    $unquotedSecret = $placeholderLookahead + $cmdletLookahead + '[A-Za-z0-9!@#$%^&*_+\-=]{4,}'
+    $passwordAssignPattern = '(?i)(?:^|[\s,;{"''$])(?:[A-Za-z0-9_]*?(?:password|passwd|pwd))["'']?\s*[:=]\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
     $ipv4Regex = '(?<![0-9.])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?![0-9.])'
 
     $findings = New-Object System.Collections.Generic.List[PSCustomObject]
