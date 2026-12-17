@@ -91,6 +91,21 @@ Describe 'Invoke-MaskCheck' {
         @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' }).Count | Should -Be 9
     }
 
+    It 'inspects second and subsequent ConvertTo-SecureString calls on the same line (R-05)' {
+        $leakyMulti = '$a = ConvertTo-SecureString $env:PASS -AsPlainText -Force; $b = ConvertTo-SecureString ' + "'LabPass123!'" + ' -AsPlainText -Force'
+        $safeMulti = '$a = ConvertTo-SecureString $env:PASS -AsPlainText -Force; $b = ConvertTo-SecureString $env:PASS2 -Key (Get-Content ''C:\key.bin'')'
+
+        $leakyFile = Join-Path -Path $script:TempDir -ChildPath 'multi_leaky.ps1'
+        Set-Content -LiteralPath $leakyFile -Value $leakyMulti
+        $safeFile = Join-Path -Path $script:TempDir -ChildPath 'multi_safe.ps1'
+        Set-Content -LiteralPath $safeFile -Value $safeMulti
+
+        $res = Invoke-MaskCheck -TargetPath $script:TempDir
+        $flagged = @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' })
+        $flagged.Count | Should -Be 1
+        $flagged[0].File | Should -Be $leakyFile
+    }
+
     It 'scans hidden files such as .env.example and .github while still skipping .git' {
         $dotEnv = Join-Path -Path $script:TempDir -ChildPath '.env.example'
         Set-Content -LiteralPath $dotEnv -Value 'PUBLIC_ENDPOINT=211.45.67.89'

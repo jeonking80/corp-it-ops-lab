@@ -8,6 +8,8 @@ BeforeAll {
 
     . (Join-Path $script:RepoRoot 'phase2-full/scripts/retention_helper.ps1')
     . (Join-Path $script:RepoRoot 'phase2-full/scripts/disk_check_pull.ps1')
+    . (Join-Path $script:RepoRoot 'phase2-full/scripts/backup_pull.ps1')
+    . (Join-Path $script:RepoRoot 'phase2-full/scripts/backup_mssql.ps1')
     . (Join-Path $PSScriptRoot 'test_connectivity.ps1')
     . (Join-Path $script:RepoRoot 'tools/mask_check.ps1')
 }
@@ -68,7 +70,7 @@ Describe 'Phase 2 Firewall Matrix (fw_test_matrix.csv)' {
         $script:MatrixRows = @(Import-Csv -LiteralPath $script:MatrixPath)
     }
 
-    It 'contains at least 45 unique valid test cases' {
+    It 'contains at least 45 unique valid test cases with stage classification' {
         $script:MatrixRows.Count | Should -BeGreaterOrEqual 45
         $ids = @($script:MatrixRows | ForEach-Object { $_.case_id })
         ($ids | Select-Object -Unique).Count | Should -Be $script:MatrixRows.Count
@@ -80,16 +82,23 @@ Describe 'Phase 2 Firewall Matrix (fw_test_matrix.csv)' {
             $row.dst | Should -Not -BeNullOrEmpty
             $row.proto | Should -BeIn @('TCP', 'UDP', 'ICMP')
             $row.expected | Should -BeIn @('ALLOW', 'DENY')
+            $row.stage | Should -BeIn @('M2_BASE', 'M3_SVC')
         }
     }
 
-    It 'includes all 6 mandatory segmentation test cases' {
+    It 'includes all 6 mandatory cases, 7 VLAN gateway ICMP rows, BK WinRM to DC, and admin_vpn DNS' {
         @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'HQ_CORP' -and $_.dst -eq '10.10.20.20' -and $_.port -eq '445' -and $_.expected -eq 'ALLOW' }).Count | Should -BeGreaterOrEqual 1
         @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'HQ_CORP' -and $_.dst -eq '10.10.25.10' -and $_.port -eq '1433' -and $_.expected -eq 'DENY' }).Count | Should -BeGreaterOrEqual 1
         @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'SRV' -and $_.dst -eq '10.10.25.10' -and $_.port -eq '1433' -and $_.expected -eq 'ALLOW' }).Count | Should -BeGreaterOrEqual 1
         @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'SRV' -and $_.dst -eq '10.10.40.100' -and $_.port -eq '4840' -and $_.expected -eq 'ALLOW' }).Count | Should -BeGreaterOrEqual 1
         @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'SRV' -and $_.dst -like '10.10.10.*' -and $_.expected -eq 'DENY' }).Count | Should -BeGreaterOrEqual 1
         @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'GUEST_WIFI' -and ($_.dst -like '10.10.20.*' -or $_.dst -like '10.10.10.*') -and $_.expected -eq 'DENY' }).Count | Should -BeGreaterOrEqual 2
+
+        foreach ($gwIp in @('10.10.10.1', '10.10.20.1', '10.10.25.1', '10.10.30.1', '10.10.40.1', '10.10.50.1', '10.10.60.1')) {
+            @($script:MatrixRows | Where-Object { $_.dst -eq $gwIp -and $_.proto -eq 'ICMP' -and $_.expected -eq 'ALLOW' -and $_.stage -eq 'M2_BASE' }).Count | Should -BeGreaterOrEqual 1
+        }
+        @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'MGMT' -and $_.src_host -eq '10.10.10.20' -and $_.dst -eq '10.10.20.10' -and $_.port -eq '5985' -and $_.expected -eq 'ALLOW' }).Count | Should -BeGreaterOrEqual 1
+        @($script:MatrixRows | Where-Object { $_.src_vlan -eq 'WG_VPN' -and $_.src_host -eq '10.10.99.2' -and $_.dst -eq '10.10.20.10' -and $_.port -eq '53' -and $_.expected -eq 'ALLOW' }).Count | Should -BeGreaterOrEqual 1
     }
 }
 
@@ -136,7 +145,69 @@ Describe 'Backup Retention Helper (Get-BackupRetentionPlan)' {
     }
 }
 
-Describe 'Pull Disk Threshold Helper (Get-DiskAlertStatus)' {
+Describe 'Backup Completion Marker Isolation (R-03)' {
+    BeforeEach {
+        $script:BackupTempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("p2_bk_" + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path (Join-Path $script:BackupTempRoot 'Daily') -Force | Out-Null
+    }
+
+    AfterEach {
+        if (Test-Path -LiteralPath $script:BackupTempRoot) {
+            Remove-Item -LiteralPath $script:BackupTempRoot -Recurse -Force
+        }
+    }
+
+    It 'excludes incomplete share snapshots without .backup_complete.json from retention eviction (backup_pull)' {
+        $dailyDir = Join-Path $script:BackupTempRoot 'Daily'
+        $baseDate = [datetime]'2026-12-01T02:00:00'
+
+        # 8 complete snapshots + 6 newer incomplete snapshots
+        for ($d = 0; $d -lt 8; $d++) {
+            $snapName = $baseDate.AddDays($d).ToString('yyyyMMdd-HHmmss')
+            $snapPath = Join-Path $dailyDir $snapName
+            New-Item -ItemType Directory -Path $snapPath -Force | Out-Null
+            @{ status = 'COMPLETE' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $snapPath '.backup_complete.json') -Encoding UTF8
+        }
+        for ($f = 10; $f -lt 16; $f++) {
+            $failName = $baseDate.AddDays($f).ToString('yyyyMMdd-HHmmss')
+            $failPath = Join-Path $dailyDir $failName
+            New-Item -ItemType Directory -Path $failPath -Force | Out-Null
+            @{ status = 'INCOMPLETE' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $failPath '.backup_incomplete.json') -Encoding UTF8
+        }
+
+        $found = Get-ExistingSnapshotItem -RootPath $script:BackupTempRoot
+        $found.Count | Should -Be 8
+
+        $plan = Get-BackupRetentionPlan -BackupItems $found -KeepDaily 7 -KeepWeekly 4
+        $plan.Keep.Count | Should -Be 7
+        $plan.Remove.Count | Should -Be 1
+        $plan.Remove[0].Name | Should -Be '20261201-020000'
+    }
+
+    It 'excludes unmarked .bak and .partial files from SQL retention eviction (backup_mssql)' {
+        $dailyDir = Join-Path $script:BackupTempRoot 'Daily'
+        $baseDate = [datetime]'2026-12-01T03:00:00'
+
+        for ($d = 0; $d -lt 8; $d++) {
+            $ts = $baseDate.AddDays($d).ToString('yyyyMMdd-HHmmss')
+            $bakPath = Join-Path $dailyDir "QC_Trace_Lab_full_${ts}.bak"
+            Set-Content -LiteralPath $bakPath -Value 'complete' -Encoding ASCII
+            @{ status = 'COMPLETE' } | ConvertTo-Json | Set-Content -LiteralPath "${bakPath}.complete.json" -Encoding UTF8
+        }
+        Set-Content -LiteralPath (Join-Path $dailyDir 'QC_Trace_Lab_full_20261215-030000.bak') -Value 'unmarked' -Encoding ASCII
+        Set-Content -LiteralPath (Join-Path $dailyDir 'QC_Trace_Lab_full_20261216-030000.bak.partial') -Value 'partial' -Encoding ASCII
+
+        $found = Get-ExistingSqlSnapshot -RootPath $script:BackupTempRoot
+        $found.Count | Should -Be 8
+
+        $plan = Get-BackupRetentionPlan -BackupItems $found -KeepDaily 7 -KeepWeekly 4
+        $plan.Keep.Count | Should -Be 7
+        $plan.Remove.Count | Should -Be 1
+        $plan.Remove[0].Name | Should -Be 'QC_Trace_Lab_full_20261201-030000.bak'
+    }
+}
+
+Describe 'Pull Disk Threshold & CollectorHost Helper (Get-DiskAlertStatus / Get-DefaultDiskTarget)' {
     It 'classifies OK, WARN, and CRIT boundaries accurately' {
         Get-DiskAlertStatus -UsedPercent 79.9 | Should -Be 'OK'
         Get-DiskAlertStatus -UsedPercent 80.0 | Should -Be 'WARN'
@@ -150,10 +221,24 @@ Describe 'Pull Disk Threshold Helper (Get-DiskAlertStatus)' {
         Get-DiskAlertStatus -UsedPercent 75.0 -WarnPercent 75 -CritPercent 85 | Should -Be 'WARN'
         Get-DiskAlertStatus -UsedPercent 85.0 -WarnPercent 75 -CritPercent 85 | Should -Be 'CRIT'
     }
+
+    It 'assigns appropriate Local vs LocalLinux probes per CollectorHost (R-07)' {
+        $bkTargets = Get-DefaultDiskTarget -CollectorHost 'CORP-BK-01'
+        ($bkTargets | Where-Object { $_.Host -eq 'CORP-BK-01' }).OsType | Should -Be 'Local'
+        ($bkTargets | Where-Object { $_.Host -eq 'CORP-MGMT-DOCKER' }).OsType | Should -Be 'Linux'
+
+        $kumaTargets = Get-DefaultDiskTarget -CollectorHost 'CORP-MGMT-DOCKER'
+        ($kumaTargets | Where-Object { $_.Host -eq 'CORP-MGMT-DOCKER' }).OsType | Should -Be 'LocalLinux'
+        ($kumaTargets | Where-Object { $_.Host -eq 'CORP-BK-01' }).OsType | Should -Be 'Windows'
+    }
 }
 
-Describe 'Connectivity Matrix Comparison Helper (Compare-MatrixRowResult)' {
-    It 'evaluates ALLOW/DENY PASS and FAIL outcomes correctly' {
+Describe 'Connectivity Matrix Helpers (Compare-MatrixRowResult / Select-MatrixRow)' {
+    BeforeAll {
+        $script:LoadedMatrix = @(Import-Csv -LiteralPath $script:MatrixPath)
+    }
+
+    It 'evaluates ALLOW, DENY, and REFUSED outcomes accurately (R-01)' {
         $passAllow = Compare-MatrixRowResult -Expected 'ALLOW' -Actual 'ALLOW'
         $passAllow.Passed | Should -BeTrue
         $passAllow.Status | Should -Be 'PASS'
@@ -162,13 +247,38 @@ Describe 'Connectivity Matrix Comparison Helper (Compare-MatrixRowResult)' {
         $passDeny.Passed | Should -BeTrue
         $passDeny.Status | Should -Be 'PASS'
 
-        $failAllow = Compare-MatrixRowResult -Expected 'ALLOW' -Actual 'DENY'
-        $failAllow.Passed | Should -BeFalse
-        $failAllow.Status | Should -Be 'FAIL'
+        $failRefusedOnDeny = Compare-MatrixRowResult -Expected 'DENY' -Actual 'REFUSED'
+        $failRefusedOnDeny.Passed | Should -BeFalse
+        $failRefusedOnDeny.Status | Should -Be 'FAIL'
 
-        $failDeny = Compare-MatrixRowResult -Expected 'DENY' -Actual 'ALLOW'
-        $failDeny.Passed | Should -BeFalse
-        $failDeny.Status | Should -Be 'FAIL'
+        $failRefusedOnAllow = Compare-MatrixRowResult -Expected 'ALLOW' -Actual 'REFUSED'
+        $failRefusedOnAllow.Passed | Should -BeFalse
+        $failRefusedOnAllow.Status | Should -Be 'FAIL'
+    }
+
+    It 'requires -SourceHost when filtered VLAN has multiple source hosts (R-02)' {
+        {
+            Select-MatrixRow -Rows $script:LoadedMatrix -SourceVlan 'WG_VPN' -SkipHostIpCheck
+        } | Should -Throw '*Multiple src_host*'
+
+        $salesOnly = Select-MatrixRow -Rows $script:LoadedMatrix -SourceVlan 'WG_VPN' -SourceHost '10.10.99.10' -SkipHostIpCheck
+        @($salesOnly | ForEach-Object { $_.src_host } | Select-Object -Unique) | Should -Be @('10.10.99.10')
+
+        $adminOnly = Select-MatrixRow -Rows $script:LoadedMatrix -SourceVlan 'WG_VPN' -SourceHost '10.10.99.2' -SkipHostIpCheck
+        @($adminOnly | Where-Object { $_.port -eq '53' -and $_.expected -eq 'ALLOW' }).Count | Should -Be 1
+        @($adminOnly | Where-Object { $_.port -eq '3389' -and $_.expected -eq 'ALLOW' }).Count | Should -Be 1
+    }
+
+    It 'validates local IPv4 host match unless -SkipHostIpCheck is set and filters Stage (R-01, R-02)' {
+        {
+            Select-MatrixRow -Rows $script:LoadedMatrix -SourceVlan 'HQ_CORP' -LocalIpAddresses @('10.10.99.10')
+        } | Should -Throw '*Source host mismatch*'
+
+        $hqBase = Select-MatrixRow -Rows $script:LoadedMatrix -SourceVlan 'HQ_CORP' -Stage 'M2_BASE' -LocalIpAddresses @('10.10.30.100')
+        $hqBase.Count | Should -BeGreaterOrEqual 1
+        foreach ($r in $hqBase) {
+            $r.stage | Should -Be 'M2_BASE'
+        }
     }
 }
 

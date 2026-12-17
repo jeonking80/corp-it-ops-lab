@@ -90,6 +90,23 @@ function Resolve-NormalizedPath {
     return $normalized.ToLowerInvariant()
 }
 
+function ConvertTo-MappedGenericNtfsMask {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [int]$RawMask
+    )
+
+    # Windows NTFS RtlMapGenericMask mapping using 64-bit literals for Windows PowerShell 5.1+ compatibility
+    [int64]$u = ([int64]$RawMask) -band 0xFFFFFFFFL
+    [int64]$mapped = $u -band 0x0FFFFFFFL
+    if (($u -band 0x10000000L) -ne 0) { $mapped = $mapped -bor 0x001F01FFL } # GENERIC_ALL -> FullControl
+    if (($u -band 0x80000000L) -ne 0) { $mapped = $mapped -bor 0x00120089L } # GENERIC_READ
+    if (($u -band 0x40000000L) -ne 0) { $mapped = $mapped -bor 0x00120116L } # GENERIC_WRITE
+    if (($u -band 0x20000000L) -ne 0) { $mapped = $mapped -bor 0x001200A0L } # GENERIC_EXECUTE
+    return [int]($mapped -band (-bnot 0x00100000L))
+}
+
 function ConvertTo-NormalizedNtfsMask {
     [CmdletBinding()]
     param(
@@ -99,16 +116,19 @@ function ConvertTo-NormalizedNtfsMask {
 
     $syncBit = [int][System.Security.AccessControl.FileSystemRights]::Synchronize
     $rawInt = 0
-    if ([int]::TryParse($RightsText.Trim(), [ref]$rawInt)) {
-        return ($rawInt -band (-bnot $syncBit))
+    if (-not [int]::TryParse($RightsText.Trim(), [ref]$rawInt)) {
+        try {
+            $parsed = [System.Security.AccessControl.FileSystemRights]$RightsText
+            $rawInt = [int]$parsed
+        } catch {
+            return $null
+        }
     }
 
-    try {
-        $parsed = [System.Security.AccessControl.FileSystemRights]$RightsText
-        return (([int]$parsed) -band (-bnot $syncBit))
-    } catch {
-        return $null
+    if (($rawInt -band (-268435456)) -ne 0) {
+        return (ConvertTo-MappedGenericNtfsMask -RawMask $rawInt)
     }
+    return ($rawInt -band (-bnot $syncBit))
 }
 
 function Get-SmbRightRank {
@@ -138,20 +158,6 @@ function Test-AceAppliesToFolder {
         return $true
     }
     return ([string]$propInfo.Value -notmatch '(?i)\bInheritOnly\b')
-}
-
-function Test-IsGenericNtfsMask {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)]
-        [string]$RightsText
-    )
-
-    $rawInt = 0
-    if ([int]::TryParse($RightsText.Trim(), [ref]$rawInt)) {
-        return (($rawInt -band (-268435456)) -ne 0)
-    }
-    return $false
 }
 
 function Compare-ShareAclState {
@@ -343,12 +349,9 @@ function Compare-ShareAclState {
             }
         }
 
-        # Check non-generic InheritOnly ACEs so extra child-only grants cannot hide excess rights while ignoring generic Windows pairs (Item H)
+        # Map and verify every InheritOnly ACE (including Windows generic high-bit masks) so excessive child grants cannot bypass detection (R-04)
         foreach ($ioAce in $inheritOnlyAces) {
             $ioRightsText = [string]$ioAce.FileSystemRights
-            if (Test-IsGenericNtfsMask -RightsText $ioRightsText) {
-                continue
-            }
             $ioMask = ConvertTo-NormalizedNtfsMask -RightsText $ioRightsText
             if (($null -eq $ioMask) -or (($ioMask -band (-bnot $expectedMask)) -ne 0)) {
                 $mismatches.Add([PSCustomObject]@{

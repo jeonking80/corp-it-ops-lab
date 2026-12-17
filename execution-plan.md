@@ -64,19 +64,19 @@
 
 ### `M2` — Phase 2 네트워크 세그멘테이션 (`P2-01` ~ `P2-04`, `WO-04`)
 
-1. **저장소 선작성:** `phase2-full/docs/topology.md`, `firewall-rules.md`(OPNsense 입력 순서), `tests/fw_test_matrix.csv`(약 45~55건), `test_connectivity.ps1`/`.sh`, `WO-04.md`.
-2. **로컬 구축·검증 (`WO-04`):** Hyper-V WAN 스위치(`CORP-WAN-NAT`) + VLAN 트렁크 스위치(`CORP-LAB-TRUNK`, `10/20/25/30/40/50/60`), OPNsense(`CORP-FW-01`, Gen 2 **Secure Boot Off**) 8 인터페이스 + DHCP + 인터페이스별 IN 규칙(Default Deny + 로그), WAN 측 WireGuard Split Tunnel(`sales_vpn`, `admin_vpn`), 경량 Linux VM VLAN 전환으로 매트릭스 100% 통과 검증 후 `config.masked.xml` 커밋.
+1. **저장소 선작성:** `phase2-full/docs/topology.md`, `firewall-rules.md`(OPNsense 입력 순서), `tests/fw_test_matrix.csv`, `test_connectivity.ps1`/`.sh`, `WO-04.md`.
+2. **로컬 구축·검증 (`WO-04` → `WO-05` Step 6):** Hyper-V WAN 스위치(`CORP-WAN-NAT`) + VLAN 트렁크 스위치(`CORP-LAB-TRUNK`, `10/20/25/30/40/50/60`), OPNsense(`CORP-FW-01`, Gen 2 **Secure Boot Off**) 8 인터페이스 + DHCP + 인터페이스별 IN 규칙(게이트웨이 ICMP 포함, Default Deny + 로그), WAN 측 WireGuard Split Tunnel(`sales_vpn`, `admin_vpn`), 경량 Linux VM VLAN 전환으로 **`M2_BASE` 1차 검증 통과** 후 `config.masked.xml` 커밋(서비스 의존 `M3_SVC` 케이스는 `WO-05` 완료 시 `-Stage ALL`로 최종 통과).
 
 ### `M3` — Phase 2 AD·파일서버·권한·감사 (`P2-05` ~ `P2-09`, `WO-05`)
 
 1. **저장소 선작성:** `phase2-full/scripts/setup_shares.ps1`, `expected_acl.json`(7개 보안 그룹·7개 공유폴더), `enable_hr_audit.ps1`, `WO-05.md`.
-2. **로컬 구축·검증 (`WO-05`):** `CORP-DC-01`(`corp.internal`) 승격, `FS-01`/`DB-01`/`PC-001` 도메인 가입(**`CORP-BK-01`은 `MGMT → DC` 규칙 준수를 위해 도메인 비가입 유지**), 기본 GPO + `gpresult /r`, `G_IT` 일상 계정 vs `Domain Admin` 분리, `HR_Finance` SACL 감사 이벤트(`4663`/`4670`) 확인, `SRV → YARD_OT:4840` OPC UA 허용·역방향 차단 검증.
+2. **로컬 구축·검증 (`WO-05`):** `CORP-DC-01`(`corp.internal`) 승격, `FS-01`/`DB-01`/`PC-001` 도메인 가입(**`CORP-BK-01`은 `MGMT → DC` 규칙 준수를 위해 도메인 비가입 유지**), 기본 GPO + `gpresult /r`, `G_IT` 일상 계정 vs `Domain Admin` 분리, `HR_Finance` SACL 감사 이벤트(`4663`/`4670`) 확인, `SRV → YARD_OT:4840` OPC UA 허용·역방향 차단 및 방화벽 전체 매트릭스(`-Stage ALL`) 최종 통과.
 
 ### `M4` — Phase 2 모니터링·백업 (`P2-10` ~ `P2-13`, `WO-06` 전반)
 
 1. **저장소 선작성:** `disk_check_pull.ps1`, `backup_pull.ps1`, `backup_mssql.ps1`, 보존 회전(일일 7·주간 4) Pester 단위 테스트, `WO-06.md`.
-2. **구현 유의사항 (`P2-12`):** `CORP-BK-01`(도메인 비가입)에서 `CORP\svc_backup` 자격 증명으로 원격 SMB `robocopy /B /COPYALL` 수행 시 관리자 공유 권한 및 `SeBackupPrivilege` 제약이 발생할 수 있으므로, **WinRM(`5985`) 원격 `icacls /save` 실행 + SMB(`445`) Pull 인출을 연계**하는 방식으로 안전하게 구현합니다.
-3. **로컬 검증:** Uptime Kuma(`VLAN 10`) Webhook 알림, `SRV → MGMT` 차단 상태에서 Pull 디스크 점검·백업 1회 정상 종료(선택: `rclone crypt` 오프사이트 전송).
+2. **구현 유의사항 (`P2-12`):** `CORP-BK-01`(도메인 비가입)에서 `CORP\svc_backup` 자격 증명으로 원격 SMB `robocopy /B /COPYALL` 수행 시 관리자 공유 권한 및 `SeBackupPrivilege` 제약이 발생할 수 있으므로, **WinRM(`5985`) 원격 `icacls /save` 실행 + SMB(`445`) Pull 인출을 연계**하고 실행당 타임스탬프 전체 스냅샷(`.backup_complete.json` 완료 마커 기준 일일 7/주간 4 회전) 방식으로 구현합니다.
+3. **로컬 검증:** Uptime Kuma(`VLAN 10`) Webhook 알림, `SRV → MGMT` 차단 상태에서 `CORP-BK-01` Pull 디스크 점검·파일/DB 백업(검증 후 원격 스테이징 `.bak` 자동 정리) 1회 정상 종료(선택: `rclone crypt` 오프사이트 전송).
 
 ### `M5` — Phase 2 DR 리허설 (`P2-14` ~ `P2-16`, `WO-06` 후반)
 

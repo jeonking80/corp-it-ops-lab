@@ -4,9 +4,9 @@
 
 .DESCRIPTION
     도메인 비가입 백업 서버(CORP-BK-01, 10.10.10.20)에서 WinRM(5985)을 통해 CORP-FS-01에
-    icacls /save 스냅샷 생성을 요청하고, SMB(445)로 7개 공유 폴더를 Pull 방식(robocopy)으로 복제합니다.
-    retention_helper.ps1의 Get-BackupRetentionPlan을 사용해 Daily 7 / Weekly 4 보존 주기를 적용하고
-    결과를 JSON 로그로 기록합니다.
+    icacls /save 스냅샷 생성을 요청하고, SMB(445)로 7개 공유 폴더를 Pull 방식(robocopy /MIR)으로 복제합니다.
+    홈랩 DR-01 단일 폴더 복원 단순성과 무결성을 위해 실행당 독립 타임스탬프 전체 스냅샷을 저장하며,
+    완료 마커(.backup_complete.json)가 확인된 스냅샷만 retention_helper.ps1 기반 Daily 7 / Weekly 4 보존 대상에 포함합니다.
 
 .PARAMETER SourceHost
     백업 원본 파일 서버 IP 또는 호스트명입니다. 기본값은 10.10.20.20(CORP-FS-01)입니다.
@@ -130,6 +130,20 @@ function Get-ExistingSnapshotItem {
             continue
         }
         foreach ($dir in (Get-ChildItem -LiteralPath $tierDir -Directory)) {
+            $markerPath = Join-Path $dir.FullName '.backup_complete.json'
+            if (-not (Test-Path -LiteralPath $markerPath)) {
+                continue
+            }
+            try {
+                $marker = Get-Content -LiteralPath $markerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                if ($marker.status -ne 'COMPLETE') {
+                    continue
+                }
+            }
+            catch {
+                continue
+            }
+
             $parsedDate = $dir.CreationTime
             if ($dir.Name -match '^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$') {
                 $parsedDate = [datetime]::ParseExact($dir.Name, 'yyyyMMdd-HHmmss', [System.Globalization.CultureInfo]::InvariantCulture)
@@ -253,6 +267,31 @@ function Invoke-SharePullBackup {
             if ($driveMounted) {
                 Remove-PSDrive -Name $driveName -Force -ErrorAction SilentlyContinue
             }
+        }
+    }
+
+    if (-not $hasError) {
+        $completeMarker = Join-Path $snapshotDir '.backup_complete.json'
+        $markerObj = [PSCustomObject]@{
+            status     = 'COMPLETE'
+            tier       = $BackupTier
+            timestamp  = (Get-Date).ToString('o')
+            shareCount = $Shares.Count
+            shares     = @($Shares)
+        }
+        if ($PSCmdlet.ShouldProcess($completeMarker, 'Mark pull backup snapshot COMPLETE')) {
+            $markerObj | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $completeMarker -Encoding UTF8
+        }
+    }
+    else {
+        $incompleteMarker = Join-Path $snapshotDir '.backup_incomplete.json'
+        $markerObj = [PSCustomObject]@{
+            status    = 'INCOMPLETE'
+            tier      = $BackupTier
+            timestamp = (Get-Date).ToString('o')
+        }
+        if ($PSCmdlet.ShouldProcess($incompleteMarker, 'Mark pull backup snapshot INCOMPLETE')) {
+            $markerObj | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $incompleteMarker -Encoding UTF8
         }
     }
 

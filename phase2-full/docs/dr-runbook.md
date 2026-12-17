@@ -13,15 +13,16 @@
 - **장애 주입 (측정 시작 `T0`):**
   - `CORP-FS-01`에서 테스트 파일이 포함된 `D:\Shares\CAD_Release` 또는 `D:\Shares\Sales_Quotes` 내부 파일 삭제 및 임의 권한 훼손 (또는 테스트 폴더 삭제).
 - **복구 절차 (`CORP-BK-01` 및 `CORP-FS-01`):**
-  1. `CORP-BK-01`에서 최신 정상 백업 세트(`D:\Backups\Files\Daily\<최신>\`) 확인.
-  2. `robocopy` 또는 관리자 세션으로 삭제된 파일을 `\\CORP-FS-01\D$\Shares\<Share>`로 복원 (`robocopy "<BackupPath>" "\\CORP-FS-01\D$\Shares\<Share>" /E /R:2 /W:5`).
-  3. `CORP-FS-01`에서 백업 시 저장된 `acl_<Share>.txt`를 **상위 폴더(`D:\Shares`) 기준**으로 복원:
+  1. `CORP-BK-01`에서 `.backup_complete.json` 완료 마커가 있는 최신 정상 타임스탬프 전체 스냅샷(`D:\Backups\Files\Daily\<최신>\`) 확인.
+  2. `robocopy` 또는 관리자 세션으로 삭제된 파일을 `\\CORP-FS-01\D$\Shares\<Share>`로 복원 (`robocopy "D:\Backups\Files\Daily\<최신>\<Share>" "\\CORP-FS-01\D$\Shares\<Share>" /E /R:2 /W:5`).
+  3. **`CORP-BK-01`의 ACL 스냅샷 파일(`D:\Backups\Files\Daily\<최신>\_acl\acl_<Share>.txt`)을 `CORP-FS-01`의 `C:\BackupStaging\acl_<Share>.txt`로 복사.**
+  4. `CORP-FS-01`에서 복사한 `acl_<Share>.txt`를 **상위 폴더(`D:\Shares`) 기준**으로 복원:
 
      ```powershell
      icacls "D:\Shares" /restore "C:\BackupStaging\acl_CAD_Release.txt"
      ```
 
-  4. `CORP-FS-01`에서 백업 시점 `icacls "D:\Shares\<Share>"` 출력과 복원 후 출력 비교 + `prod01` 계정 열람/쓰기 제한 이중 검증. (**측정 종료 `T_end`**)
+  5. `CORP-FS-01`에서 백업 시점 `icacls "D:\Shares\<Share>"` 출력과 복원 후 출력 비교 + `prod01` 계정 열람/쓰기 제한 이중 검증. (**측정 종료 `T_end`**)
 - **완료 기준:** 파일 내용 복원 완료, `icacls` 출력이 백업 시점과 일치, 실측 RTO 기록.
 
 ---

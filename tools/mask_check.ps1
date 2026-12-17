@@ -112,35 +112,40 @@ function Test-HasPlaintextSecureStringLiteral {
         return $false
     }
 
-    if (($Line -notmatch '(?i)\bConvertTo-SecureString\b') -or ($Line -notmatch '(?i)-AsPlainText\b')) {
+    if ($Line -notmatch '(?i)\bConvertTo-SecureString\b') {
         return $false
     }
 
-    $idx = $Line.IndexOf('ConvertTo-SecureString', [System.StringComparison]::OrdinalIgnoreCase)
-    if ($idx -lt 0) {
-        return $false
-    }
+    $cmdMatches = [regex]::Matches($Line, '(?i)\bConvertTo-SecureString\b')
+    foreach ($cmdMatch in $cmdMatches) {
+        $rawTail = $Line.Substring($cmdMatch.Index + $cmdMatch.Length)
+        $inSingle = $false
+        $inDouble = $false
+        $endPos = $rawTail.Length
+        for ($i = 0; $i -lt $rawTail.Length; $i++) {
+            $ch = $rawTail[$i]
+            if ($ch -eq "'" -and -not $inDouble) {
+                $inSingle = -not $inSingle
+            } elseif ($ch -eq '"' -and -not $inSingle) {
+                $inDouble = -not $inDouble
+            } elseif ((-not $inSingle) -and (-not $inDouble) -and ($ch -eq ';' -or $ch -eq '|' -or $ch -eq '#')) {
+                $endPos = $i
+                break
+            }
+        }
 
-    $rawTail = $Line.Substring($idx + 'ConvertTo-SecureString'.Length)
-    $inSingle = $false
-    $inDouble = $false
-    $endPos = $rawTail.Length
-    for ($i = 0; $i -lt $rawTail.Length; $i++) {
-        $ch = $rawTail[$i]
-        if ($ch -eq "'" -and -not $inDouble) {
-            $inSingle = -not $inSingle
-        } elseif ($ch -eq '"' -and -not $inSingle) {
-            $inDouble = -not $inDouble
-        } elseif ((-not $inSingle) -and (-not $inDouble) -and ($ch -eq ';' -or $ch -eq '|' -or $ch -eq '#')) {
-            $endPos = $i
-            break
+        $segment = $rawTail.Substring(0, $endPos)
+        if ($segment -notmatch '(?i)-AsPlainText\b') {
+            continue
+        }
+        $segment = [regex]::Replace($segment, '\([^()]*\)', ' ')
+        $segment = [regex]::Replace($segment, '(?i)-(?!String\b|AsPlainText\b|Force\b)[A-Za-z]+\s+(?:"[^"]*"|''[^'']*'')', ' ')
+        if ($segment -match $QuotedSecretPattern) {
+            return $true
         }
     }
 
-    $segment = $rawTail.Substring(0, $endPos)
-    $segment = [regex]::Replace($segment, '\([^()]*\)', ' ')
-    $segment = [regex]::Replace($segment, '(?i)-(?!String\b|AsPlainText\b|Force\b)[A-Za-z]+\s+(?:"[^"]*"|''[^'']*'')', ' ')
-    return ($segment -match $QuotedSecretPattern)
+    return $false
 }
 
 function Invoke-MaskCheck {

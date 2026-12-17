@@ -41,6 +41,12 @@
 .PARAMETER KeepWeekly
     유지할 주간 DB 백업 본수입니다. 기본값은 4입니다.
 
+.PARAMETER KeepRemoteStaging
+    Pull 모드에서 SHA-256 검증 완료 후 CORP-DB-01 원격 스테이징 .bak 파일을 삭제하지 않고 유지합니다(기본값: 검증 후 자동 삭제).
+
+.PARAMETER KeepLocalStaging
+    LocalBackup 모드 실행 시 D:\SQLBackups 스테이징 폴더에 유지할 최근 백업 파일 최대 개수입니다. 기본값은 3입니다.
+
 .PARAMETER WebhookUrl
     백업 실패 시 알림을 보낼 Webhook URL입니다(선택).
 
@@ -70,6 +76,9 @@ param(
     [int]$KeepDaily = 7,
     [ValidateRange(1, 365)]
     [int]$KeepWeekly = 4,
+    [switch]$KeepRemoteStaging,
+    [ValidateRange(1, 30)]
+    [int]$KeepLocalStaging = 3,
     [string]$WebhookUrl,
     [string]$LogDir
 )
@@ -93,7 +102,10 @@ function Invoke-LocalSqlBackup {
         [string]$DbName,
 
         [Parameter(Mandatory)]
-        [string]$StagingPath
+        [string]$StagingPath,
+
+        [ValidateRange(1, 30)]
+        [int]$StagingRetention = 3
     )
 
     if (-not (Test-Path -LiteralPath $StagingPath)) {
@@ -120,6 +132,14 @@ function Invoke-LocalSqlBackup {
         $verifyOut = & sqlcmd.exe -S $InstanceName -E -b -Q $tsqlVerify 2>&1
         if ($LASTEXITCODE -ne 0) {
             throw "sqlcmd RESTORE VERIFYONLY failed (exit=$LASTEXITCODE): $($verifyOut -join ' ')"
+        }
+
+        $existingLocalBaks = @(
+            Get-ChildItem -LiteralPath $StagingPath -Filter "${DbName}_full_*.bak" -File |
+                Sort-Object -Property LastWriteTime -Descending
+        )
+        for ($i = $StagingRetention; $i -lt $existingLocalBaks.Count; $i++) {
+            Remove-Item -LiteralPath $existingLocalBaks[$i].FullName -Force -ErrorAction SilentlyContinue
         }
     }
 
@@ -148,6 +168,20 @@ function Get-ExistingSqlSnapshot {
             continue
         }
         foreach ($file in (Get-ChildItem -LiteralPath $tierDir -Filter '*.bak' -File)) {
+            $sidecarPath = "$($file.FullName).complete.json"
+            if (-not (Test-Path -LiteralPath $sidecarPath)) {
+                continue
+            }
+            try {
+                $sidecar = Get-Content -LiteralPath $sidecarPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                if ($sidecar.status -ne 'COMPLETE') {
+                    continue
+                }
+            }
+            catch {
+                continue
+            }
+
             $parsedDate = $file.CreationTime
             if ($file.Name -match '_(\d{8}-\d{6})\.bak$') {
                 $parsedDate = [datetime]::ParseExact($Matches[1], 'yyyyMMdd-HHmmss', [System.Globalization.CultureInfo]::InvariantCulture)
@@ -193,19 +227,22 @@ function Invoke-PullSqlBackup {
 
         [int]$DailyRetention = 7,
 
-        [int]$WeeklyRetention = 4
+        [int]$WeeklyRetention = 4,
+
+        [switch]$PreserveRemoteStaging
     )
 
     if (-not $PSCmdlet.ShouldProcess($RemoteDbHost, "Trigger remote SQL FULL backup for '$DbName' over WinRM")) {
         return [PSCustomObject]@{
-            databaseName = $DbName
-            bakFileName  = $null
-            localBakPath = $null
-            sha256       = $null
-            sizeBytes    = 0
-            keptCount    = 0
-            prunedFiles  = @()
-            verified     = $false
+            databaseName         = $DbName
+            bakFileName          = $null
+            localBakPath         = $null
+            sha256               = $null
+            sizeBytes            = 0
+            keptCount            = 0
+            prunedFiles          = @()
+            remoteStagingCleaned = $false
+            verified             = $false
         }
     }
 
@@ -243,6 +280,8 @@ function Invoke-PullSqlBackup {
         New-Item -ItemType Directory -Path $tierDir -Force | Out-Null
     }
     $localBakPath = Join-Path $tierDir $remoteResult.fileName
+    $localPartialPath = "${localBakPath}.partial"
+    $localSidecarPath = "${localBakPath}.complete.json"
     $remoteUncShare = "\\$RemoteDbHost\$ShareName"
     $driveName = 'CorpSqlBk'
     $shareMounted = $false
@@ -255,16 +294,44 @@ function Invoke-PullSqlBackup {
             New-PSDrive -Name $driveName -PSProvider FileSystem -Root $remoteUncShare -Credential $AccessCredential -ErrorAction Stop | Out-Null
             $shareMounted = $true
 
-            Copy-Item -LiteralPath (Join-Path "${driveName}:" $remoteResult.fileName) -Destination $localBakPath -Force
-            $localHash = (Get-FileHash -LiteralPath $localBakPath -Algorithm SHA256).Hash
+            Copy-Item -LiteralPath (Join-Path "${driveName}:" $remoteResult.fileName) -Destination $localPartialPath -Force
+            $localHash = (Get-FileHash -LiteralPath $localPartialPath -Algorithm SHA256).Hash
             if ($localHash -ne $remoteResult.sha256) {
                 throw "SHA256 mismatch after SMB copy! Expected=$($remoteResult.sha256), Actual=$localHash"
             }
+
+            Move-Item -LiteralPath $localPartialPath -Destination $localBakPath -Force
+            $sidecarObj = [PSCustomObject]@{
+                status       = 'COMPLETE'
+                databaseName = $DbName
+                sha256       = $remoteResult.sha256
+                timestamp    = (Get-Date).ToString('o')
+            }
+            $sidecarObj | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath $localSidecarPath -Encoding UTF8
         }
+    }
+    catch {
+        if (Test-Path -LiteralPath $localPartialPath) {
+            Remove-Item -LiteralPath $localPartialPath -Force -ErrorAction SilentlyContinue
+        }
+        throw
     }
     finally {
         if ($shareMounted) {
             Remove-PSDrive -Name $driveName -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    $remoteCleaned = $false
+    if (-not $PreserveRemoteStaging) {
+        if ($PSCmdlet.ShouldProcess($remoteResult.fullPath, "Remove verified remote SQL staging file on '$RemoteDbHost'")) {
+            Invoke-Command -ComputerName $RemoteDbHost -Credential $AccessCredential -Authentication Negotiate -ScriptBlock {
+                $remoteFile = $args[0]
+                if (Test-Path -LiteralPath $remoteFile) {
+                    Remove-Item -LiteralPath $remoteFile -Force -ErrorAction Stop
+                }
+            } -ArgumentList $remoteResult.fullPath
+            $remoteCleaned = $true
         }
     }
 
@@ -274,19 +341,24 @@ function Invoke-PullSqlBackup {
     foreach ($oldItem in $plan.Remove) {
         if ($PSCmdlet.ShouldProcess($oldItem.Path, "Prune expired $($oldItem.Tier) MSSQL backup")) {
             Remove-Item -LiteralPath $oldItem.Path -Force
+            $oldSidecar = "$($oldItem.Path).complete.json"
+            if (Test-Path -LiteralPath $oldSidecar) {
+                Remove-Item -LiteralPath $oldSidecar -Force -ErrorAction SilentlyContinue
+            }
             $pruned.Add($oldItem.Path)
         }
     }
 
     [PSCustomObject]@{
-        databaseName = $DbName
-        bakFileName  = $remoteResult.fileName
-        localBakPath = $localBakPath
-        sha256       = $remoteResult.sha256
-        sizeBytes    = $remoteResult.sizeBytes
-        keptCount    = $plan.Keep.Count
-        prunedFiles  = $pruned.ToArray()
-        verified     = $true
+        databaseName         = $DbName
+        bakFileName          = $remoteResult.fileName
+        localBakPath         = $localBakPath
+        sha256               = $remoteResult.sha256
+        sizeBytes            = $remoteResult.sizeBytes
+        keptCount            = $plan.Keep.Count
+        prunedFiles          = $pruned.ToArray()
+        remoteStagingCleaned = $remoteCleaned
+        verified             = $true
     }
 }
 
@@ -303,7 +375,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         $detail = $null
 
         if ($Mode -eq 'LocalBackup') {
-            $detail = Invoke-LocalSqlBackup -InstanceName $SqlInstance -DbName $DatabaseName -StagingPath $LocalStagingDir
+            $detail = Invoke-LocalSqlBackup -InstanceName $SqlInstance -DbName $DatabaseName -StagingPath $LocalStagingDir -StagingRetention $KeepLocalStaging
         }
         else {
             if ($null -eq $Credential) {
@@ -319,7 +391,8 @@ if ($MyInvocation.InvocationName -ne '.') {
                 -BackupTier $Tier `
                 -AccessCredential $Credential `
                 -DailyRetention $KeepDaily `
-                -WeeklyRetention $KeepWeekly
+                -WeeklyRetention $KeepWeekly `
+                -PreserveRemoteStaging:$KeepRemoteStaging
         }
 
         $logFile = Join-Path $LogDir ("backup_mssql_{0}_{1}.json" -f $Mode.ToLowerInvariant(), $ts)
