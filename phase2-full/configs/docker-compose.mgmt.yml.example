@@ -1,0 +1,25 @@
+# Management Docker Compose Example for CORP-MGMT-DOCKER (VLAN 10: 10.10.10.15)
+# Copy to docker-compose.yml on the Ubuntu MGMT VM and start with:
+#   docker compose up -d
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: corp-uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+    environment:
+      - TZ=Asia/Seoul
+    healthcheck:
+      test: ["CMD-SHELL", "node extra/healthcheck.js || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  uptime_kuma_data:
+    driver: local

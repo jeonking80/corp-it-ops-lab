@@ -1,0 +1,15 @@
+# WireGuard Client Profile Example - IT Administrator
+# Copy to admin_vpn.conf (gitignored) and replace placeholders after generating OPNsense peer keys.
+# Purpose: Admin access to MGMT (VLAN 10), SRV (VLAN 20), and SRV_DB (VLAN 25) via UDP 51820.
+
+[Interface]
+PrivateKey = <REDACTED>
+Address = 10.10.99.2/32
+DNS = 10.10.20.10
+
+[Peer]
+PublicKey = <SERVER_PUBLIC_KEY>
+PresharedKey = <REDACTED>
+AllowedIPs = 10.10.10.0/24, 10.10.20.0/24, 10.10.25.0/24
+Endpoint = <WAN_IP_OR_HOST>:51820
+PersistentKeepalive = 25

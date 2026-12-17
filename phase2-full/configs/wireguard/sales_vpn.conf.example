@@ -1,0 +1,15 @@
+# WireGuard Client Profile Example - External Sales (Split Tunnel)
+# Copy to sales_vpn.conf (gitignored) and replace placeholders after generating OPNsense peer keys.
+# Purpose: Restricted remote access ONLY to VLAN 20 (SRV: ERP/MES/File Server) via UDP 51820.
+
+[Interface]
+PrivateKey = <REDACTED>
+Address = 10.10.99.10/32
+DNS = 10.10.20.10
+
+[Peer]
+PublicKey = <SERVER_PUBLIC_KEY>
+PresharedKey = <REDACTED>
+AllowedIPs = 10.10.20.0/24
+Endpoint = <WAN_IP_OR_HOST>:51820
+PersistentKeepalive = 25

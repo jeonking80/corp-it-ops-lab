@@ -20,7 +20,10 @@
 ### 1.2 Hyper-V 적용 및 RAM 배분 계획
 
 - **Phase 1 (`CORP-P1-NAT`):** Hyper-V Internal 스위치 + `New-NetNat` (`10.10.30.0/24`, 게이트웨이 `10.10.30.1`), `CORP-PC-001` Windows 11 Pro 설치 시 Secure Boot 및 가상 TPM(`Set-VMKeyProtector`, `Enable-VMTPM`) 활성화.
-- **Phase 2 (VLAN 802.1Q):** Hyper-V 가상 스위치에서 `Set-VMNetworkAdapterVlan -Trunk`(OPNsense) 및 `-Access -VlanId <ID>`(각 구역 VM) 구성으로 개발계획서 `P2-01`의 VLAN 트렁킹 요구를 대체 수행.
+- **Phase 2 (OPNsense + VLAN 802.1Q):**
+  - **OPNsense VM (`CORP-FW-01`):** Hyper-V 2세대(Gen 2)로 생성 시 **Secure Boot 비활성화 필수**(`Set-VMFirmware -VMName "CORP-FW-01" -EnableSecureBoot Off`). vNIC 2개 구성 — `WAN`은 외부/호스트 NAT 스위치(`CORP-WAN-NAT`)에 연결(인터넷 및 WireGuard UDP `51820` 수신), `LAN`은 VLAN 트렁크 스위치(`CORP-LAB-TRUNK`, `Set-VMNetworkAdapterVlan -Trunk -AllowedVlanIdList "10,20,25,30,40,50,60" -NativeVlanId 1`)에 연결.
+  - **구역 VM 접속:** 각 구역 VM은 `CORP-LAB-TRUNK`에 연결해 `Set-VMNetworkAdapterVlan -Access -VlanId <ID>`로 VLAN 분리 (`P2-01` 대체 수행).
+  - **WireGuard 테스트 피어:** `sales_vpn`(`10.10.99.10/32`) 및 `admin_vpn`(`10.10.99.2/32`) 클라이언트는 OPNsense WAN 측(호스트 Windows 11 PC 또는 `CORP-WAN-NAT`에 연결된 도메인 비가입 테스트 VM)에 배치.
 - **Phase 2 전체 동시 기동 RAM 배분 (약 21~29GB / 48GB):**
   - `OPNsense`: 2GB · `CORP-DC-01`: 3~4GB · `CORP-FS-01`: 3~4GB · `CORP-DB-01`(SQL Server 2022): 4~6GB · `CORP-BK-01`: 2~4GB · `CORP-PC-001`: 4GB · `Docker 호스트`(Uptime Kuma 등): 2~4GB · `경량 Linux 테스트 VM`(VLAN 전환 검증): 1GB
 
@@ -42,7 +45,7 @@
 
 1. **사전 확인 (로컬):** `D:`/`E:` SSD 여부 확인(`Get-PhysicalDisk`), Windows Server 2022/2025 평가판·Windows 10/11 Pro·OPNsense·SQL Server 2022 Developer ISO 확보, 평가판 설치일 기록.
 2. **저장소 골격·CI (저장소):** `phase1-mvp/`, `phase2-full/`, `tools/` 구조 생성, `.gitignore`, `.markdownlint.json`, `.github/workflows/lint.yml`(`ps-lint`, `md-lint`, `secret-scan`, `mask-check`), `tools/mask_check.ps1` + `mask_check.Tests.ps1`, 루트 `README.md` 초안, 본 `execution-plan.md` 작성.
-3. **완료 기준:** CI 4개 잡(`PSScriptAnalyzer`, `Pester`, `markdownlint-cli`, `gitleaks`, `mask_check.ps1`) 전원 통과.
+3. **완료 기준:** CI 4개 잡(`ps-lint`[PSScriptAnalyzer + Pester], `md-lint`[markdownlint-cli], `secret-scan`[gitleaks], `mask-check`[`mask_check.ps1`]) 전원 통과.
 
 ### `M1` — Phase 1 MVP (`P1-01` ~ `P1-10`, PR #3 + 실기·패키징 PR)
 
@@ -61,19 +64,19 @@
 
 ### `M2` — Phase 2 네트워크 세그멘테이션 (`P2-01` ~ `P2-04`, `WO-04`)
 
-1. **저장소 선작성:** `phase2-full/docs/topology.md`, `firewall-rules.md`(OPNsense 입력 순서), `tests/fw_test_matrix.csv`(약 45~55건), `test_connectivity.ps1`/`.sh`, `WO-04.md`.
-2. **로컬 구축·검증 (`WO-04`):** Hyper-V VLAN 스위치(`10/20/25/30/40/50/60`), OPNsense 8 인터페이스 + DHCP + 인터페이스별 IN 규칙(Default Deny + 로그), WireGuard Split Tunnel(`sales_vpn`, `admin_vpn`), 경량 Linux VM VLAN 전환으로 매트릭스 100% 통과 검증 후 `config.masked.xml` 커밋.
+1. **저장소 선작성:** `phase2-full/docs/topology.md`, `firewall-rules.md`(OPNsense 입력 순서), `tests/fw_test_matrix.csv`, `test_connectivity.ps1`/`.sh`, `WO-04.md`.
+2. **로컬 구축·검증 (`WO-04` → `WO-05` Step 6):** Hyper-V WAN 스위치(`CORP-WAN-NAT`) + VLAN 트렁크 스위치(`CORP-LAB-TRUNK`, `10/20/25/30/40/50/60`), OPNsense(`CORP-FW-01`, Gen 2 **Secure Boot Off**) 8 인터페이스 + DHCP + 인터페이스별 IN 규칙(게이트웨이 ICMP 포함, Default Deny + 로그), WAN 측 WireGuard Split Tunnel(`sales_vpn`, `admin_vpn`), 경량 Linux VM VLAN 전환으로 **`M2_BASE` 1차 검증 통과** 후 `config.masked.xml` 커밋(서비스 의존 `M3_SVC` 케이스는 `WO-05` 완료 시 `-Stage ALL`로 최종 통과).
 
 ### `M3` — Phase 2 AD·파일서버·권한·감사 (`P2-05` ~ `P2-09`, `WO-05`)
 
 1. **저장소 선작성:** `phase2-full/scripts/setup_shares.ps1`, `expected_acl.json`(7개 보안 그룹·7개 공유폴더), `enable_hr_audit.ps1`, `WO-05.md`.
-2. **로컬 구축·검증 (`WO-05`):** `CORP-DC-01`(`corp.internal`) 승격, `FS-01`/`DB-01`/`PC-001` 도메인 가입(**`CORP-BK-01`은 `MGMT → DC` 규칙 준수를 위해 도메인 비가입 유지**), 기본 GPO + `gpresult /r`, `G_IT` 일상 계정 vs `Domain Admin` 분리, `HR_Finance` SACL 감사 이벤트(`4663`/`4670`) 확인, `SRV → YARD_OT:4840` OPC UA 허용·역방향 차단 검증.
+2. **로컬 구축·검증 (`WO-05`):** `CORP-DC-01`(`corp.internal`) 승격, `FS-01`/`DB-01`/`PC-001` 도메인 가입(**`CORP-BK-01`은 `MGMT → DC` 규칙 준수를 위해 도메인 비가입 유지**), 기본 GPO + `gpresult /r`, `G_IT` 일상 계정 vs `Domain Admin` 분리, `HR_Finance` SACL 감사 이벤트(`4663`/`4670`) 확인, `SRV → YARD_OT:4840` OPC UA 허용·역방향 차단 및 방화벽 전체 매트릭스(`-Stage ALL`) 최종 통과.
 
 ### `M4` — Phase 2 모니터링·백업 (`P2-10` ~ `P2-13`, `WO-06` 전반)
 
 1. **저장소 선작성:** `disk_check_pull.ps1`, `backup_pull.ps1`, `backup_mssql.ps1`, 보존 회전(일일 7·주간 4) Pester 단위 테스트, `WO-06.md`.
-2. **구현 유의사항 (`P2-12`):** `CORP-BK-01`(도메인 비가입)에서 `CORP\svc_backup` 자격 증명으로 원격 SMB `robocopy /B /COPYALL` 수행 시 관리자 공유 권한 및 `SeBackupPrivilege` 제약이 발생할 수 있으므로, **WinRM(`5985`) 원격 `icacls /save` 실행 + SMB(`445`) Pull 인출을 연계**하는 방식으로 안전하게 구현합니다.
-3. **로컬 검증:** Uptime Kuma(`VLAN 10`) Webhook 알림, `SRV → MGMT` 차단 상태에서 Pull 디스크 점검·백업 1회 정상 종료(선택: `rclone crypt` 오프사이트 전송).
+2. **구현 유의사항 (`P2-12`):** `CORP-BK-01`(도메인 비가입)에서 `CORP\svc_backup` 자격 증명으로 원격 SMB `robocopy /B /COPYALL` 수행 시 관리자 공유 권한 및 `SeBackupPrivilege` 제약이 발생할 수 있으므로, **WinRM(`5985`) 원격 `icacls /save` 실행 + SMB(`445`) Pull 인출을 연계**하고 실행당 타임스탬프 전체 스냅샷(`.backup_complete.json` 완료 마커 기준 일일 7/주간 4 회전) 방식으로 구현합니다.
+3. **로컬 검증:** Uptime Kuma(`VLAN 10`) Webhook 알림, `SRV → MGMT` 차단 상태에서 `CORP-BK-01` Pull 디스크 점검(`CORP-BK-01 → CORP-DC-01:5985` WinRM 규칙은 원 기획안 §4 대비 최소 보강 항목)·파일/DB 백업(검증 후 원격 스테이징 `.bak` 자동 정리) 1회 정상 종료(선택: `rclone crypt` 오프사이트 전송).
 
 ### `M5` — Phase 2 DR 리허설 (`P2-14` ~ `P2-16`, `WO-06` 후반)
 
@@ -91,7 +94,8 @@
 
 | PR | 마일스톤 | 내용 | 현재 상태 |
 | :---: | :---: | :--- | :--- |
-| **#1** | 기준 문서 | `development-plan.md` v1.1 (개발계획서) | OPEN (병합 대기) |
-| **#2** | **M0** | 저장소 골격, `.gitignore`, CI(`lint.yml`), `tools/mask_check.ps1`, `execution-plan.md` | OPEN (`feat/s1-scaffold`, CI 통과) |
-| **#3** | **M1 (선작성)** | Phase 1 스크립트 5종·`hosts_helper.ps1`·`expected_acl.json`·Pester 테스트·`INC-2026-001` 템플릿·`WO-01~03` *(실기 검증 전)* | OPEN (`feat/s2-phase1-scripts`, CI 통과) |
-| **#4~** | **M1 (실기) ~ M6** | `WO-01~03` 검증 로그·3장면·보고서·요약서 → 이후 M2~M6 단계별 PR | 대기 |
+| **#1** | 기준 문서 | `development-plan.md` v1.1 (개발계획서) | MERGED (`main`) |
+| **#2** | **M0** | 저장소 골격, `.gitignore`, CI(`lint.yml`), `tools/mask_check.ps1`, `execution-plan.md` | MERGED (`main`) |
+| **#3** | **M1 (선작성)** | Phase 1 스크립트 5종·`hosts_helper.ps1`·`expected_acl.json`·Pester 테스트·`INC-2026-001` 템플릿·`WO-01~03` *(실기 검증 전)* | MERGED (`main`) |
+| **#4** | **M2~M5 (선작성)** | Phase 2 문서·`configs/*.example`·방화벽 매트릭스·공유/SACL/Pull 점검/백업 스크립트·Pester 테스트 + `FIX-02`(`R-01~R-10`)·Codex P2·`K~N` 보완 *(실기 `WO-04~06` 실행 예정)* | MERGE READY (`CI 4/4` · 재검수 통과) |
+| **#5~** | **M1 (실기) ~ M6** | `WO-01~03` 실기 로그·3장면·보고서·요약서 → 이후 M2~M6 로컬 실측 증적 PR | 대기 |
