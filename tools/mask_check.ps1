@@ -246,7 +246,7 @@ function Invoke-MaskCheck {
     $cmdletLookahead = '(?!(?:Get|Set|New|Read|ConvertTo|ConvertFrom|Import|Export|Invoke|Resolve|Test|Select|Find|Join|Split|Format|Out|Write)-[A-Za-z]+\b)'
     $quotedSecret = '(?:"' + $placeholderLookahead + '[^"\r\n]{4,}"|''' + $placeholderLookahead + '[^''\r\n]{4,}'')'
     $unquotedSecret = $placeholderLookahead + $cmdletLookahead + '[A-Za-z0-9!@#$%^&*_+\-=]{4,}'
-    $configPasswordPattern = '(?i)(?:^|[{,;])\s*["'']?[A-Za-z0-9_]*?(?:password|passwd|pwd)["'']?\s*[:=]\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
+    $configPasswordPattern = '(?i)(?:^\s*(?:-\s+)*|[{,;]\s*)["'']?[A-Za-z0-9_]*?(?:password|passwd|pwd)["'']?\s*[:=]\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
     $psVarPasswordPattern = '(?i)(?:^|[\s;])\$[A-Za-z0-9_]*?(?:password|passwd|pwd)\s*=\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
     $inlineEqPasswordPattern = '(?i)\s[A-Za-z0-9_]*?(?:password|passwd|pwd)=(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
     $ipv4Regex = '(?<![0-9.])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?![0-9.])'

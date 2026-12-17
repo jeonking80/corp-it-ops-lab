@@ -120,6 +120,22 @@ Describe 'Invoke-MaskCheck' {
         ($flagged | Select-Object -ExpandProperty Line) | Should -Be @(1, 2)
     }
 
+    It 'detects hardcoded passwords in YAML sequence mappings while ignoring placeholders (Codex P2)' {
+        $yamlLines = @(
+            'users:'
+            ('  - password: ' + "'LabPass1234!'")
+            ('  - db_password: ' + 'MySecret99!')
+            '  - password: <REDACTED>'
+        )
+        $file = Join-Path -Path $script:TempDir -ChildPath 'users.yml'
+        Set-Content -LiteralPath $file -Value $yamlLines
+
+        $res = Invoke-MaskCheck -TargetPath $script:TempDir
+        $flagged = @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' })
+        $flagged.Count | Should -Be 2
+        ($flagged | Select-Object -ExpandProperty Line) | Should -Be @(2, 3)
+    }
+
     It 'scans hidden files such as .env.example and .github while still skipping .git' {
         $dotEnv = Join-Path -Path $script:TempDir -ChildPath '.env.example'
         Set-Content -LiteralPath $dotEnv -Value 'PUBLIC_ENDPOINT=211.45.67.89'

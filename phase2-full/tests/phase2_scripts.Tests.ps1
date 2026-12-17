@@ -184,6 +184,39 @@ Describe 'Backup Completion Marker Isolation (R-03)' {
         $plan.Remove[0].Name | Should -Be '20261201-020000'
     }
 
+    It 'scopes share snapshot retention to matching -ShareNames so subset runs never evict full backups (Codex P2)' {
+        $dailyDir = Join-Path $script:BackupTempRoot 'Daily'
+        $baseDate = [datetime]'2026-12-01T02:00:00'
+        $fullShares = @('Common_Notice', 'Sales_Quotes', 'CAD_Source', 'CAD_Release', 'QC_Reports', 'WH_Bonded', 'HR_Finance')
+
+        # 2 older complete full 7-share snapshots
+        for ($d = 0; $d -lt 2; $d++) {
+            $snapName = $baseDate.AddDays($d).ToString('yyyyMMdd-HHmmss')
+            $snapPath = Join-Path $dailyDir $snapName
+            New-Item -ItemType Directory -Path $snapPath -Force | Out-Null
+            @{ status = 'COMPLETE'; shares = $fullShares } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $snapPath '.backup_complete.json') -Encoding UTF8
+        }
+
+        # 8 newer subset snapshots containing only CAD_Release
+        for ($s = 5; $s -lt 13; $s++) {
+            $subName = $baseDate.AddDays($s).ToString('yyyyMMdd-HHmmss')
+            $subPath = Join-Path $dailyDir $subName
+            New-Item -ItemType Directory -Path $subPath -Force | Out-Null
+            @{ status = 'COMPLETE'; shares = @('CAD_Release') } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $subPath '.backup_complete.json') -Encoding UTF8
+        }
+
+        $subsetFound = Get-ExistingSnapshotItem -RootPath $script:BackupTempRoot -ShareNames @('CAD_Release')
+        $subsetFound.Count | Should -Be 8
+
+        $planSub = Get-BackupRetentionPlan -BackupItems $subsetFound -KeepDaily 7 -KeepWeekly 4
+        $planSub.Keep.Count | Should -Be 7
+        $planSub.Remove.Count | Should -Be 1
+        $planSub.Remove[0].Name | Should -Be '20261206-020000'
+
+        $fullFound = Get-ExistingSnapshotItem -RootPath $script:BackupTempRoot -ShareNames ($fullShares | Sort-Object -Descending)
+        $fullFound.Count | Should -Be 2
+    }
+
     It 'excludes unmarked .bak and .partial files from SQL retention eviction (backup_mssql)' {
         $dailyDir = Join-Path $script:BackupTempRoot 'Daily'
         $baseDate = [datetime]'2026-12-01T03:00:00'
