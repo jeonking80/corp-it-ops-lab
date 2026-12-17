@@ -46,13 +46,16 @@ Describe 'Invoke-MaskCheck' {
         $res.Findings.Count | Should -Be 0
     }
 
-    It 'does not flag PowerShell cmdlet calls such as $pwd = Get-Location (Item B)' {
+    It 'does not flag PowerShell cmdlet calls such as $pwd = Get-Location or external password reads (Item B)' {
         $sample = @(
             '$pwd = Get-Location'
             '$password = ConvertTo-SecureString -AsPlainText -Force'
             '$password = ConvertTo-SecureString "<REDACTED>" -AsPlainText -Force'
             '$password = Read-Host -Prompt ''Enter password for local account prod01'' -AsSecureString'
             'password = Read-Host'
+            '$password = Get-Content -Path ''C:\secrets\password.txt'''
+            '$password = ConvertTo-SecureString $env:MY_PASS -Key (Get-Content ''C:\key.bin'')'
+            '$password = ConvertTo-SecureString $env:MY_PASS -AsPlainText -Force'
         )
         $file = Join-Path -Path $script:TempDir -ChildPath 'cmdlets.ps1'
         Set-Content -LiteralPath $file -Value $sample
@@ -72,6 +75,7 @@ Describe 'Invoke-MaskCheck' {
             ('DB_PASSWORD=' + 'MySecret99!')
             ('$password = ConvertTo-SecureString ' + '"LabPass1234!"' + ' -AsPlainText -Force')
             ('$sec = ConvertTo-SecureString -String ' + "'LabPass5678!'" + ' -AsPlainText -Force')
+            ('$sec2 = ConvertTo-SecureString -AsPlainText -Force -String ' + "'LabPass9012!'")
         )
         $file = Join-Path -Path $script:TempDir -ChildPath 'leaky.txt'
         Set-Content -LiteralPath $file -Value $sample
@@ -80,7 +84,7 @@ Describe 'Invoke-MaskCheck' {
         $rules = $res.Findings | Select-Object -ExpandProperty Rule
         $rules | Should -Contain 'PublicIPv4'
         $rules | Should -Contain 'WireGuardKey'
-        @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' }).Count | Should -Be 6
+        @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' }).Count | Should -Be 7
     }
 
     It 'scans hidden files such as .env.example and .github while still skipping .git' {
