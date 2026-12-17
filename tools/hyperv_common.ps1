@@ -427,6 +427,21 @@ function Initialize-LabStorageDirectory {
     }
 }
 
+function Set-LabVmBootDevice {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)]
+        [string]$VmName,
+
+        [Parameter(Mandatory)]
+        [object]$BootDevice
+    )
+
+    if ($PSCmdlet.ShouldProcess($VmName, 'Set Hyper-V first boot device')) {
+        Set-VMFirmware -VMName $VmName -FirstBootDevice $BootDevice
+    }
+}
+
 function Initialize-LabVm {
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([PSCustomObject])]
@@ -532,9 +547,9 @@ function Initialize-LabVm {
                 $primaryNic = $adapters[0]
             }
             if ($primaryNic.Name -ne $PrimaryAdapterName) {
-                Rename-VMNetworkAdapter -VMNetworkAdapter $primaryNic -NewName $PrimaryAdapterName
+                Rename-VMNetworkAdapter -VMName $VmName -Name $primaryNic.Name -NewName $PrimaryAdapterName
             }
-            Connect-VMNetworkAdapter -VMNetworkAdapter $primaryNic -SwitchName $PrimarySwitchName
+            Connect-VMNetworkAdapter -VMName $VmName -Name $PrimaryAdapterName -SwitchName $PrimarySwitchName
 
             if (-not [string]::IsNullOrWhiteSpace($SecondarySwitchName)) {
                 $secondaryNic = $adapters | Where-Object { $_.Name -eq $SecondaryAdapterName } | Select-Object -First 1
@@ -542,7 +557,7 @@ function Initialize-LabVm {
                     Add-VMNetworkAdapter -VMName $VmName -Name $SecondaryAdapterName -SwitchName $SecondarySwitchName | Out-Null
                 }
                 else {
-                    Connect-VMNetworkAdapter -VMNetworkAdapter $secondaryNic -SwitchName $SecondarySwitchName
+                    Connect-VMNetworkAdapter -VMName $VmName -Name $SecondaryAdapterName -SwitchName $SecondarySwitchName
                 }
             }
 
@@ -604,10 +619,10 @@ function Initialize-LabVm {
         Set-VM -Name $VmName -ProcessorCount $ProcessorCount -CheckpointType Standard | Out-Null
         Set-VMMemory -VMName $VmName -DynamicMemoryEnabled $false | Out-Null
 
-        # Select by index and rename by object so localized Windows host adapter names work reliably.
+        # Inspect adapter name dynamically so localized Windows host names work cleanly via string parameters.
         $primaryNic = Get-VMNetworkAdapter -VMName $VmName | Select-Object -First 1
         if ($null -ne $primaryNic -and $primaryNic.Name -ne $PrimaryAdapterName) {
-            Rename-VMNetworkAdapter -VMNetworkAdapter $primaryNic -NewName $PrimaryAdapterName
+            Rename-VMNetworkAdapter -VMName $VmName -Name $primaryNic.Name -NewName $PrimaryAdapterName
         }
 
         if (-not [string]::IsNullOrWhiteSpace($SecondarySwitchName)) {
@@ -638,7 +653,7 @@ function Initialize-LabVm {
             Add-VMDvdDrive -VMName $VmName -Path $IsoPath | Out-Null
             $dvdDrive = Get-VMDvdDrive -VMName $VmName | Select-Object -First 1
             if ($null -ne $dvdDrive) {
-                Set-VMFirmware -VMName $VmName -FirstBootDevice $dvdDrive
+                Set-LabVmBootDevice -VmName $VmName -BootDevice $dvdDrive
             }
         }
 

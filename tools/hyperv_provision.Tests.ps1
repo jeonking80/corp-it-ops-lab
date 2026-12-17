@@ -245,7 +245,7 @@ Describe 'VM Provisioning Ordering, Locale Safety, and Idempotency (Initialize-L
         }
     }
 
-    It 'configures firmware and DVD boot order BEFORE enabling vTPM, and renames localized default NIC by object' {
+    It 'configures firmware and DVD boot order BEFORE enabling vTPM, and renames localized default NIC by name' {
         Mock -CommandName Get-VM -MockWith { $null }
         Mock -CommandName New-VM -MockWith { $null = $script:OrderLog.Add('New-VM') }
         Mock -CommandName Set-VM -MockWith { }
@@ -255,6 +255,7 @@ Describe 'VM Provisioning Ordering, Locale Safety, and Idempotency (Initialize-L
         Mock -CommandName Set-VMFirmware -MockWith { $null = $script:OrderLog.Add('Set-VMFirmware') }
         Mock -CommandName Add-VMDvdDrive -MockWith { }
         Mock -CommandName Get-VMDvdDrive -MockWith { [PSCustomObject]@{ Path = 'E:\ISO\Win11.iso' } }
+        Mock -CommandName Set-LabVmBootDevice -MockWith { $null = $script:OrderLog.Add('Set-LabVmBootDevice') }
         Mock -CommandName Set-VMKeyProtector -MockWith { $null = $script:OrderLog.Add('Set-VMKeyProtector') }
         Mock -CommandName Enable-VMTPM -MockWith { $null = $script:OrderLog.Add('Enable-VMTPM') }
 
@@ -271,15 +272,18 @@ Describe 'VM Provisioning Ordering, Locale Safety, and Idempotency (Initialize-L
             -SkipIsoCheck
 
         $res.Status | Should -Be 'CREATED'
-        Should -Invoke -CommandName Rename-VMNetworkAdapter -Times 1 -Exactly -ParameterFilter { $NewName -eq 'LAN' }
+        Should -Invoke -CommandName Rename-VMNetworkAdapter -Times 1 -Exactly -ParameterFilter { $VMName -eq 'CORP-PC-001' -and $Name -eq '네트워크 어댑터' -and $NewName -eq 'LAN' }
         Should -Invoke -CommandName Set-VMMemory -Times 1 -Exactly -ParameterFilter { $DynamicMemoryEnabled -eq $false }
+        Should -Invoke -CommandName Set-LabVmBootDevice -Times 1 -Exactly -ParameterFilter { $VmName -eq 'CORP-PC-001' }
         Should -Invoke -CommandName Enable-VMTPM -Times 1 -Exactly -ParameterFilter { $VMName -eq 'CORP-PC-001' }
 
         $fwLastIdx = $script:OrderLog.LastIndexOf('Set-VMFirmware')
+        $bootIdx = $script:OrderLog.IndexOf('Set-LabVmBootDevice')
         $kpIdx = $script:OrderLog.IndexOf('Set-VMKeyProtector')
         $tpmIdx = $script:OrderLog.IndexOf('Enable-VMTPM')
         $fwLastIdx | Should -BeGreaterOrEqual 0
-        $fwLastIdx | Should -BeLessThan $kpIdx
+        $bootIdx | Should -BeGreaterThan $fwLastIdx
+        $bootIdx | Should -BeLessThan $kpIdx
         $kpIdx | Should -BeLessThan $tpmIdx
     }
 
@@ -310,7 +314,7 @@ Describe 'VM Provisioning Ordering, Locale Safety, and Idempotency (Initialize-L
             -SecureBoot 'Off'
 
         $res.Status | Should -Be 'CREATED'
-        Should -Invoke -CommandName Rename-VMNetworkAdapter -Times 1 -Exactly -ParameterFilter { $NewName -eq 'WAN' }
+        Should -Invoke -CommandName Rename-VMNetworkAdapter -Times 1 -Exactly -ParameterFilter { $VMName -eq 'CORP-FW-01' -and $Name -eq 'Network Adapter' -and $NewName -eq 'WAN' }
         Should -Invoke -CommandName Add-VMNetworkAdapter -Times 1 -Exactly -ParameterFilter { $Name -eq 'LAN' -and $SwitchName -eq 'CORP-LAB-TRUNK' }
         Should -Invoke -CommandName Set-VMNetworkAdapterVlan -Times 1 -Exactly -ParameterFilter { $VMNetworkAdapterName -eq 'LAN' -and $Trunk -and $AllowedVlanIdList -eq '10,20,25,30,40,50,60' -and $NativeVlanId -eq 1 }
         Should -Invoke -CommandName Set-VMFirmware -Times 1 -Exactly -ParameterFilter { $EnableSecureBoot -eq 'Off' }
@@ -347,7 +351,7 @@ Describe 'VM Provisioning Ordering, Locale Safety, and Idempotency (Initialize-L
             -ReconfigureExistingNetwork
 
         $reconfigRes.Status | Should -Be 'NETWORK_UPDATED'
-        Should -Invoke -CommandName Connect-VMNetworkAdapter -Times 1 -Exactly -ParameterFilter { $SwitchName -eq 'CORP-LAB-TRUNK' }
+        Should -Invoke -CommandName Connect-VMNetworkAdapter -Times 1 -Exactly -ParameterFilter { $VMName -eq 'CORP-FS-01' -and $Name -eq 'LAN' -and $SwitchName -eq 'CORP-LAB-TRUNK' }
         Should -Invoke -CommandName Set-VMNetworkAdapterVlan -Times 1 -Exactly -ParameterFilter { $VMName -eq 'CORP-FS-01' -and $Access -and $VlanId -eq 20 }
     }
 
