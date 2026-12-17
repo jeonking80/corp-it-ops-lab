@@ -50,7 +50,7 @@
 | 단말 대역 | 사무 PC, 현장 검사 단말, 창고 단말, 방문객, 외근 영업 노트북은 모두 **구역별 테스트 VM**으로 대체. 실물 장비가 필요한 항목(바코드 PDA, 라벨 프린터, 복합기)은 구축하지 않고 방화벽 규칙과 문서로만 표현 |
 | 테스트 VM 절약 | 구역마다 VM을 따로 두지 않고, **경량 Linux 테스트 VM 1대의 VLAN 태그를 바꿔 가며** 방화벽 테스트 매트릭스를 수행. Windows 클라이언트는 `CORP-PC-001` 1대만 유지 |
 | VPN 검증 | WireGuard 피어는 OPNsense WAN 쪽 가상 네트워크에 둔 테스트 VM(또는 호스트 PC 자체)으로 접속. 피어는 **도메인 비가입 단말**로 고정 |
-| 도메인 가입 범위 | `CORP-FS-01`, `CORP-DB-01`, `CORP-BK-01`, `CORP-PC-001`만 가입. VPN 피어와 창고망(`WH_BONDED`) 테스트 단말은 가입하지 않음 |
+| 도메인 가입 범위 | `CORP-FS-01`, `CORP-DB-01`, `CORP-PC-001`만 가입. VPN 피어와 창고망(`WH_BONDED`) 테스트 단말은 가입하지 않음. **`CORP-BK-01`도 가입하지 않음** — `기획 4.2`의 `MGMT → DC` 허용 포트(`53/389/445`)로는 가입에 필요한 Kerberos·RPC가 막히고, 백업 서버를 도메인 밖에 두는 편이 도메인 침해 시 백업 보호에도 유리함. 백업 인출은 `svc_backup` 자격 증명을 명시해 SMB `445`(NTLM)와 WinRM `5985`(TrustedHosts 지정)로 수행 |
 | 동시 기동 | RAM이 부족하면 단계별 기동 묶음으로 운영 — ① 네트워크 검증: OPNsense + 테스트 VM, ② AD·권한: OPNsense + DC + FS + PC, ③ 백업·DR: OPNsense + DC + FS + DB + BK + Kuma |
 | 호스트 형태 | PC를 Proxmox 전용으로 쓰기 어렵다면 기존 OS 위 Hyper-V(VLAN 태그 지원)로 대체 가능. 이 경우 P2-01의 `vmbr0` 작업은 Hyper-V 가상 스위치 VLAN 설정으로 바꿔 수행 |
 | OPC UA | 실제 설비 대신 `VLAN 40`의 테스트 VM에 OPC UA 시뮬레이터(또는 4840 포트 리스너)를 띄워 `SRV → YARD_OT:4840` 방향만 검증 |
@@ -141,7 +141,7 @@
 | P2-09 | 4 | `SRV → YARD_OT:4840` OPC UA 경로 확인 (HMI-MES 수집기 또는 테스트 클라이언트) | 연결 로그 | 4840 허용, 역방향 및 기타 포트 차단 |
 | P2-10 | 5 | Uptime Kuma 배치(`VLAN 10`), DC `53/389/445` 등 모니터 등록, Webhook 알림 | 대시보드 캡처 | 테스트 장애 시 알림 수신 |
 | P2-11 | 5 | `MGMT`에서 WinRM/SSH Pull 방식 디스크 사용률 점검 스크립트 | `scripts/disk_check_pull.ps1` | `SRV → MGMT` 차단 상태에서 수집 성공 |
-| P2-12 | 5 | `backup_pull.ps1`(`robocopy /B /COPYALL` + `icacls /save`), `backup_mssql.ps1`(`sqlcmd BACKUP DATABASE`), 보존 정책(일일 7·주간 4) | `scripts/` 2종, 예약 작업 export | 1회 정상 종료 + 보존 회전 로직 단위 테스트 + 알림 수신 |
+| P2-12 | 5 | `backup_pull.ps1`(`robocopy /B /COPYALL` + `icacls /save`, 도메인 비가입 `CORP-BK-01`에서 `svc_backup` 자격 증명으로 접속), `backup_mssql.ps1`(`sqlcmd BACKUP DATABASE`), 보존 정책(일일 7·주간 4) | `scripts/` 2종, 예약 작업 export | 1회 정상 종료 + 보존 회전 로직 단위 테스트 + 알림 수신 |
 | P2-13 | 5 | (선택) `rclone crypt` 주간 오프사이트 전송 | `configs/rclone.conf.example` | 암호화 전송 1회 성공 |
 | P2-14 | 6 | DR-01 파일 삭제 → 복원 + `icacls` 일치 검증 | DR 로그 | RTO 30분 이내 여부 기록 |
 | P2-15 | 6 | DR-02 QC Trace 테스트 DB 손상 → `RESTORE DATABASE` → 앱 조회 | DR 로그 | RTO 45분 이내 여부 기록 |
