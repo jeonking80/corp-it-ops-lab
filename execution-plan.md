@@ -97,5 +97,8 @@
 | **#1** | 기준 문서 | `development-plan.md` v1.1 (개발계획서) | MERGED (`main`) |
 | **#2** | **M0** | 저장소 골격, `.gitignore`, CI(`lint.yml`), `tools/mask_check.ps1`, `execution-plan.md` | MERGED (`main`) |
 | **#3** | **M1 (선작성)** | Phase 1 스크립트 5종·`hosts_helper.ps1`·`expected_acl.json`·Pester 테스트·`INC-2026-001` 템플릿·`WO-01~03` *(실기 검증 전)* | MERGED (`main`) |
-| **#4** | **M2~M5 (선작성)** | Phase 2 문서·`configs/*.example`·방화벽 매트릭스·공유/SACL/Pull 점검/백업 스크립트·Pester 테스트 + `FIX-02`(`R-01~R-10`)·Codex P2·`K~N` 보완 *(실기 `WO-04~06` 실행 예정)* | MERGE READY (`CI 4/4` · 재검수 통과) |
-| **#5~** | **M1 (실기) ~ M6** | `WO-01~03` 실기 로그·3장면·보고서·요약서 → 이후 M2~M6 로컬 실측 증적 PR | 대기 |
+| **#4** | **M2~M5 (선작성)** | Phase 2 문서·`configs/*.example`·방화벽 매트릭스·공유/SACL/Pull 점검/백업 스크립트·Pester 테스트 + `FIX-02`(`R-01~R-10`)·Codex P2·`K~N` 보완 | MERGED (`main`) |
+| **#5** | **M4 보완** | `WO-06` `SQLBackups` 공유 절차·`backup_pull.ps1` 공유 집합별 보존 격리·`mask_check.ps1` YAML 시퀀스 비밀번호 탐지 | MERGED (`main`) |
+| **#6** | **M4 문서 보완** | `WO-06.md` WinRM `Remote Management Users`·SQL 서비스 계정 NTFS·`RESTORE VERIFYONLY` 사전 권한 절차(`O`, `P`, `Q`) | MERGED (`main`) |
+| **#7** | 문서 동기화 | `execution-plan.md` PR 현황표 마감 (`#4`~`#6` 머지 반영, 로컬 실기 전환) | MERGED (`main`) |
+| **#8~** | **M1 (실기) ~ M6** | 로컬 Hyper-V `WO-01~03` 실기 로그·3장면·보고서·요약서 → `WO-04~06` 실측 증적·DR RTO 로그·`config.masked.xml` PR | 착수 대기 (로컬 PC) |
