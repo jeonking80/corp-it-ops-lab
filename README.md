@@ -1,1 +1,72 @@
 # corp-it-ops-lab
+
+조선·보세창고 제조 기업의 사내 IT 운영 환경을 가상화 홈랩으로 재현한 **통합 IT 인프라·헬프데스크 운영 실습 포트폴리오**입니다.
+
+> **검증 환경 고지:** 본 저장소는 실제 기업 상용망이 아닌 **단일 PC 가상화 홈랩(Windows 11 Pro / Hyper-V)** 환경에서 설계·검증하는 포트폴리오 프로젝트입니다. 모든 증적은 민감정보(공인 IP, 키, 토큰, 비밀번호) 마스킹 점검을 거친 뒤 커밋합니다.
+
+---
+
+## 기존 포트폴리오와의 연결
+
+| 프로젝트 | 영역 | `corp-it-ops-lab` 인프라 연결 |
+| :--- | :--- | :--- |
+| **TradeFlow AI** | 선박 부품 해외영업 자동화 (OCR/RAG/Mock ERP) | 사무망(`VLAN 30`) 배치, 대외 API 통제, 견적서 공유폴더 권한 분리 |
+| **WMS Lite** | 보세창고 운영관리 SaaS | 창고망(`VLAN 50`) 단말 분리, 내부 DNS·앱 경로 통제 |
+| **QC Trace** | .NET 8 + SQL Server 2022 LOT 검사·출하 이력 | DB 구역(`VLAN 25`) 분리, `sqlcmd` 백업·복원 DR 검증 |
+| **HMI-MES** | OPC UA 설비 감시·제어 | 현장 OT망(`VLAN 40`) 인터넷 차단, `SRV → YARD_OT:4840` 단방향 허용 |
+
+---
+
+## 단계별 구성
+
+### Phase 1 MVP (`phase1-mvp/`) — 2 VM 로컬 계정 완결형 데모
+
+- **목표:** 생산팀(`prod01`) 배포 도면(`\\CORP-FS-01\CAD_Release`) 접근 불가 장애 1건을 **재현 → 스크립트 분기 진단 → 최소 권한 복구 → 이중 검증(Release 허용 / Source 거부 유지)** 까지 완결
+- **핵심 산출물:** `diagnose_access.ps1`, 서버 ACL 점검·장애 주입·복구 스크립트, `incident_report_INC-2026-001.md`, 3장면 캡처 및 2페이지 요약서
+
+### Phase 2 Full Lab (`phase2-full/`) — 단일 사업장 3구역 세그멘테이션 & DR
+
+- **목표:** OPNsense 기반 VLAN 8개(관리·서버·DB·사무·OT·창고·게스트·WireGuard VPN) 방화벽 매트릭스 100% 검증, AD(`corp.internal`)·공유폴더 7개·`HR_Finance` SACL 감사, Pull 모니터링·백업, DR-01~03 RTO/RPO 실측
+
+---
+
+## 저장소 구조
+
+```text
+corp-it-ops-lab/
+├── README.md
+├── shipyard-it-ops-lab-plan_2.md          # 기획안 v3 최종 확정본 (설계 기준)
+├── phase1-mvp/                            # Phase 1 MVP (2 VM 완결형 데모)
+│   ├── scripts/                           # lab_setup, check_share_acl, inject_fault, reset_lab
+│   ├── docs/                              # 작업지시서 WO-01~03
+│   └── evidence/                          # 진단 로그·3장면 캡처 (마스킹 후 커밋)
+├── phase2-full/                           # Phase 2 전체 세그멘테이션·AD·백업·DR
+│   ├── docs/                              # 토폴로지, 방화벽 규칙표, DR 런북, WO-04~06
+│   ├── configs/                           # *.masked.xml, *.example 만 커밋
+│   ├── scripts/                           # 공유폴더, 감사, Pull 점검·백업 스크립트
+│   ├── tests/                             # fw_test_matrix.csv, test_connectivity.*
+│   └── evidence/                          # 방화벽·AD·GPO·SACL·DR 실측 로그
+├── tools/
+│   └── mask_check.ps1                     # 공인 IP·개인키·토큰·비밀번호 마스킹 점검
+└── .github/workflows/lint.yml             # PSScriptAnalyzer, Pester, markdownlint, gitleaks, mask_check
+```
+
+---
+
+## 기준 문서 및 로컬 검증
+
+- **기획안 (설계 기준):** [`shipyard-it-ops-lab-plan_2.md`](./shipyard-it-ops-lab-plan_2.md)
+- **로컬 검증 명령 (CI 동일):**
+
+  ```powershell
+  # 1. PowerShell 정적 분석 & 단위 테스트
+  Invoke-ScriptAnalyzer -Path . -Recurse -Severity Warning,Error
+  Invoke-Pester -Path . -Output Detailed
+
+  # 2. Markdown 린트
+  npx markdownlint-cli "**/*.md" --ignore node_modules
+
+  # 3. 시크릿 & 마스킹 점검
+  gitleaks detect --source . --redact
+  pwsh -NoProfile -File ./tools/mask_check.ps1 -Path .
+  ```

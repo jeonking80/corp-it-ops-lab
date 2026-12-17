@@ -1,0 +1,43 @@
+# Secret / raw configuration files (only *.example and *.masked.* are committed)
+*.conf
+!*.conf.example
+config.xml
+*.xml
+!*.masked.xml
+!*.xml.example
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+*.csr
+
+# Backup artifacts and VM disk / installer images
+*.bak
+*.trn
+*.vhdx
+*.vhd
+*.vmdk
+*.qcow2
+*.iso
+*.ova
+*.ovf
+
+# Raw screen recordings (keep only masked screenshots / short clips when needed)
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
