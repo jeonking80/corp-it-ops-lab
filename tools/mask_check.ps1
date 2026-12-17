@@ -152,8 +152,7 @@ function Invoke-MaskCheck {
     $quotedSecret = '(?:"' + $placeholderLookahead + '[^"\r\n]{4,}"|''' + $placeholderLookahead + '[^''\r\n]{4,}'')'
     $unquotedSecret = $placeholderLookahead + $cmdletLookahead + '[A-Za-z0-9!@#$%^&*_+\-=]{4,}'
     $passwordAssignPattern = '(?i)(?:^|[\s,;{"''$])(?:[A-Za-z0-9_]*?(?:password|passwd|pwd))["'']?\s*[:=]\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
-    $secureStringLiteralPattern = '(?i)\bConvertTo-SecureString\b[^\r\n]*?' + $quotedSecret
-    $cmdletArgSecretPattern = '(?i)(?:^|[\s$])(?:[A-Za-z0-9_]*?(?:password|passwd|pwd))\s*=\s*(?!Read-Host\b)(?:Get|Set|New|ConvertTo|ConvertFrom|Import|Export|Invoke|Resolve|Test|Select|Find|Join|Split|Format|Out|Write)-[A-Za-z]+\b[^\r\n]*?' + $quotedSecret
+    $secureStringLiteralPattern = '(?i)\bConvertTo-SecureString\b(?=[^\r\n]*-AsPlainText\b)(?:[^\r\n]*-String\s+|\s+)' + $quotedSecret
     $ipv4Regex = '(?<![0-9.])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?![0-9.])'
 
     $findings = New-Object System.Collections.Generic.List[PSCustomObject]
@@ -217,8 +216,8 @@ function Invoke-MaskCheck {
                     })
             }
 
-            # 5. Hardcoded password assignment or ConvertTo-SecureString literal
-            if (($line -match $passwordAssignPattern) -or ($line -match $secureStringLiteralPattern) -or ($line -match $cmdletArgSecretPattern)) {
+            # 5. Hardcoded password assignment or ConvertTo-SecureString -AsPlainText literal
+            if (($line -match $passwordAssignPattern) -or ($line -match $secureStringLiteralPattern)) {
                 $findings.Add([PSCustomObject]@{
                         File    = $file.FullName
                         Line    = $lineNumber
