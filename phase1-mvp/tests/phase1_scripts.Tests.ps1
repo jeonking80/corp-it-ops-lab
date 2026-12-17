@@ -355,6 +355,54 @@ Describe 'check_share_acl.ps1 - Compare-ShareAclState' {
         $mismatches[0].Layer | Should -Be 'SMB'
         $mismatches[0].Type | Should -Be 'SharePathMismatch'
     }
+
+    It 'flags InheritOnly ACE that does not apply to the shared folder itself (Item G)' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl'; PropagationFlags = 'None' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl'; PropagationFlags = 'None' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize'; PropagationFlags = 'None' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize'; PropagationFlags = 'InheritOnly' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        @($mismatches).Count | Should -Be 1
+        $mismatches[0].Layer | Should -Be 'NTFS'
+        $mismatches[0].Type | Should -Be 'MissingOrMismatch'
+        $mismatches[0].Message | Should -Match 'InheritOnly'
+    }
+
+    It 'ignores paired generic InheritOnly ACEs when folder-level NTFS rights match exactly (Item H)' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl'; PropagationFlags = 'None' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl'; PropagationFlags = 'None' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize'; PropagationFlags = 'None' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize'; PropagationFlags = 'None' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = '-536805376'; PropagationFlags = 'InheritOnly' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        @($mismatches).Count | Should -Be 0
+    }
 }
 
 Describe 'hosts_helper.ps1 - Get-UpdatedHostsContent' {

@@ -97,6 +97,52 @@ function Test-IsAllowedIPv4 {
     return $false
 }
 
+function Test-HasPlaintextSecureStringLiteral {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string]$Line,
+
+        [Parameter(Mandatory)]
+        [string]$QuotedSecretPattern
+    )
+
+    if ([string]::IsNullOrWhiteSpace($Line)) {
+        return $false
+    }
+
+    if (($Line -notmatch '(?i)\bConvertTo-SecureString\b') -or ($Line -notmatch '(?i)-AsPlainText\b')) {
+        return $false
+    }
+
+    $idx = $Line.IndexOf('ConvertTo-SecureString', [System.StringComparison]::OrdinalIgnoreCase)
+    if ($idx -lt 0) {
+        return $false
+    }
+
+    $rawTail = $Line.Substring($idx + 'ConvertTo-SecureString'.Length)
+    $inSingle = $false
+    $inDouble = $false
+    $endPos = $rawTail.Length
+    for ($i = 0; $i -lt $rawTail.Length; $i++) {
+        $ch = $rawTail[$i]
+        if ($ch -eq "'" -and -not $inDouble) {
+            $inSingle = -not $inSingle
+        } elseif ($ch -eq '"' -and -not $inSingle) {
+            $inDouble = -not $inDouble
+        } elseif ((-not $inSingle) -and (-not $inDouble) -and ($ch -eq ';' -or $ch -eq '|' -or $ch -eq '#')) {
+            $endPos = $i
+            break
+        }
+    }
+
+    $segment = $rawTail.Substring(0, $endPos)
+    $segment = [regex]::Replace($segment, '\([^()]*\)', ' ')
+    $segment = [regex]::Replace($segment, '(?i)-(?!String\b|AsPlainText\b|Force\b)[A-Za-z]+\s+(?:"[^"]*"|''[^'']*'')', ' ')
+    return ($segment -match $QuotedSecretPattern)
+}
+
 function Invoke-MaskCheck {
     [CmdletBinding()]
     param(
@@ -151,8 +197,9 @@ function Invoke-MaskCheck {
     $cmdletLookahead = '(?!(?:Get|Set|New|Read|ConvertTo|ConvertFrom|Import|Export|Invoke|Resolve|Test|Select|Find|Join|Split|Format|Out|Write)-[A-Za-z]+\b)'
     $quotedSecret = '(?:"' + $placeholderLookahead + '[^"\r\n]{4,}"|''' + $placeholderLookahead + '[^''\r\n]{4,}'')'
     $unquotedSecret = $placeholderLookahead + $cmdletLookahead + '[A-Za-z0-9!@#$%^&*_+\-=]{4,}'
-    $passwordAssignPattern = '(?i)(?:^|[\s,;{"''$])(?:[A-Za-z0-9_]*?(?:password|passwd|pwd))["'']?\s*[:=]\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
-    $secureStringLiteralPattern = '(?i)\bConvertTo-SecureString\b(?=[^\r\n]*-AsPlainText\b)(?:[^\r\n]*-String\s+|\s+)' + $quotedSecret
+    $configPasswordPattern = '(?i)(?:^|[{,;])\s*["'']?[A-Za-z0-9_]*?(?:password|passwd|pwd)["'']?\s*[:=]\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
+    $psVarPasswordPattern = '(?i)(?:^|[\s;])\$[A-Za-z0-9_]*?(?:password|passwd|pwd)\s*=\s*(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
+    $inlineEqPasswordPattern = '(?i)\s[A-Za-z0-9_]*?(?:password|passwd|pwd)=(?:' + $quotedSecret + '|' + $unquotedSecret + ')'
     $ipv4Regex = '(?<![0-9.])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?![0-9.])'
 
     $findings = New-Object System.Collections.Generic.List[PSCustomObject]
@@ -216,8 +263,10 @@ function Invoke-MaskCheck {
                     })
             }
 
-            # 5. Hardcoded password assignment or ConvertTo-SecureString -AsPlainText literal
-            if (($line -match $passwordAssignPattern) -or ($line -match $secureStringLiteralPattern)) {
+            # 5. Hardcoded password assignment or ConvertTo-SecureString -AsPlainText literal (Item I)
+            $hasPasswordAssign = ($line -match $configPasswordPattern) -or ($line -match $psVarPasswordPattern) -or ($line -match $inlineEqPasswordPattern)
+            $hasSecureStringLiteral = Test-HasPlaintextSecureStringLiteral -Line $line -QuotedSecretPattern $quotedSecret
+            if ($hasPasswordAssign -or $hasSecureStringLiteral) {
                 $findings.Add([PSCustomObject]@{
                         File    = $file.FullName
                         Line    = $lineNumber
@@ -230,7 +279,7 @@ function Invoke-MaskCheck {
 
     return [PSCustomObject]@{
         ScannedFiles = @($files).Count
-        Findings     = @($findings)
+        Findings     = $findings.ToArray()
     }
 }
 

@@ -1,0 +1,205 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Phase 2 Full Lab 7-share RBAC and Least Privilege Baseline for CORP-FS-01 (shipyard-it-ops-lab-plan_2.md section 5.2)",
+  "serverName": "CORP-FS-01",
+  "domain": "corp.internal",
+  "shares": [
+    {
+      "shareName": "Common_Notice",
+      "path": "D:\\Shares\\Common_Notice",
+      "purpose": "사내 공지 및 표준 양식 공유",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone"
+      ],
+      "sharePermissions": [
+        { "principal": "BUILTIN\\Administrators", "accessRight": "Full" },
+        { "principal": "G_IT", "accessRight": "Full" },
+        { "principal": "G_Admin", "accessRight": "Change" },
+        { "principal": "svc_backup", "accessRight": "Read" },
+        { "principal": "G_Sales", "accessRight": "Read" },
+        { "principal": "G_Design", "accessRight": "Read" },
+        { "principal": "G_Prod", "accessRight": "Read" },
+        { "principal": "G_WH", "accessRight": "Read" }
+      ],
+      "ntfsPermissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": "FullControl" },
+        { "principal": "BUILTIN\\Administrators", "rights": "FullControl" },
+        { "principal": "G_IT", "rights": "FullControl" },
+        { "principal": "G_Admin", "rights": "Modify" },
+        { "principal": "svc_backup", "rights": "ReadAndExecute" },
+        { "principal": "G_Sales", "rights": "ReadAndExecute" },
+        { "principal": "G_Design", "rights": "ReadAndExecute" },
+        { "principal": "G_Prod", "rights": "ReadAndExecute" },
+        { "principal": "G_WH", "rights": "ReadAndExecute" }
+      ]
+    },
+    {
+      "shareName": "Sales_Quotes",
+      "path": "D:\\Shares\\Sales_Quotes",
+      "purpose": "영업 견적서·수주 계약·TradeFlow AI 수출 문서",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone",
+        "G_IT",
+        "G_Prod",
+        "G_WH"
+      ],
+      "sharePermissions": [
+        { "principal": "BUILTIN\\Administrators", "accessRight": "Full" },
+        { "principal": "G_Sales", "accessRight": "Change" },
+        { "principal": "svc_backup", "accessRight": "Read" },
+        { "principal": "G_Design", "accessRight": "Read" },
+        { "principal": "G_Admin", "accessRight": "Read" }
+      ],
+      "ntfsPermissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": "FullControl" },
+        { "principal": "BUILTIN\\Administrators", "rights": "FullControl" },
+        { "principal": "G_Sales", "rights": "Modify" },
+        { "principal": "svc_backup", "rights": "ReadAndExecute" },
+        { "principal": "G_Design", "rights": "ReadAndExecute" },
+        { "principal": "G_Admin", "rights": "ReadAndExecute" }
+      ]
+    },
+    {
+      "shareName": "CAD_Source",
+      "path": "D:\\Shares\\CAD_Source",
+      "purpose": "선박 CAD/CAM 원본 설계 도면 (최소 권한 격리)",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone",
+        "G_IT",
+        "G_Sales",
+        "G_Prod",
+        "G_WH",
+        "G_Admin"
+      ],
+      "sharePermissions": [
+        { "principal": "BUILTIN\\Administrators", "accessRight": "Full" },
+        { "principal": "G_Design", "accessRight": "Change" },
+        { "principal": "svc_backup", "accessRight": "Read" }
+      ],
+      "ntfsPermissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": "FullControl" },
+        { "principal": "BUILTIN\\Administrators", "rights": "FullControl" },
+        { "principal": "G_Design", "rights": "Modify" },
+        { "principal": "svc_backup", "rights": "ReadAndExecute" }
+      ]
+    },
+    {
+      "shareName": "CAD_Release",
+      "path": "D:\\Shares\\CAD_Release",
+      "purpose": "배포용 PDF/STEP 도면 (영업·생산 읽기 전용)",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone",
+        "G_IT",
+        "G_WH",
+        "G_Admin"
+      ],
+      "sharePermissions": [
+        { "principal": "BUILTIN\\Administrators", "accessRight": "Full" },
+        { "principal": "G_Design", "accessRight": "Change" },
+        { "principal": "svc_backup", "accessRight": "Read" },
+        { "principal": "G_Sales", "accessRight": "Read" },
+        { "principal": "G_Prod", "accessRight": "Read" }
+      ],
+      "ntfsPermissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": "FullControl" },
+        { "principal": "BUILTIN\\Administrators", "rights": "FullControl" },
+        { "principal": "G_Design", "rights": "Modify" },
+        { "principal": "svc_backup", "rights": "ReadAndExecute" },
+        { "principal": "G_Sales", "rights": "ReadAndExecute" },
+        { "principal": "G_Prod", "rights": "ReadAndExecute" }
+      ]
+    },
+    {
+      "shareName": "QC_Reports",
+      "path": "D:\\Shares\\QC_Reports",
+      "purpose": "블록 용접·치수 검사 리포트 및 공정 증적",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone",
+        "G_IT",
+        "G_Admin"
+      ],
+      "sharePermissions": [
+        { "principal": "BUILTIN\\Administrators", "accessRight": "Full" },
+        { "principal": "G_Prod", "accessRight": "Change" },
+        { "principal": "svc_backup", "accessRight": "Read" },
+        { "principal": "G_Sales", "accessRight": "Read" },
+        { "principal": "G_Design", "accessRight": "Read" },
+        { "principal": "G_WH", "accessRight": "Read" }
+      ],
+      "ntfsPermissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": "FullControl" },
+        { "principal": "BUILTIN\\Administrators", "rights": "FullControl" },
+        { "principal": "G_Prod", "rights": "Modify" },
+        { "principal": "svc_backup", "rights": "ReadAndExecute" },
+        { "principal": "G_Sales", "rights": "ReadAndExecute" },
+        { "principal": "G_Design", "rights": "ReadAndExecute" },
+        { "principal": "G_WH", "rights": "ReadAndExecute" }
+      ]
+    },
+    {
+      "shareName": "WH_Bonded",
+      "path": "D:\\Shares\\WH_Bonded",
+      "purpose": "보세창고 입출고 대장 및 자재 불출 기록",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone",
+        "G_IT",
+        "G_Design",
+        "G_Prod"
+      ],
+      "sharePermissions": [
+        { "principal": "BUILTIN\\Administrators", "accessRight": "Full" },
+        { "principal": "G_WH", "accessRight": "Change" },
+        { "principal": "svc_backup", "accessRight": "Read" },
+        { "principal": "G_Sales", "accessRight": "Read" },
+        { "principal": "G_Admin", "accessRight": "Read" }
+      ],
+      "ntfsPermissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": "FullControl" },
+        { "principal": "BUILTIN\\Administrators", "rights": "FullControl" },
+        { "principal": "G_WH", "rights": "Modify" },
+        { "principal": "svc_backup", "rights": "ReadAndExecute" },
+        { "principal": "G_Sales", "rights": "ReadAndExecute" },
+        { "principal": "G_Admin", "rights": "ReadAndExecute" }
+      ]
+    },
+    {
+      "shareName": "HR_Finance",
+      "path": "D:\\Shares\\HR_Finance",
+      "purpose": "인사·급여·회계 기밀 폴더 (SoD: G_IT 분리 및 SACL 감사 대상)",
+      "disableInheritance": true,
+      "auditSaclRequired": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone",
+        "G_IT",
+        "G_Sales",
+        "G_Design",
+        "G_Prod",
+        "G_WH"
+      ],
+      "sharePermissions": [
+        { "principal": "BUILTIN\\Administrators", "accessRight": "Full" },
+        { "principal": "G_Admin", "accessRight": "Full" },
+        { "principal": "svc_backup", "accessRight": "Read" }
+      ],
+      "ntfsPermissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": "FullControl" },
+        { "principal": "BUILTIN\\Administrators", "rights": "FullControl" },
+        { "principal": "G_Admin", "rights": "FullControl" },
+        { "principal": "svc_backup", "rights": "ReadAndExecute" }
+      ]
+    }
+  ]
+}

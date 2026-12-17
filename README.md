@@ -58,7 +58,8 @@ corp-it-ops-lab/
 ## 기준 문서 및 로컬 검증
 
 - **기획안 (설계 기준):** [`shipyard-it-ops-lab-plan_2.md`](./shipyard-it-ops-lab-plan_2.md)
-- **실행 계획서 (확정 PC / Hyper-V 기준):** [`execution-plan.md`](./execution-plan.md) *(개발계획서 `development-plan.md`는 PR #1 병합 후 연결)*
+- **개발계획서 (WBS·마일스톤 기준):** [`development-plan.md`](./development-plan.md)
+- **실행 계획서 (확정 PC / Hyper-V 기준):** [`execution-plan.md`](./execution-plan.md)
 - **로컬 검증 명령 (CI 동일):**
 
   ```powershell

@@ -1,0 +1,20 @@
+# Rclone Configuration Example for Offsite Encrypted Weekly Backup (CORP-BK-01 -> Object Storage)
+# Copy to C:\ProgramData\rclone\rclone.conf (or ~/.config/rclone/rclone.conf) and configure real credentials interactively via `rclone config`.
+# Do NOT commit populated credentials or obscured passwords to Git.
+
+[offsite-s3]
+type = s3
+provider = Minio
+env_auth = false
+access_key_id = <REDACTED>
+secret_access_key = <REDACTED>
+endpoint = https://s3.lab.internal:9000
+acl = private
+
+[offsite-crypt]
+type = crypt
+remote = offsite-s3:corp-shipyard-weekly-archive
+filename_encryption = standard
+directory_name_encryption = true
+password = <REDACTED>
+password2 = <REDACTED>

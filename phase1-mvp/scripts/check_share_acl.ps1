@@ -126,6 +126,34 @@ function Get-SmbRightRank {
     }
 }
 
+function Test-AceAppliesToFolder {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [object]$Ace
+    )
+
+    $propInfo = $Ace.PSObject.Properties['PropagationFlags']
+    if ($null -eq $propInfo -or [string]::IsNullOrWhiteSpace([string]$propInfo.Value)) {
+        return $true
+    }
+    return ([string]$propInfo.Value -notmatch '(?i)\bInheritOnly\b')
+}
+
+function Test-IsGenericNtfsMask {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$RightsText
+    )
+
+    $rawInt = 0
+    if ([int]::TryParse($RightsText.Trim(), [ref]$rawInt)) {
+        return (($rawInt -band (-268435456)) -ne 0)
+    }
+    return $false
+}
+
 function Compare-ShareAclState {
     <#
     .SYNOPSIS
@@ -243,7 +271,7 @@ function Compare-ShareAclState {
         }
     }
 
-    # 4. Expected NTFS permissions (normalized bitmask comparison ignoring Synchronize, Item A)
+    # 4. Expected NTFS permissions (normalized bitmask comparison ignoring Synchronize, Items A, G, H)
     foreach ($expNtfs in @($ExpectedShare.ntfsPermissions)) {
         $principalEntries = @($ActualNtfsPermissions | Where-Object {
                 ($_.AccessControlType -eq 'Allow') -and
@@ -259,6 +287,20 @@ function Compare-ShareAclState {
             continue
         }
 
+        $folderAces = @($principalEntries | Where-Object { Test-AceAppliesToFolder -Ace $_ })
+        $inheritOnlyAces = @($principalEntries | Where-Object { -not (Test-AceAppliesToFolder -Ace $_) })
+
+        if ($folderAces.Count -eq 0) {
+            $ioNote = if ($inheritOnlyAces.Count -gt 0) { ' (InheritOnly — 하위 폴더/파일 전용, 공유 폴더 자체 미적용)' } else { '' }
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'NTFS'
+                    Type    = 'MissingOrMismatch'
+                    Message = "NTFS: [$shareName] $($expNtfs.principal) $($expNtfs.rights) 공유 폴더 자체 적용 권한 누락$ioNote."
+                })
+            continue
+        }
+
         $expectedMask = ConvertTo-NormalizedNtfsMask -RightsText $expNtfs.rights
         if ($null -eq $expectedMask) {
             throw "Invalid expected NTFS rights in spec for [$shareName] $($expNtfs.principal): $($expNtfs.rights)"
@@ -266,7 +308,7 @@ function Compare-ShareAclState {
 
         $combinedMask = 0
         $parseFailed = $false
-        foreach ($ace in $principalEntries) {
+        foreach ($ace in $folderAces) {
             $aceMask = ConvertTo-NormalizedNtfsMask -RightsText ([string]$ace.FileSystemRights)
             if ($null -eq $aceMask) {
                 $parseFailed = $true
@@ -275,7 +317,7 @@ function Compare-ShareAclState {
             $combinedMask = $combinedMask -bor $aceMask
         }
 
-        $actualRightsText = ($principalEntries | Select-Object -ExpandProperty FileSystemRights) -join ' | '
+        $actualRightsText = ($folderAces | Select-Object -ExpandProperty FileSystemRights) -join ' | '
         if ($parseFailed) {
             $mismatches.Add([PSCustomObject]@{
                     Share   = $shareName
@@ -283,22 +325,40 @@ function Compare-ShareAclState {
                     Type    = 'MissingOrMismatch'
                     Message = "NTFS: [$shareName] $($expNtfs.principal) 권한 해석 실패 (실제: $actualRightsText)."
                 })
-        } elseif ($combinedMask -eq $expectedMask) {
-            continue
-        } elseif ((($combinedMask -band $expectedMask) -eq $expectedMask) -and (($combinedMask -band (-bnot $expectedMask)) -ne 0)) {
-            $mismatches.Add([PSCustomObject]@{
-                    Share   = $shareName
-                    Layer   = 'NTFS'
-                    Type    = 'ExcessPermissions'
-                    Message = "NTFS: [$shareName] $($expNtfs.principal) 기대 권한($($expNtfs.rights))을 초과하는 권한 부여됨 (실제: $actualRightsText)."
-                })
-        } else {
-            $mismatches.Add([PSCustomObject]@{
-                    Share   = $shareName
-                    Layer   = 'NTFS'
-                    Type    = 'MissingOrMismatch'
-                    Message = "NTFS: [$shareName] $($expNtfs.principal) $($expNtfs.rights) 누락 또는 부족 (실제: $actualRightsText)."
-                })
+        } elseif ($combinedMask -ne $expectedMask) {
+            if ((($combinedMask -band $expectedMask) -eq $expectedMask) -and (($combinedMask -band (-bnot $expectedMask)) -ne 0)) {
+                $mismatches.Add([PSCustomObject]@{
+                        Share   = $shareName
+                        Layer   = 'NTFS'
+                        Type    = 'ExcessPermissions'
+                        Message = "NTFS: [$shareName] $($expNtfs.principal) 기대 권한($($expNtfs.rights))을 초과하는 권한 부여됨 (실제: $actualRightsText)."
+                    })
+            } else {
+                $mismatches.Add([PSCustomObject]@{
+                        Share   = $shareName
+                        Layer   = 'NTFS'
+                        Type    = 'MissingOrMismatch'
+                        Message = "NTFS: [$shareName] $($expNtfs.principal) $($expNtfs.rights) 누락 또는 부족 (실제: $actualRightsText)."
+                    })
+            }
+        }
+
+        # Check non-generic InheritOnly ACEs so extra child-only grants cannot hide excess rights while ignoring generic Windows pairs (Item H)
+        foreach ($ioAce in $inheritOnlyAces) {
+            $ioRightsText = [string]$ioAce.FileSystemRights
+            if (Test-IsGenericNtfsMask -RightsText $ioRightsText) {
+                continue
+            }
+            $ioMask = ConvertTo-NormalizedNtfsMask -RightsText $ioRightsText
+            if (($null -eq $ioMask) -or (($ioMask -band (-bnot $expectedMask)) -ne 0)) {
+                $mismatches.Add([PSCustomObject]@{
+                        Share   = $shareName
+                        Layer   = 'NTFS'
+                        Type    = 'ExcessPermissions'
+                        Message = "NTFS: [$shareName] $($expNtfs.principal) 상속 전용(InheritOnly) ACE에 기대 권한($($expNtfs.rights))을 초과하는 권한 포함 (실제: $ioRightsText)."
+                    })
+                break
+            }
         }
     }
 
@@ -434,6 +494,8 @@ function Invoke-ShareAclAudit {
                         AccessControlType = [string]$_.AccessControlType
                         FileSystemRights  = [string]$_.FileSystemRights
                         IsInherited       = [bool]$_.IsInherited
+                        InheritanceFlags  = [string]$_.InheritanceFlags
+                        PropagationFlags  = [string]$_.PropagationFlags
                     }
                 })
         } else {
