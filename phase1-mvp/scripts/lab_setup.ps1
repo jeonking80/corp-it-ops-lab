@@ -85,7 +85,7 @@ function Set-LabLocalAccount {
     }
 }
 
-function Set-LabShareAndNtfsAcl {
+function Set-LabSmbShare {
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(Mandatory)]
@@ -93,6 +93,42 @@ function Set-LabShareAndNtfsAcl {
     )
 
     $shareName = $ShareSpec.shareName
+    $folderPath = $ShareSpec.path
+
+    if ($PSCmdlet.ShouldProcess($shareName, 'Configure SMB share and explicit share permissions')) {
+        $existingShare = Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue
+        if ($existingShare -and ($existingShare.Path.TrimEnd('\', '/') -ine $folderPath.TrimEnd('\', '/'))) {
+            Remove-SmbShare -Name $shareName -Force
+            $existingShare = $null
+        }
+
+        if (-not $existingShare) {
+            New-SmbShare -Name $shareName -Path $folderPath -Description $ShareSpec.purpose -FullAccess 'Administrators' | Out-Null
+        }
+
+        $currentAccess = @(Get-SmbShareAccess -Name $shareName)
+        foreach ($acc in $currentAccess) {
+            if ([string]$acc.AccessControlType -eq 'Deny') {
+                Unblock-SmbShareAccess -Name $shareName -AccountName $acc.AccountName -Force | Out-Null
+            } else {
+                Revoke-SmbShareAccess -Name $shareName -AccountName $acc.AccountName -Force | Out-Null
+            }
+        }
+
+        foreach ($perm in $ShareSpec.sharePermissions) {
+            Grant-SmbShareAccess -Name $shareName -AccountName $perm.principal -AccessRight $perm.accessRight -Force | Out-Null
+        }
+        Write-Information -MessageData "[OK] Applied explicit SMB Share permissions on \\$env:COMPUTERNAME\$shareName" -InformationAction Continue
+    }
+}
+
+function Set-LabShareAndNtfsAcl {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)]
+        [PSCustomObject]$ShareSpec
+    )
+
     $folderPath = $ShareSpec.path
 
     if (-not (Test-Path -LiteralPath $folderPath)) {
@@ -130,28 +166,8 @@ function Set-LabShareAndNtfsAcl {
         Write-Output "[OK] Applied explicit NTFS ACL on $folderPath"
     }
 
-    # Reconcile SMB Share and explicit Share Permissions (D-05)
-    if ($PSCmdlet.ShouldProcess($shareName, 'Configure SMB share and explicit share permissions')) {
-        $existingShare = Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue
-        if ($existingShare -and ($existingShare.Path -ne $folderPath)) {
-            Remove-SmbShare -Name $shareName -Force
-            $existingShare = $null
-        }
-
-        if (-not $existingShare) {
-            New-SmbShare -Name $shareName -Path $folderPath -Description $ShareSpec.purpose -FullAccess 'Administrators' | Out-Null
-        }
-
-        $currentAccess = @(Get-SmbShareAccess -Name $shareName)
-        foreach ($acc in $currentAccess) {
-            Revoke-SmbShareAccess -Name $shareName -AccountName $acc.AccountName -Force | Out-Null
-        }
-
-        foreach ($perm in $ShareSpec.sharePermissions) {
-            Grant-SmbShareAccess -Name $shareName -AccountName $perm.principal -AccessRight $perm.accessRight -Force | Out-Null
-        }
-        Write-Output "[OK] Applied explicit SMB Share permissions on \\$env:COMPUTERNAME\$shareName"
-    }
+    # Reconcile SMB Share and explicit Share Permissions (D-05, Items C & D)
+    Set-LabSmbShare -ShareSpec $ShareSpec
 }
 
 function Initialize-SampleCadFileSet {

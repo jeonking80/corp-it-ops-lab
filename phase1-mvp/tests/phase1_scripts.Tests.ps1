@@ -5,12 +5,31 @@
     $script:DiagnoseScript = Join-Path -Path $script:Phase1Root -ChildPath 'diagnose_access.ps1'
     $script:CheckAclScript = Join-Path -Path $script:ScriptsDir -ChildPath 'check_share_acl.ps1'
     $script:HostsHelperScript = Join-Path -Path $script:ScriptsDir -ChildPath 'hosts_helper.ps1'
+    $script:LabSetupScript = Join-Path -Path $script:ScriptsDir -ChildPath 'lab_setup.ps1'
     $script:ResetLabScript = Join-Path -Path $script:ScriptsDir -ChildPath 'reset_lab.ps1'
     $script:PwshExe = (Get-Process -Id $PID).Path
 
     . $script:DiagnoseScript
     . $script:CheckAclScript
     . $script:HostsHelperScript
+    . $script:LabSetupScript
+    . $script:ResetLabScript
+
+    # Define cross-platform SMB command stubs only when running on non-Windows runners so Pester Mock works on both Ubuntu and Windows
+    $smbStubs = @{
+        'Get-SmbShare'           = { param([string]$Name) $null = $Name }
+        'Remove-SmbShare'        = { param([string]$Name, [switch]$Force) $null = $Name, $Force }
+        'New-SmbShare'           = { param([string]$Name, [string]$Path, [string]$Description, [string[]]$FullAccess) $null = $Name, $Path, $Description, $FullAccess }
+        'Get-SmbShareAccess'     = { param([string]$Name) $null = $Name }
+        'Unblock-SmbShareAccess' = { param([string]$Name, [string]$AccountName, [switch]$Force) $null = $Name, $AccountName, $Force }
+        'Revoke-SmbShareAccess'  = { param([string]$Name, [string]$AccountName, [switch]$Force) $null = $Name, $AccountName, $Force }
+        'Grant-SmbShareAccess'   = { param([string]$Name, [string]$AccountName, [string]$AccessRight, [switch]$Force) $null = $Name, $AccountName, $AccessRight, $Force }
+    }
+    foreach ($cmd in $smbStubs.Keys) {
+        if (-not (Get-Command -Name $cmd -ErrorAction SilentlyContinue)) {
+            Set-Item -Path ("Function:global:$cmd") -Value $smbStubs[$cmd]
+        }
+    }
 }
 
 Describe 'expected_acl.json specification' {
@@ -91,7 +110,7 @@ Describe 'check_share_acl.ps1 - Compare-ShareAclState' {
         $script:ReleaseSpec = $spec.shares | Where-Object { $_.shareName -eq 'CAD_Release' }
     }
 
-    It 'reports 0 mismatches when SMB Share and NTFS permissions match expected_acl.json' {
+    It 'reports 0 mismatches when SMB Share, NTFS permissions, and actual path match expected_acl.json' {
         $actualShare = @(
             [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
             [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
@@ -108,7 +127,8 @@ Describe 'check_share_acl.ps1 - Compare-ShareAclState' {
             -ExpectedShare $script:ReleaseSpec `
             -InheritanceEnabled $false `
             -ActualSharePermissions $actualShare `
-            -ActualNtfsPermissions $actualNtfs
+            -ActualNtfsPermissions $actualNtfs `
+            -ActualSharePath 'd:\shares\cad_release\'
 
         @($mismatches).Count | Should -Be 0
     }
@@ -214,6 +234,127 @@ Describe 'check_share_acl.ps1 - Compare-ShareAclState' {
         ($extraItems | Select-Object -ExpandProperty Layer) | Should -Contain 'SMB'
         ($extraItems | Select-Object -ExpandProperty Layer) | Should -Contain 'NTFS'
     }
+
+    It 'detects excess NTFS rights on a single ACE (Item A: ReadAndExecute, Write, Synchronize)' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Write, Synchronize' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        @($mismatches).Count | Should -Be 1
+        $mismatches[0].Layer | Should -Be 'NTFS'
+        $mismatches[0].Type | Should -Be 'ExcessPermissions'
+    }
+
+    It 'detects excess NTFS rights split across two Allow ACEs for the same principal (Item A)' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'WriteData, Synchronize' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        @($mismatches).Count | Should -Be 1
+        $mismatches[0].Type | Should -Be 'ExcessPermissions'
+    }
+
+    It 'detects insufficient NTFS rights such as Read instead of ReadAndExecute (Item A)' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'Read, Synchronize' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        @($mismatches).Count | Should -Be 1
+        $mismatches[0].Layer | Should -Be 'NTFS'
+        $mismatches[0].Type | Should -Be 'MissingOrMismatch'
+    }
+
+    It 'detects excess SMB share rights such as Change instead of Read for prod01 (Item A)' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        @($mismatches).Count | Should -Be 1
+        $mismatches[0].Layer | Should -Be 'SMB'
+        $mismatches[0].Type | Should -Be 'ExcessPermissions'
+    }
+
+    It 'detects actual SMB share path mismatch against expected_acl.json (Item D)' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs `
+            -ActualSharePath 'D:\Shares\Other'
+
+        @($mismatches).Count | Should -Be 1
+        $mismatches[0].Layer | Should -Be 'SMB'
+        $mismatches[0].Type | Should -Be 'SharePathMismatch'
+    }
 }
 
 Describe 'hosts_helper.ps1 - Get-UpdatedHostsContent' {
@@ -229,6 +370,77 @@ Describe 'hosts_helper.ps1 - Get-UpdatedHostsContent' {
         $restored = Get-UpdatedHostsContent -Lines $injected -HostName 'CORP-FS-01' -TargetIP '10.10.30.20' -Tag '# corp-it-ops-lab'
         @($restored | Where-Object { $_ -match 'CORP-FS-01' }).Count | Should -Be 1
         ($restored -join "`n") | Should -Match '10\.10\.30\.20\s+CORP-FS-01'
+    }
+
+    It 'leaves prefixed hostnames (CORP-FS-01-backup) and comments untouched while keeping co-located aliases (Item E)' {
+        $initial = @(
+            '10.10.30.50	CORP-FS-01-backup	# backup mirror'
+            '10.10.30.60	other-srv	# CORP-FS-01 comment mention'
+            '10.10.30.70	alias-keep	CORP-FS-01'
+        )
+        $updated = Get-UpdatedHostsContent -Lines $initial -HostName 'CORP-FS-01' -TargetIP '10.10.30.99' -Tag '# corp-it-ops-lab-fault-A'
+
+        ($updated -join "`n") | Should -Match '10\.10\.30\.50\s+CORP-FS-01-backup'
+        ($updated -join "`n") | Should -Match '10\.10\.30\.60\s+other-srv\s+# CORP-FS-01 comment mention'
+        ($updated -join "`n") | Should -Match '10\.10\.30\.70\s+alias-keep'
+        ($updated -join "`n") | Should -Match '10\.10\.30\.99\s+CORP-FS-01\s+# corp-it-ops-lab-fault-A'
+    }
+}
+
+Describe 'SMB share reconciliation - Unblock Deny and recreate mismatched path (Items C & D)' {
+    BeforeAll {
+        $spec = Get-Content -LiteralPath $script:ExpectedAclFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        $script:ReleaseSpec = $spec.shares | Where-Object { $_.shareName -eq 'CAD_Release' }
+    }
+
+    It 'Set-LabSmbShare removes mismatched share path, unblocks Deny ACE, revokes Allow ACE, and grants expected rights' {
+        Mock -CommandName Get-SmbShare -MockWith {
+            [PSCustomObject]@{ Name = 'CAD_Release'; Path = 'D:\Shares\WrongFolder' }
+        }
+        Mock -CommandName Remove-SmbShare -MockWith { }
+        Mock -CommandName New-SmbShare -MockWith { }
+        Mock -CommandName Get-SmbShareAccess -MockWith {
+            @(
+                [PSCustomObject]@{ AccountName = 'prod01'; AccessControlType = 'Deny'; AccessRight = 'Read' }
+                [PSCustomObject]@{ AccountName = 'Everyone'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+            )
+        }
+        Mock -CommandName Unblock-SmbShareAccess -MockWith { }
+        Mock -CommandName Revoke-SmbShareAccess -MockWith { }
+        Mock -CommandName Grant-SmbShareAccess -MockWith { }
+
+        Set-LabSmbShare -ShareSpec $script:ReleaseSpec
+
+        Should -Invoke -CommandName Remove-SmbShare -Times 1 -Exactly
+        Should -Invoke -CommandName New-SmbShare -Times 1 -Exactly
+        Should -Invoke -CommandName Unblock-SmbShareAccess -Times 1 -Exactly -ParameterFilter { $AccountName -eq 'prod01' }
+        Should -Invoke -CommandName Revoke-SmbShareAccess -Times 1 -Exactly -ParameterFilter { $AccountName -eq 'Everyone' }
+        Should -Invoke -CommandName Grant-SmbShareAccess -Times 3 -Exactly
+    }
+
+    It 'Reset-LabSmbShare removes mismatched share path, unblocks Deny ACE, revokes Allow ACE, and grants expected rights' {
+        Mock -CommandName Get-SmbShare -MockWith {
+            [PSCustomObject]@{ Name = 'CAD_Release'; Path = 'D:\Shares\WrongFolder' }
+        }
+        Mock -CommandName Remove-SmbShare -MockWith { }
+        Mock -CommandName New-SmbShare -MockWith { }
+        Mock -CommandName Get-SmbShareAccess -MockWith {
+            @(
+                [PSCustomObject]@{ AccountName = 'prod01'; AccessControlType = 'Deny'; AccessRight = 'Read' }
+                [PSCustomObject]@{ AccountName = 'Everyone'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+            )
+        }
+        Mock -CommandName Unblock-SmbShareAccess -MockWith { }
+        Mock -CommandName Revoke-SmbShareAccess -MockWith { }
+        Mock -CommandName Grant-SmbShareAccess -MockWith { }
+
+        Reset-LabSmbShare -ShareSpec $script:ReleaseSpec
+
+        Should -Invoke -CommandName Remove-SmbShare -Times 1 -Exactly
+        Should -Invoke -CommandName New-SmbShare -Times 1 -Exactly
+        Should -Invoke -CommandName Unblock-SmbShareAccess -Times 1 -Exactly -ParameterFilter { $AccountName -eq 'prod01' }
+        Should -Invoke -CommandName Revoke-SmbShareAccess -Times 1 -Exactly -ParameterFilter { $AccountName -eq 'Everyone' }
+        Should -Invoke -CommandName Grant-SmbShareAccess -Times 3 -Exactly
     }
 }
 

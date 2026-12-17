@@ -113,6 +113,42 @@ function Reset-ClientLabState {
     }
 }
 
+function Reset-LabSmbShare {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)]
+        [PSCustomObject]$ShareSpec
+    )
+
+    $shareName = $ShareSpec.shareName
+    $folderPath = $ShareSpec.path
+
+    if ($PSCmdlet.ShouldProcess($shareName, 'Restore explicit SMB Share permissions from expected_acl.json')) {
+        $existingShare = Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue
+        if ($existingShare -and ($existingShare.Path.TrimEnd('\', '/') -ine $folderPath.TrimEnd('\', '/'))) {
+            Remove-SmbShare -Name $shareName -Force
+            $existingShare = $null
+        }
+
+        if (-not $existingShare) {
+            New-SmbShare -Name $shareName -Path $folderPath -Description $ShareSpec.purpose -FullAccess 'Administrators' | Out-Null
+        }
+
+        foreach ($acc in @(Get-SmbShareAccess -Name $shareName)) {
+            if ([string]$acc.AccessControlType -eq 'Deny') {
+                Unblock-SmbShareAccess -Name $shareName -AccountName $acc.AccountName -Force | Out-Null
+            } else {
+                Revoke-SmbShareAccess -Name $shareName -AccountName $acc.AccountName -Force | Out-Null
+            }
+        }
+
+        foreach ($perm in $ShareSpec.sharePermissions) {
+            Grant-SmbShareAccess -Name $shareName -AccountName $perm.principal -AccessRight $perm.accessRight -Force | Out-Null
+        }
+        Write-Information -MessageData "[RESET] Restored SMB Share permissions on $shareName" -InformationAction Continue
+    }
+}
+
 function Reset-ServerLabState {
     [CmdletBinding(SupportsShouldProcess)]
     param(
@@ -142,7 +178,6 @@ function Reset-ServerLabState {
 
     foreach ($shareSpec in $spec.shares) {
         $folderPath = $shareSpec.path
-        $shareName = $shareSpec.shareName
 
         if (-not (Test-Path -LiteralPath $folderPath)) {
             if ($PSCmdlet.ShouldProcess($folderPath, 'Create missing share directory')) {
@@ -174,19 +209,7 @@ function Reset-ServerLabState {
             Write-Output "[RESET] Restored NTFS ACL on $folderPath"
         }
 
-        if ($PSCmdlet.ShouldProcess($shareName, 'Restore explicit SMB Share permissions from expected_acl.json')) {
-            $existingShare = Get-SmbShare -Name $shareName -ErrorAction SilentlyContinue
-            if (-not $existingShare) {
-                New-SmbShare -Name $shareName -Path $folderPath -Description $shareSpec.purpose -FullAccess 'Administrators' | Out-Null
-            }
-            foreach ($acc in @(Get-SmbShareAccess -Name $shareName)) {
-                Revoke-SmbShareAccess -Name $shareName -AccountName $acc.AccountName -Force | Out-Null
-            }
-            foreach ($perm in $shareSpec.sharePermissions) {
-                Grant-SmbShareAccess -Name $shareName -AccountName $perm.principal -AccessRight $perm.accessRight -Force | Out-Null
-            }
-            Write-Output "[RESET] Restored SMB Share permissions on $shareName"
-        }
+        Reset-LabSmbShare -ShareSpec $shareSpec
     }
 }
 

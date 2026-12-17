@@ -17,6 +17,11 @@ function Get-UpdatedHostsContent {
     .SYNOPSIS
         Pure helper that updates or appends a hosts entry for HostName with TargetIP.
 
+    .DESCRIPTION
+        Parses each line outside trailing comments into IP and hostname tokens and
+        matches exact case-insensitive aliases so similar names (e.g., CORP-FS-01-backup)
+        and comment text (# CORP-FS-01) remain untouched.
+
     .PARAMETER Lines
         Existing lines from the hosts file.
 
@@ -47,21 +52,57 @@ function Get-UpdatedHostsContent {
         [string]$Tag = '# corp-it-ops-lab'
     )
 
-    $escapedHost = [regex]::Escape($HostName)
-    $pattern = "^\s*\d{1,3}(?:\.\d{1,3}){3}\s+.*\b$escapedHost\b"
     $newLine = "$TargetIP`t$HostName`t$Tag"
     $updated = New-Object System.Collections.Generic.List[string]
     $replaced = $false
 
     foreach ($line in @($Lines)) {
-        if ($line -match $pattern) {
-            if (-not $replaced) {
-                $updated.Add($newLine)
-                $replaced = $true
-            }
+        $commentIdx = $line.IndexOf('#')
+        if ($commentIdx -ge 0) {
+            $effective = $line.Substring(0, $commentIdx)
+            $trailingComment = $line.Substring($commentIdx)
+        } else {
+            $effective = $line
+            $trailingComment = ''
+        }
+
+        if ([string]::IsNullOrWhiteSpace($effective)) {
+            $updated.Add($line)
             continue
         }
-        $updated.Add($line)
+
+        $tokens = @($effective.Trim() -split '\s+')
+        [System.Net.IPAddress]$parsedIp = $null
+        $looksLikeIp = ($tokens.Count -ge 2) -and (
+            ($tokens[0] -match '^\d{1,3}(?:\.\d{1,3}){3}$') -or
+            ($tokens[0] -match ':')
+        ) -and [System.Net.IPAddress]::TryParse($tokens[0], [ref]$parsedIp)
+
+        if (-not $looksLikeIp) {
+            $updated.Add($line)
+            continue
+        }
+
+        $aliases = @($tokens[1..($tokens.Count - 1)])
+        $hasExactMatch = @($aliases | Where-Object { $_ -ieq $HostName }).Count -gt 0
+        if (-not $hasExactMatch) {
+            $updated.Add($line)
+            continue
+        }
+
+        $remaining = @($aliases | Where-Object { $_ -ine $HostName })
+        if ($remaining.Count -gt 0) {
+            $keptLine = "$($tokens[0])`t$($remaining -join ' ')"
+            if (-not [string]::IsNullOrWhiteSpace($trailingComment)) {
+                $keptLine = "$keptLine $trailingComment"
+            }
+            $updated.Add($keptLine)
+        }
+
+        if (-not $replaced) {
+            $updated.Add($newLine)
+            $replaced = $true
+        }
     }
 
     if (-not $replaced) {

@@ -76,6 +76,56 @@ function Test-PrincipalMatch {
     return $false
 }
 
+function Resolve-NormalizedPath {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$PathValue
+    )
+
+    $normalized = $PathValue.Trim().Replace('/', '\')
+    if ($normalized -notmatch '^[A-Za-z]:\\$') {
+        $normalized = $normalized.TrimEnd('\')
+    }
+    return $normalized.ToLowerInvariant()
+}
+
+function ConvertTo-NormalizedNtfsMask {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$RightsText
+    )
+
+    $syncBit = [int][System.Security.AccessControl.FileSystemRights]::Synchronize
+    $rawInt = 0
+    if ([int]::TryParse($RightsText.Trim(), [ref]$rawInt)) {
+        return ($rawInt -band (-bnot $syncBit))
+    }
+
+    try {
+        $parsed = [System.Security.AccessControl.FileSystemRights]$RightsText
+        return (([int]$parsed) -band (-bnot $syncBit))
+    } catch {
+        return $null
+    }
+}
+
+function Get-SmbRightRank {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$AccessRight
+    )
+
+    switch ($AccessRight.Trim().ToLowerInvariant()) {
+        'read' { return 1 }
+        'change' { return 2 }
+        'full' { return 3 }
+        default { return 99 }
+    }
+}
+
 function Compare-ShareAclState {
     <#
     .SYNOPSIS
@@ -93,11 +143,28 @@ function Compare-ShareAclState {
         [object[]]$ActualSharePermissions = @(),
 
         [Parameter()]
-        [object[]]$ActualNtfsPermissions = @()
+        [object[]]$ActualNtfsPermissions = @(),
+
+        [Parameter()]
+        [string]$ActualSharePath = ''
     )
 
     $mismatches = New-Object System.Collections.Generic.List[PSCustomObject]
     $shareName = $ExpectedShare.shareName
+
+    # 0. Actual SMB share path validation (Item D)
+    if (-not [string]::IsNullOrWhiteSpace($ActualSharePath)) {
+        $actualPathNorm = Resolve-NormalizedPath -PathValue $ActualSharePath
+        $expectedPathNorm = Resolve-NormalizedPath -PathValue $ExpectedShare.path
+        if ($actualPathNorm -ne $expectedPathNorm) {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'SMB'
+                    Type    = 'SharePathMismatch'
+                    Message = "SMB: [$shareName] 실제 공유 경로('$ActualSharePath')가 기대 경로('$($ExpectedShare.path)')와 불일치합니다."
+                })
+        }
+    }
 
     # 1. Inheritance check (D-04)
     if ($ExpectedShare.disableInheritance -and $InheritanceEnabled) {
@@ -136,36 +203,101 @@ function Compare-ShareAclState {
         }
     }
 
-    # 3. Expected SMB Share permissions
+    # 3. Expected SMB Share permissions (exact match & excess right check, Item A)
     foreach ($expShare in @($ExpectedShare.sharePermissions)) {
-        $matched = @($ActualSharePermissions | Where-Object {
+        $principalEntries = @($ActualSharePermissions | Where-Object {
                 ($_.AccessControlType -eq 'Allow') -and
-                (Test-PrincipalMatch -ActualIdentity $_.AccountName -ExpectedIdentity $expShare.principal) -and
-                ($_.AccessRight -eq $expShare.accessRight)
+                (Test-PrincipalMatch -ActualIdentity $_.AccountName -ExpectedIdentity $expShare.principal)
             })
-        if ($matched.Count -eq 0) {
+        if ($principalEntries.Count -eq 0) {
             $mismatches.Add([PSCustomObject]@{
                     Share   = $shareName
                     Layer   = 'SMB'
                     Type    = 'MissingOrMismatch'
                     Message = "SMB: [$shareName] $($expShare.principal) $($expShare.accessRight) 누락 또는 불일치."
                 })
+            continue
+        }
+
+        $expectedRank = Get-SmbRightRank -AccessRight $expShare.accessRight
+        $excessEntry = @($principalEntries | Where-Object { (Get-SmbRightRank -AccessRight $_.AccessRight) -gt $expectedRank })
+        if ($excessEntry.Count -gt 0) {
+            $actualRightsList = ($principalEntries | Select-Object -ExpandProperty AccessRight) -join ', '
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'SMB'
+                    Type    = 'ExcessPermissions'
+                    Message = "SMB: [$shareName] $($expShare.principal) 기대 권한($($expShare.accessRight))을 초과하는 권한 부여됨 (실제: $actualRightsList)."
+                })
+        } else {
+            $exactEntry = @($principalEntries | Where-Object { $_.AccessRight -eq $expShare.accessRight })
+            if ($exactEntry.Count -eq 0) {
+                $actualRightsList = ($principalEntries | Select-Object -ExpandProperty AccessRight) -join ', '
+                $mismatches.Add([PSCustomObject]@{
+                        Share   = $shareName
+                        Layer   = 'SMB'
+                        Type    = 'MissingOrMismatch'
+                        Message = "SMB: [$shareName] $($expShare.principal) $($expShare.accessRight) 누락 또는 부족 (실제: $actualRightsList)."
+                    })
+            }
         }
     }
 
-    # 4. Expected NTFS permissions
+    # 4. Expected NTFS permissions (normalized bitmask comparison ignoring Synchronize, Item A)
     foreach ($expNtfs in @($ExpectedShare.ntfsPermissions)) {
-        $matched = @($ActualNtfsPermissions | Where-Object {
+        $principalEntries = @($ActualNtfsPermissions | Where-Object {
                 ($_.AccessControlType -eq 'Allow') -and
-                (Test-PrincipalMatch -ActualIdentity $_.IdentityReference -ExpectedIdentity $expNtfs.principal) -and
-                ($_.FileSystemRights -match "(?i)\b$([regex]::Escape($expNtfs.rights))\b")
+                (Test-PrincipalMatch -ActualIdentity $_.IdentityReference -ExpectedIdentity $expNtfs.principal)
             })
-        if ($matched.Count -eq 0) {
+        if ($principalEntries.Count -eq 0) {
             $mismatches.Add([PSCustomObject]@{
                     Share   = $shareName
                     Layer   = 'NTFS'
                     Type    = 'MissingOrMismatch'
                     Message = "NTFS: [$shareName] $($expNtfs.principal) $($expNtfs.rights) 누락 또는 불일치."
+                })
+            continue
+        }
+
+        $expectedMask = ConvertTo-NormalizedNtfsMask -RightsText $expNtfs.rights
+        if ($null -eq $expectedMask) {
+            throw "Invalid expected NTFS rights in spec for [$shareName] $($expNtfs.principal): $($expNtfs.rights)"
+        }
+
+        $combinedMask = 0
+        $parseFailed = $false
+        foreach ($ace in $principalEntries) {
+            $aceMask = ConvertTo-NormalizedNtfsMask -RightsText ([string]$ace.FileSystemRights)
+            if ($null -eq $aceMask) {
+                $parseFailed = $true
+                break
+            }
+            $combinedMask = $combinedMask -bor $aceMask
+        }
+
+        $actualRightsText = ($principalEntries | Select-Object -ExpandProperty FileSystemRights) -join ' | '
+        if ($parseFailed) {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'NTFS'
+                    Type    = 'MissingOrMismatch'
+                    Message = "NTFS: [$shareName] $($expNtfs.principal) 권한 해석 실패 (실제: $actualRightsText)."
+                })
+        } elseif ($combinedMask -eq $expectedMask) {
+            continue
+        } elseif ((($combinedMask -band $expectedMask) -eq $expectedMask) -and (($combinedMask -band (-bnot $expectedMask)) -ne 0)) {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'NTFS'
+                    Type    = 'ExcessPermissions'
+                    Message = "NTFS: [$shareName] $($expNtfs.principal) 기대 권한($($expNtfs.rights))을 초과하는 권한 부여됨 (실제: $actualRightsText)."
+                })
+        } else {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'NTFS'
+                    Type    = 'MissingOrMismatch'
+                    Message = "NTFS: [$shareName] $($expNtfs.principal) $($expNtfs.rights) 누락 또는 부족 (실제: $actualRightsText)."
                 })
         }
     }
@@ -269,8 +401,11 @@ function Invoke-ShareAclAudit {
         $shareName = $shareSpec.shareName
         $folderPath = $shareSpec.path
 
+        $actualSharePath = ''
         $actualShareAccess = @()
         try {
+            $smbShare = Get-SmbShare -Name $shareName -ErrorAction Stop
+            $actualSharePath = [string]$smbShare.Path
             $actualShareAccess = @(Get-SmbShareAccess -Name $shareName -ErrorAction Stop | ForEach-Object {
                     [PSCustomObject]@{
                         AccountName       = [string]$_.AccountName
@@ -287,10 +422,11 @@ function Invoke-ShareAclAudit {
                 })
         }
 
+        $auditPath = if (-not [string]::IsNullOrWhiteSpace($actualSharePath)) { $actualSharePath } else { $folderPath }
         $inheritanceEnabled = $true
         $actualNtfsAccess = @()
-        if (Test-Path -LiteralPath $folderPath) {
-            $acl = Get-Acl -LiteralPath $folderPath
+        if (Test-Path -LiteralPath $auditPath) {
+            $acl = Get-Acl -LiteralPath $auditPath
             $inheritanceEnabled = -not $acl.AreAccessRulesProtected
             $actualNtfsAccess = @($acl.Access | ForEach-Object {
                     [PSCustomObject]@{
@@ -305,7 +441,7 @@ function Invoke-ShareAclAudit {
                     Share   = $shareName
                     Layer   = 'NTFS'
                     Type    = 'FolderMissing'
-                    Message = "NTFS: [$shareName] 경로 '$folderPath'가 존재하지 않습니다."
+                    Message = "NTFS: [$shareName] 경로 '$auditPath'가 존재하지 않습니다."
                 })
         }
 
@@ -313,7 +449,8 @@ function Invoke-ShareAclAudit {
             -ExpectedShare $shareSpec `
             -InheritanceEnabled $inheritanceEnabled `
             -ActualSharePermissions $actualShareAccess `
-            -ActualNtfsPermissions $actualNtfsAccess
+            -ActualNtfsPermissions $actualNtfsAccess `
+            -ActualSharePath $actualSharePath
 
         foreach ($m in $mismatches) {
             $allMismatches.Add($m)
@@ -321,7 +458,9 @@ function Invoke-ShareAclAudit {
 
         $shareReports.Add([PSCustomObject]@{
                 ShareName          = $shareName
-                Path               = $folderPath
+                ExpectedPath       = $folderPath
+                ActualPath         = $actualSharePath
+                Path               = $auditPath
                 InheritanceEnabled = $inheritanceEnabled
                 SharePermissions   = $actualShareAccess
                 NtfsPermissions    = $actualNtfsAccess
