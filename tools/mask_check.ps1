@@ -121,9 +121,9 @@ function Invoke-MaskCheck {
         '.mp4', '.mkv', '.mov', '.avi', '.webm', '.iso', '.vhdx', '.vhd', '.bak'
     )
 
-    $rootItem = Get-Item -LiteralPath $resolvedRoot
+    $rootItem = Get-Item -LiteralPath $resolvedRoot -Force
     if ($rootItem.PSIsContainer) {
-        $files = Get-ChildItem -LiteralPath $resolvedRoot -Recurse -File | Where-Object {
+        $files = Get-ChildItem -LiteralPath $resolvedRoot -Recurse -File -Force | Where-Object {
             $ext = $_.Extension.ToLowerInvariant()
             if ($binaryExtensions -contains $ext) {
                 return $false
@@ -147,7 +147,7 @@ function Invoke-MaskCheck {
     $awsKeyPattern = '\bAKIA[0-9A-Z]{16}\b'
     $webhookPattern = 'https://(?:hooks\.slack\.com/services/[A-Za-z0-9/_-]+|discord(?:app)?\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+)'
     $wgKeyPattern = '(?i)\b(?:PrivateKey|PresharedKey)\s*=\s*(?!<|YOUR_|REPLACE_|REDACTED|EXAMPLE|MASKED|\*+)[A-Za-z0-9+/=]{20,}'
-    $passwordAssignPattern = '(?i)(?:^|[\s,;{"''])(?:password|passwd|pwd)\s*[:=]\s*["'']?(?!<|YOUR_|REPLACE_|REDACTED|EXAMPLE|MASKED|\$|Read-Host|\*+|__|null\b|true\b|false\b)[A-Za-z0-9!@#$%^&*_+\-=]{4,}["'']?'
+    $passwordAssignPattern = '(?i)(?:^|[\s,;{"''$])(?:[A-Za-z0-9_]*?(?:password|passwd|pwd))["'']?\s*[:=]\s*["'']?(?!<|YOUR_|REPLACE_|REDACTED|EXAMPLE|MASKED|\$|Read-Host|\*+|__|null\b|true\b|false\b)[A-Za-z0-9!@#$%^&*_+\-=]{4,}["'']?'
     $ipv4Regex = '(?<![0-9.])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?![0-9.])'
 
     $findings = New-Object System.Collections.Generic.List[PSCustomObject]

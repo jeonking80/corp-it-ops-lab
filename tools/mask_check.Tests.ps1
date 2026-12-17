@@ -30,12 +30,14 @@ Describe 'Invoke-MaskCheck' {
         }
     }
 
-    It 'passes when only RFC1918 IPs and redacted placeholders are present' {
+    It 'passes when only RFC1918 IPs, variable references, and redacted placeholders are present' {
         $sample = @(
             'Server = 10.10.30.20'
             'DNS = 1.1.1.1'
             'PrivateKey = <REDACTED>'
             'Password = <YOUR_PASSWORD>'
+            '$password = $ProdPassword'
+            '{"password": "<REDACTED>"}'
         )
         $file = Join-Path -Path $script:TempDir -ChildPath 'clean.conf.example'
         Set-Content -LiteralPath $file -Value $sample
@@ -44,12 +46,14 @@ Describe 'Invoke-MaskCheck' {
         $res.Findings.Count | Should -Be 0
     }
 
-    It 'detects public IP, WireGuard PrivateKey, and hardcoded password' {
+    It 'detects public IP, WireGuard PrivateKey, and hardcoded passwords in bare, PowerShell, and JSON forms' {
         $fakeWgKey = ('A' * 43) + '='
         $sample = @(
             'WAN_IP = 211.45.67.89'
             ('PrivateKey = ' + $fakeWgKey)
             ('password = ' + 'LabPass1234!')
+            ('$password = ' + "'PsSecret123!'")
+            ('{"password": ' + '"JsonSecret99!"}')
         )
         $file = Join-Path -Path $script:TempDir -ChildPath 'leaky.txt'
         Set-Content -LiteralPath $file -Value $sample
@@ -58,6 +62,27 @@ Describe 'Invoke-MaskCheck' {
         $rules = $res.Findings | Select-Object -ExpandProperty Rule
         $rules | Should -Contain 'PublicIPv4'
         $rules | Should -Contain 'WireGuardKey'
-        $rules | Should -Contain 'HardcodedPassword'
+        @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' }).Count | Should -Be 3
+    }
+
+    It 'scans hidden files such as .env.example and .github while still skipping .git' {
+        $dotEnv = Join-Path -Path $script:TempDir -ChildPath '.env.example'
+        Set-Content -LiteralPath $dotEnv -Value 'PUBLIC_ENDPOINT=211.45.67.89'
+
+        $ghDir = Join-Path -Path $script:TempDir -ChildPath '.github'
+        New-Item -ItemType Directory -Path $ghDir -Force | Out-Null
+        $ghFile = Join-Path -Path $ghDir -ChildPath 'workflow.yml'
+        Set-Content -LiteralPath $ghFile -Value 'host: 52.94.236.248'
+
+        $gitDir = Join-Path -Path $script:TempDir -ChildPath '.git'
+        New-Item -ItemType Directory -Path $gitDir -Force | Out-Null
+        $gitFile = Join-Path -Path $gitDir -ChildPath 'ignored.txt'
+        Set-Content -LiteralPath $gitFile -Value 'WAN_IP = 211.45.67.90'
+
+        $res = Invoke-MaskCheck -TargetPath $script:TempDir
+        $flaggedFiles = $res.Findings | Select-Object -ExpandProperty File
+        $flaggedFiles | Should -Contain $dotEnv
+        $flaggedFiles | Should -Contain $ghFile
+        $flaggedFiles | Should -Not -Contain $gitFile
     }
 }
