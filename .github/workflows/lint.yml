@@ -1,0 +1,90 @@
+name: Lint and Security Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ps-lint:
+    name: PowerShell Lint and Unit Tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PSScriptAnalyzer and Pester
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
+          Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Run PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $psFiles = Get-ChildItem -Path . -Recurse -Include *.ps1, *.psm1, *.psd1 -File
+          if (-not $psFiles) {
+            Write-Host "No PowerShell scripts found."
+            exit 0
+          }
+          $findings = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Warning, Error
+          if ($findings) {
+            $findings | Format-Table -AutoSize
+            throw "PSScriptAnalyzer found $($findings.Count) warning/error issue(s)."
+          }
+          Write-Host "PSScriptAnalyzer passed with 0 warnings/errors across $($psFiles.Count) file(s)."
+
+      - name: Run Pester Unit Tests
+        shell: pwsh
+        run: |
+          $testFiles = Get-ChildItem -Path . -Recurse -Filter *.Tests.ps1 -File
+          if (-not $testFiles) {
+            Write-Host "No Pester test files found."
+            exit 0
+          }
+          $config = New-PesterConfiguration
+          $config.Run.Path = $testFiles.FullName
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
+
+  md-lint:
+    name: Markdown Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run markdownlint-cli
+        run: npx --yes markdownlint-cli "**/*.md" --ignore node_modules
+
+  secret-scan:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          GITLEAKS_VERSION="8.21.2"
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+
+      - name: Run gitleaks detect
+        run: gitleaks detect --source . --redact --verbose
+
+  mask-check:
+    name: Masking Pattern Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run tools/mask_check.ps1
+        shell: pwsh
+        run: ./tools/mask_check.ps1 -Path .
