@@ -36,6 +36,8 @@
 corp-it-ops-lab/
 ├── README.md
 ├── shipyard-it-ops-lab-plan_2.md          # 기획안 v3 최종 확정본 (설계 기준)
+├── development-plan.md                    # 개발계획서 v1.1 (M0~M6, WBS, PR #1)
+├── execution-plan.md                      # 실행 계획서 (확정 PC/Hyper-V 환경 기반)
 ├── phase1-mvp/                            # Phase 1 MVP (2 VM 완결형 데모)
 │   ├── scripts/                           # lab_setup, check_share_acl, inject_fault, reset_lab
 │   ├── docs/                              # 작업지시서 WO-01~03
@@ -56,6 +58,7 @@ corp-it-ops-lab/
 ## 기준 문서 및 로컬 검증
 
 - **기획안 (설계 기준):** [`shipyard-it-ops-lab-plan_2.md`](./shipyard-it-ops-lab-plan_2.md)
+- **실행 계획서 (확정 PC / Hyper-V 기준):** [`execution-plan.md`](./execution-plan.md) *(개발계획서 `development-plan.md`는 PR #1 병합 후 연결)*
 - **로컬 검증 명령 (CI 동일):**
 
   ```powershell
