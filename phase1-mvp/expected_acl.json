@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Phase 1 MVP expected SMB Share and NTFS ACL matrix (D-04, D-05)",
+  "serverName": "CORP-FS-01",
+  "shares": [
+    {
+      "shareName": "CAD_Release",
+      "path": "D:\\Shares\\CAD_Release",
+      "purpose": "배포용 도면 PDF (생산팀 읽기, 설계팀 수정)",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone"
+      ],
+      "sharePermissions": [
+        {
+          "principal": "Administrators",
+          "accessRight": "Full"
+        },
+        {
+          "principal": "design01",
+          "accessRight": "Change"
+        },
+        {
+          "principal": "prod01",
+          "accessRight": "Read"
+        }
+      ],
+      "ntfsPermissions": [
+        {
+          "principal": "NT AUTHORITY\\SYSTEM",
+          "rights": "FullControl"
+        },
+        {
+          "principal": "BUILTIN\\Administrators",
+          "rights": "FullControl"
+        },
+        {
+          "principal": "design01",
+          "rights": "Modify"
+        },
+        {
+          "principal": "prod01",
+          "rights": "ReadAndExecute"
+        }
+      ]
+    },
+    {
+      "shareName": "CAD_Source",
+      "path": "D:\\Shares\\CAD_Source",
+      "purpose": "원본 도면 (설계팀 전용, 생산팀 차단)",
+      "disableInheritance": true,
+      "disallowedPrincipals": [
+        "BUILTIN\\Users",
+        "Everyone",
+        "prod01"
+      ],
+      "sharePermissions": [
+        {
+          "principal": "Administrators",
+          "accessRight": "Full"
+        },
+        {
+          "principal": "design01",
+          "accessRight": "Change"
+        }
+      ],
+      "ntfsPermissions": [
+        {
+          "principal": "NT AUTHORITY\\SYSTEM",
+          "rights": "FullControl"
+        },
+        {
+          "principal": "BUILTIN\\Administrators",
+          "rights": "FullControl"
+        },
+        {
+          "principal": "design01",
+          "rights": "Modify"
+        }
+      ]
+    }
+  ]
+}
