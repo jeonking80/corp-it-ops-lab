@@ -120,10 +120,25 @@ function Get-ExistingSnapshotItem {
     [OutputType([object[]])]
     param(
         [Parameter(Mandatory)]
-        [string]$RootPath
+        [string]$RootPath,
+
+        [string[]]$ShareNames
     )
 
     $items = New-Object System.Collections.Generic.List[object]
+    $targetShareKey = $null
+    if ($null -ne $ShareNames -and $ShareNames.Count -gt 0) {
+        $normalizedTarget = @(
+            $ShareNames |
+                ForEach-Object { "$_".Trim().ToLowerInvariant() } |
+                Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+                Sort-Object -Unique
+        )
+        if ($normalizedTarget.Count -gt 0) {
+            $targetShareKey = ($normalizedTarget -join '|')
+        }
+    }
+
     foreach ($tierName in @('Daily', 'Weekly')) {
         $tierDir = Join-Path $RootPath $tierName
         if (-not (Test-Path -LiteralPath $tierDir)) {
@@ -138,6 +153,21 @@ function Get-ExistingSnapshotItem {
                 $marker = Get-Content -LiteralPath $markerPath -Raw -Encoding UTF8 | ConvertFrom-Json
                 if ($marker.status -ne 'COMPLETE') {
                     continue
+                }
+                if ($null -ne $targetShareKey) {
+                    $markerSharesProp = $marker.PSObject.Properties['shares']
+                    if ($null -eq $markerSharesProp -or $null -eq $markerSharesProp.Value) {
+                        continue
+                    }
+                    $normalizedMarker = @(
+                        @($markerSharesProp.Value) |
+                            ForEach-Object { "$_".Trim().ToLowerInvariant() } |
+                            Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+                            Sort-Object -Unique
+                    )
+                    if (($normalizedMarker -join '|') -ne $targetShareKey) {
+                        continue
+                    }
                 }
             }
             catch {
@@ -295,7 +325,7 @@ function Invoke-SharePullBackup {
         }
     }
 
-    $allSnapshots = Get-ExistingSnapshotItem -RootPath $DestinationRoot
+    $allSnapshots = Get-ExistingSnapshotItem -RootPath $DestinationRoot -ShareNames $Shares
     $plan = Get-BackupRetentionPlan -BackupItems $allSnapshots -KeepDaily $DailyRetention -KeepWeekly $WeeklyRetention
     $prunedPaths = New-Object System.Collections.Generic.List[string]
 
