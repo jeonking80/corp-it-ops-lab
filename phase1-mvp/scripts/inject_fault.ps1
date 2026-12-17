@@ -71,49 +71,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-function Get-UpdatedHostsContent {
-    <#
-    .SYNOPSIS
-        Pure helper that updates or appends a hosts entry for HostName with TargetIP.
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter()]
-        [string[]]$Lines = @(),
-
-        [Parameter(Mandatory)]
-        [string]$HostName,
-
-        [Parameter(Mandatory)]
-        [string]$TargetIP,
-
-        [Parameter()]
-        [string]$Tag = '# corp-it-ops-lab'
-    )
-
-    $escapedHost = [regex]::Escape($HostName)
-    $pattern = "^\s*\d{1,3}(?:\.\d{1,3}){3}\s+.*\b$escapedHost\b"
-    $newLine = "$TargetIP`t$HostName`t$Tag"
-    $updated = New-Object System.Collections.Generic.List[string]
-    $replaced = $false
-
-    foreach ($line in @($Lines)) {
-        if ($line -match $pattern) {
-            if (-not $replaced) {
-                $updated.Add($newLine)
-                $replaced = $true
-            }
-            continue
-        }
-        $updated.Add($line)
-    }
-
-    if (-not $replaced) {
-        $updated.Add($newLine)
-    }
-
-    return @($updated)
-}
+# Load parameter-free hosts helper
+. (Join-Path -Path $PSScriptRoot -ChildPath 'hosts_helper.ps1')
 
 function Invoke-FaultInjection {
     [CmdletBinding(SupportsShouldProcess)]

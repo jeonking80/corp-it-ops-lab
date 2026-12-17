@@ -1,10 +1,16 @@
 ﻿BeforeAll {
     $script:Phase1Root = Split-Path -Path $PSScriptRoot -Parent
     $script:ExpectedAclFile = Join-Path -Path $script:Phase1Root -ChildPath 'expected_acl.json'
+    $script:ScriptsDir = Join-Path -Path $script:Phase1Root -ChildPath 'scripts'
+    $script:DiagnoseScript = Join-Path -Path $script:Phase1Root -ChildPath 'diagnose_access.ps1'
+    $script:CheckAclScript = Join-Path -Path $script:ScriptsDir -ChildPath 'check_share_acl.ps1'
+    $script:HostsHelperScript = Join-Path -Path $script:ScriptsDir -ChildPath 'hosts_helper.ps1'
+    $script:ResetLabScript = Join-Path -Path $script:ScriptsDir -ChildPath 'reset_lab.ps1'
+    $script:PwshExe = (Get-Process -Id $PID).Path
 
-    . (Join-Path -Path $script:Phase1Root -ChildPath 'diagnose_access.ps1')
-    . (Join-Path -Path $script:Phase1Root -ChildPath 'scripts\check_share_acl.ps1')
-    . (Join-Path -Path $script:Phase1Root -ChildPath 'scripts\inject_fault.ps1')
+    . $script:DiagnoseScript
+    . $script:CheckAclScript
+    . $script:HostsHelperScript
 }
 
 Describe 'expected_acl.json specification' {
@@ -154,13 +160,67 @@ Describe 'check_share_acl.ps1 - Compare-ShareAclState' {
         $types | Should -Contain 'InheritanceEnabled'
         $types | Should -Contain 'DisallowedPrincipal'
     }
+
+    It 'detects explicit Deny entries on SMB and NTFS even when Allow entries remain' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Deny'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Deny'; FileSystemRights = 'ReadAndExecute' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        $denyItems = @($mismatches | Where-Object { $_.Type -eq 'ExplicitDeny' })
+        $denyItems.Count | Should -Be 2
+        ($denyItems | Select-Object -ExpandProperty Layer) | Should -Contain 'SMB'
+        ($denyItems | Select-Object -ExpandProperty Layer) | Should -Contain 'NTFS'
+    }
+
+    It 'detects unexpected extra Allow principals not listed in expected_acl.json' {
+        $actualShare = @(
+            [PSCustomObject]@{ AccountName = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; AccessRight = 'Full' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; AccessRight = 'Change' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+            [PSCustomObject]@{ AccountName = 'CORP-FS-01\contractor01'; AccessControlType = 'Allow'; AccessRight = 'Read' }
+        )
+        $actualNtfs = @(
+            [PSCustomObject]@{ IdentityReference = 'NT AUTHORITY\SYSTEM'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'BUILTIN\Administrators'; AccessControlType = 'Allow'; FileSystemRights = 'FullControl' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\design01'; AccessControlType = 'Allow'; FileSystemRights = 'Modify, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\prod01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize' }
+            [PSCustomObject]@{ IdentityReference = 'CORP-FS-01\contractor01'; AccessControlType = 'Allow'; FileSystemRights = 'ReadAndExecute, Synchronize' }
+        )
+
+        $mismatches = Compare-ShareAclState `
+            -ExpectedShare $script:ReleaseSpec `
+            -InheritanceEnabled $false `
+            -ActualSharePermissions $actualShare `
+            -ActualNtfsPermissions $actualNtfs
+
+        $extraItems = @($mismatches | Where-Object { $_.Type -eq 'UnexpectedPrincipal' })
+        $extraItems.Count | Should -Be 2
+        ($extraItems | Select-Object -ExpandProperty Layer) | Should -Contain 'SMB'
+        ($extraItems | Select-Object -ExpandProperty Layer) | Should -Contain 'NTFS'
+    }
 }
 
-Describe 'inject_fault.ps1 - Get-UpdatedHostsContent' {
+Describe 'hosts_helper.ps1 - Get-UpdatedHostsContent' {
     It 'replaces existing CORP-FS-01 entry and restores cleanly without duplicates' {
         $initial = @(
             '# localhost'
-            '10.10.30.20	CORP-FS-01	# corp-it-ops-lab'
+            "10.10.30.20`tCORP-FS-01`t# corp-it-ops-lab"
         )
         $injected = Get-UpdatedHostsContent -Lines $initial -HostName 'CORP-FS-01' -TargetIP '10.10.30.99' -Tag '# corp-it-ops-lab-fault-A'
         @($injected | Where-Object { $_ -match 'CORP-FS-01' }).Count | Should -Be 1
@@ -169,5 +229,83 @@ Describe 'inject_fault.ps1 - Get-UpdatedHostsContent' {
         $restored = Get-UpdatedHostsContent -Lines $injected -HostName 'CORP-FS-01' -TargetIP '10.10.30.20' -Tag '# corp-it-ops-lab'
         @($restored | Where-Object { $_ -match 'CORP-FS-01' }).Count | Should -Be 1
         ($restored -join "`n") | Should -Match '10\.10\.30\.20\s+CORP-FS-01'
+    }
+}
+
+Describe 'Direct script entrypoint execution and exit codes' {
+    BeforeEach {
+        $script:TestTempDir = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ("p1_entry_" + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $script:TestTempDir -Force | Out-Null
+    }
+
+    AfterEach {
+        if (Test-Path -LiteralPath $script:TestTempDir) {
+            Remove-Item -LiteralPath $script:TestTempDir -Recurse -Force
+        }
+    }
+
+    It 'diagnose_access.ps1 returns exit code 40 (not 1) when gateway ping fails and writes JSON + console summary' {
+        $output = & $script:PwshExe -NoProfile -File $script:DiagnoseScript `
+            -ServerName 'CORP-FS-01' `
+            -ExpectedIP '10.10.30.20' `
+            -GatewayIP 'nonexistent-gw.invalid' `
+            -LogDir $script:TestTempDir 2>&1
+        $exitCode = $LASTEXITCODE
+
+        $exitCode | Should -Be 40
+        ($output -join "`n") | Should -Match '=== Access Diagnosis Summary'
+        ($output -join "`n") | Should -Match 'ExitCode\s*:\s*40'
+        @(Get-ChildItem -LiteralPath $script:TestTempDir -Filter 'diag_*.json').Count | Should -Be 1
+    }
+
+    It 'diagnose_access.ps1 returns exit code 10 (Cause A) when gateway responds but hostname fails resolution' {
+        $output = & $script:PwshExe -NoProfile -File $script:DiagnoseScript `
+            -ServerName 'nonexistent-host.corp.invalid' `
+            -ExpectedIP '10.10.30.20' `
+            -GatewayIP '127.0.0.1' `
+            -LogDir $script:TestTempDir 2>&1
+        $exitCode = $LASTEXITCODE
+
+        $exitCode | Should -Be 10
+        ($output -join "`n") | Should -Match 'ExitCode\s*:\s*10'
+    }
+
+    It 'check_share_acl.ps1 returns exit code 2 (not 1) on mismatches and writes JSON + console summary' {
+        $output = & $script:PwshExe -NoProfile -File $script:CheckAclScript `
+            -ExpectedAclPath $script:ExpectedAclFile `
+            -LogDir $script:TestTempDir 2>&1
+        $exitCode = $LASTEXITCODE
+
+        $exitCode | Should -Be 2
+        ($output -join "`n") | Should -Match '=== Share: CAD_Release'
+        @(Get-ChildItem -LiteralPath $script:TestTempDir -Filter 'acl_check_*.json').Count | Should -Be 1
+    }
+
+    It 'reset_lab.ps1 refuses direct execution without explicit -Target' {
+        $output = & $script:PwshExe -NoProfile -File $script:ResetLabScript 2>&1
+        $exitCode = $LASTEXITCODE
+
+        $exitCode | Should -Be 1
+        ($output -join "`n") | Should -Match '-Target'
+    }
+
+    It 'reset_lab.ps1 preserves custom -ServerName and -HostsPath when importing hosts_helper.ps1' {
+        $tempHosts = Join-Path -Path $script:TestTempDir -ChildPath 'hosts'
+        Set-Content -LiteralPath $tempHosts -Value @(
+            '# test hosts'
+            "10.10.30.99`tCORP-CUSTOM-01`t# corp-it-ops-lab-fault-A"
+        ) -Encoding ASCII
+
+        $null = & $script:PwshExe -NoProfile -File $script:ResetLabScript `
+            -Target Client `
+            -ServerName 'CORP-CUSTOM-01' `
+            -ExpectedIP '10.10.30.55' `
+            -HostsPath $tempHosts 2>&1
+        $exitCode = $LASTEXITCODE
+
+        $exitCode | Should -Be 0
+        $content = Get-Content -LiteralPath $tempHosts -Raw
+        $content | Should -Match '10\.10\.30\.55\s+CORP-CUSTOM-01'
+        $content | Should -Not -Match '10\.10\.30\.99'
     }
 }

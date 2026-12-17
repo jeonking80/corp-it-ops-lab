@@ -360,14 +360,15 @@ function Invoke-AccessDiagnosis {
     $logFilePath = Join-Path -Path $LogDir -ChildPath $logFileName
     $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $logFilePath -Encoding UTF8
 
-    Write-Output "=== Access Diagnosis Summary ($uncPath) ==="
+    Write-Information -MessageData "=== Access Diagnosis Summary ($uncPath) ===" -InformationAction Continue
     foreach ($s in $steps) {
-        Write-Output ("[{0}] Step {1} ({2}) - {3}ms : {4}" -f $s.Status, $s.Step, $s.Name, $s.DurationMs, ($s.Detail | Out-String).Trim())
+        $line = "[{0}] Step {1} ({2}) - {3}ms : {4}" -f $s.Status, $s.Step, $s.Name, $s.DurationMs, ($s.Detail | Out-String).Trim()
+        Write-Information -MessageData $line -InformationAction Continue
     }
-    Write-Output "Verdict    : $($decision.Verdict)"
-    Write-Output "NextAction : $($decision.NextAction)"
-    Write-Output "ExitCode   : $($decision.ExitCode)"
-    Write-Output "LogFile    : $logFilePath"
+    Write-Information -MessageData "Verdict    : $($decision.Verdict)" -InformationAction Continue
+    Write-Information -MessageData "NextAction : $($decision.NextAction)" -InformationAction Continue
+    Write-Information -MessageData "ExitCode   : $($decision.ExitCode)" -InformationAction Continue
+    Write-Information -MessageData "LogFile    : $logFilePath" -InformationAction Continue
 
     return $report
 }

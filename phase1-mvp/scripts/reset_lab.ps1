@@ -10,7 +10,7 @@
         NTFS ACLs and SMB Share permissions from expected_acl.json.
 
 .PARAMETER Target
-    Which side to reset: 'All', 'Client' (CORP-PC-001), or 'Server' (CORP-FS-01). Defaults to 'All'.
+    Required when executed directly. Which side to reset: 'Client' (CORP-PC-001), 'Server' (CORP-FS-01), or 'All'.
 
 .PARAMETER ServerName
     Target file server hostname for hosts restoration. Defaults to 'CORP-FS-01'.
@@ -41,8 +41,8 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter()]
-    [ValidateSet('All', 'Client', 'Server')]
-    [string]$Target = 'All',
+    [ValidateSet('', 'All', 'Client', 'Server')]
+    [string]$Target = '',
 
     [Parameter()]
     [string]$ServerName = 'CORP-FS-01',
@@ -66,8 +66,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# Reuse Get-UpdatedHostsContent helper from inject_fault.ps1
-. (Join-Path -Path $PSScriptRoot -ChildPath 'inject_fault.ps1')
+# Import parameter-free hosts helper so caller parameters (-ServerName, -HostsPath, -FirewallRuleName) are preserved
+. (Join-Path -Path $PSScriptRoot -ChildPath 'hosts_helper.ps1')
 
 function Reset-ClientLabState {
     [CmdletBinding(SupportsShouldProcess)]
@@ -192,6 +192,10 @@ function Reset-ServerLabState {
 
 if ($MyInvocation.InvocationName -ne '.') {
     try {
+        if ([string]::IsNullOrWhiteSpace($Target)) {
+            throw "Parameter -Target is required when executing reset_lab.ps1 directly. Specify -Target Client, -Target Server, or -Target All."
+        }
+
         if ($Target -eq 'All' -or $Target -eq 'Client') {
             Reset-ClientLabState `
                 -ServerName $ServerName `

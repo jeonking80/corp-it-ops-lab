@@ -170,6 +170,80 @@ function Compare-ShareAclState {
         }
     }
 
+    # 5. Explicit Deny entries (SMB + NTFS)
+    foreach ($actShare in @($ActualSharePermissions)) {
+        if ($actShare.AccessControlType -eq 'Deny') {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'SMB'
+                    Type    = 'ExplicitDeny'
+                    Message = "SMB: [$shareName] '$($actShare.AccountName)' 명시적 Deny 항목 존재 ($($actShare.AccessRight))."
+                })
+        }
+    }
+
+    foreach ($actNtfs in @($ActualNtfsPermissions)) {
+        if ($actNtfs.AccessControlType -eq 'Deny') {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'NTFS'
+                    Type    = 'ExplicitDeny'
+                    Message = "NTFS: [$shareName] '$($actNtfs.IdentityReference)' 명시적 Deny 항목 존재 ($($actNtfs.FileSystemRights))."
+                })
+        }
+    }
+
+    # 6. Unexpected extra Allow principals not in expected matrix (SMB + NTFS)
+    foreach ($actShare in @($ActualSharePermissions | Where-Object { $_.AccessControlType -eq 'Allow' })) {
+        $isExpected = $false
+        foreach ($expShare in @($ExpectedShare.sharePermissions)) {
+            if (Test-PrincipalMatch -ActualIdentity $actShare.AccountName -ExpectedIdentity $expShare.principal) {
+                $isExpected = $true
+                break
+            }
+        }
+        $isAlreadyDisallowed = $false
+        foreach ($blocked in @($ExpectedShare.disallowedPrincipals)) {
+            if (Test-PrincipalMatch -ActualIdentity $actShare.AccountName -ExpectedIdentity $blocked) {
+                $isAlreadyDisallowed = $true
+                break
+            }
+        }
+        if ((-not $isExpected) -and (-not $isAlreadyDisallowed)) {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'SMB'
+                    Type    = 'UnexpectedPrincipal'
+                    Message = "SMB: [$shareName] 기대 목록에 없는 추가 허용 주체 '$($actShare.AccountName)' ($($actShare.AccessRight))."
+                })
+        }
+    }
+
+    foreach ($actNtfs in @($ActualNtfsPermissions | Where-Object { $_.AccessControlType -eq 'Allow' })) {
+        $isExpected = $false
+        foreach ($expNtfs in @($ExpectedShare.ntfsPermissions)) {
+            if (Test-PrincipalMatch -ActualIdentity $actNtfs.IdentityReference -ExpectedIdentity $expNtfs.principal) {
+                $isExpected = $true
+                break
+            }
+        }
+        $isAlreadyDisallowed = $false
+        foreach ($blocked in @($ExpectedShare.disallowedPrincipals)) {
+            if (Test-PrincipalMatch -ActualIdentity $actNtfs.IdentityReference -ExpectedIdentity $blocked) {
+                $isAlreadyDisallowed = $true
+                break
+            }
+        }
+        if ((-not $isExpected) -and (-not $isAlreadyDisallowed)) {
+            $mismatches.Add([PSCustomObject]@{
+                    Share   = $shareName
+                    Layer   = 'NTFS'
+                    Type    = 'UnexpectedPrincipal'
+                    Message = "NTFS: [$shareName] 기대 목록에 없는 추가 허용 주체 '$($actNtfs.IdentityReference)' ($($actNtfs.FileSystemRights))."
+                })
+        }
+    }
+
     return @($mismatches)
 }
 
@@ -266,23 +340,23 @@ function Invoke-ShareAclAudit {
     }
 
     foreach ($sr in $shareReports) {
-        Write-Output "=== Share: $($sr.ShareName) ($($sr.Path)) ==="
-        Write-Output "  [SMB Share Permissions]"
+        Write-Information -MessageData "=== Share: $($sr.ShareName) ($($sr.Path)) ===" -InformationAction Continue
+        Write-Information -MessageData '  [SMB Share Permissions]' -InformationAction Continue
         foreach ($sp in $sr.SharePermissions) {
-            Write-Output ("    - {0} : {1} ({2})" -f $sp.AccountName, $sp.AccessRight, $sp.AccessControlType)
+            Write-Information -MessageData ("    - {0} : {1} ({2})" -f $sp.AccountName, $sp.AccessRight, $sp.AccessControlType) -InformationAction Continue
         }
-        Write-Output "  [NTFS Permissions] (InheritanceEnabled=$($sr.InheritanceEnabled))"
+        Write-Information -MessageData "  [NTFS Permissions] (InheritanceEnabled=$($sr.InheritanceEnabled))" -InformationAction Continue
         foreach ($np in $sr.NtfsPermissions) {
-            Write-Output ("    - {0} : {1} ({2}, Inherited={3})" -f $np.IdentityReference, $np.FileSystemRights, $np.AccessControlType, $np.IsInherited)
+            Write-Information -MessageData ("    - {0} : {1} ({2}, Inherited={3})" -f $np.IdentityReference, $np.FileSystemRights, $np.AccessControlType, $np.IsInherited) -InformationAction Continue
         }
     }
 
     if ($allMismatches.Count -eq 0) {
-        Write-Output '결과: 불일치 0건 (SMB 공유 권한 및 NTFS 권한 모두 기대 매트릭스와 일치)'
+        Write-Information -MessageData '결과: 불일치 0건 (SMB 공유 권한 및 NTFS 권한 모두 기대 매트릭스와 일치)' -InformationAction Continue
     } else {
-        Write-Output "결과: 불일치 $($allMismatches.Count)건 검출"
+        Write-Information -MessageData "결과: 불일치 $($allMismatches.Count)건 검출" -InformationAction Continue
         foreach ($m in $allMismatches) {
-            Write-Output "  - $($m.Message)"
+            Write-Information -MessageData "  - $($m.Message)" -InformationAction Continue
         }
     }
 
@@ -292,7 +366,7 @@ function Invoke-ShareAclAudit {
         }
         $logPath = Join-Path -Path $LogDir -ChildPath ("acl_check_$($timestamp.ToString('yyyyMMdd-HHmmss')).json")
         $summary | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $logPath -Encoding UTF8
-        Write-Output "LogFile: $logPath"
+        Write-Information -MessageData "LogFile: $logPath" -InformationAction Continue
     }
 
     return $summary

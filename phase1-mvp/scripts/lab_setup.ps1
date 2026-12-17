@@ -72,7 +72,7 @@ function Set-LabLocalAccount {
     $existing = Get-LocalUser -Name $UserName -ErrorAction SilentlyContinue
     if ($existing) {
         if ($PSCmdlet.ShouldProcess($UserName, 'Update local user password and flags')) {
-            Set-LocalUser -Name $UserName -Password $Password -Description $Description -PasswordNeverExpires $true -UserMayNotChangePassword $true
+            Set-LocalUser -Name $UserName -Password $Password -Description $Description -PasswordNeverExpires $true -UserMayChangePassword $false
             Enable-LocalUser -Name $UserName
             Write-Output "[OK] Updated local user: $UserName"
         }
