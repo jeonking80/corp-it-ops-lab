@@ -97,6 +97,50 @@ function Test-IsAllowedIPv4 {
     return $false
 }
 
+function Format-TextWithoutUnquotedParenthesis {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string]$Text
+    )
+
+    $sb = New-Object System.Text.StringBuilder
+    $inSingle = $false
+    $inDouble = $false
+    $parenDepth = 0
+
+    for ($i = 0; $i -lt $Text.Length; $i++) {
+        $ch = $Text[$i]
+        if ($ch -eq "'" -and -not $inDouble) {
+            $inSingle = -not $inSingle
+            if ($parenDepth -eq 0) {
+                [void]$sb.Append($ch)
+            }
+        }
+        elseif ($ch -eq '"' -and -not $inSingle) {
+            $inDouble = -not $inDouble
+            if ($parenDepth -eq 0) {
+                [void]$sb.Append($ch)
+            }
+        }
+        elseif ((-not $inSingle) -and (-not $inDouble) -and $ch -eq '(') {
+            if ($parenDepth -eq 0) {
+                [void]$sb.Append(' ')
+            }
+            $parenDepth++
+        }
+        elseif ((-not $inSingle) -and (-not $inDouble) -and $ch -eq ')' -and $parenDepth -gt 0) {
+            $parenDepth--
+        }
+        elseif ($parenDepth -eq 0) {
+            [void]$sb.Append($ch)
+        }
+    }
+
+    return $sb.ToString()
+}
+
 function Test-HasPlaintextSecureStringLiteral {
     [CmdletBinding()]
     param(
@@ -138,7 +182,7 @@ function Test-HasPlaintextSecureStringLiteral {
         if ($segment -notmatch '(?i)-AsPlainText\b') {
             continue
         }
-        $segment = [regex]::Replace($segment, '\([^()]*\)', ' ')
+        $segment = Format-TextWithoutUnquotedParenthesis -Text $segment
         $segment = [regex]::Replace($segment, '(?i)-(?!String\b|AsPlainText\b|Force\b)[A-Za-z]+\s+(?:"[^"]*"|''[^'']*'')', ' ')
         if ($segment -match $QuotedSecretPattern) {
             return $true

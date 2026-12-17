@@ -158,10 +158,15 @@ function Get-ExistingSqlSnapshot {
     [OutputType([object[]])]
     param(
         [Parameter(Mandatory)]
-        [string]$RootPath
+        [string]$RootPath,
+
+        [string]$DatabaseName
     )
 
     $items = New-Object System.Collections.Generic.List[object]
+    $hasDbFilter = -not [string]::IsNullOrWhiteSpace($DatabaseName)
+    $dbPattern = if ($hasDbFilter) { '^' + [regex]::Escape($DatabaseName) + '_full_\d{8}-\d{6}\.bak$' } else { $null }
+
     foreach ($tierName in @('Daily', 'Weekly')) {
         $tierDir = Join-Path $RootPath $tierName
         if (-not (Test-Path -LiteralPath $tierDir)) {
@@ -176,6 +181,17 @@ function Get-ExistingSqlSnapshot {
                 $sidecar = Get-Content -LiteralPath $sidecarPath -Raw -Encoding UTF8 | ConvertFrom-Json
                 if ($sidecar.status -ne 'COMPLETE') {
                     continue
+                }
+                if ($hasDbFilter) {
+                    $sidecarDbProp = $sidecar.PSObject.Properties['databaseName']
+                    if ($null -ne $sidecarDbProp -and -not [string]::IsNullOrWhiteSpace([string]$sidecarDbProp.Value)) {
+                        if ([string]$sidecarDbProp.Value -ne $DatabaseName) {
+                            continue
+                        }
+                    }
+                    elseif ($file.Name -notmatch $dbPattern) {
+                        continue
+                    }
                 }
             }
             catch {
@@ -335,7 +351,7 @@ function Invoke-PullSqlBackup {
         }
     }
 
-    $snapshots = Get-ExistingSqlSnapshot -RootPath $DestinationRoot
+    $snapshots = Get-ExistingSqlSnapshot -RootPath $DestinationRoot -DatabaseName $DbName
     $plan = Get-BackupRetentionPlan -BackupItems $snapshots -KeepDaily $DailyRetention -KeepWeekly $WeeklyRetention
     $pruned = New-Object System.Collections.Generic.List[string]
     foreach ($oldItem in $plan.Remove) {

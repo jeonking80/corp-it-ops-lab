@@ -106,6 +106,20 @@ Describe 'Invoke-MaskCheck' {
         $flagged[0].File | Should -Be $leakyFile
     }
 
+    It 'preserves quoted passwords containing parentheses while stripping unquoted subexpressions (Codex P2)' {
+        $leakySingle = '$a = ConvertTo-SecureString ' + "'(LabPass123!)'" + ' -AsPlainText -Force'
+        $leakyDouble = '$b = ConvertTo-SecureString ' + '"Pass(123)!"' + ' -AsPlainText -Force'
+        $safeKey = '$c = ConvertTo-SecureString $env:MY_PASS -Key (Get-Content ''C:\key.bin'')'
+
+        $file = Join-Path -Path $script:TempDir -ChildPath 'parens.ps1'
+        Set-Content -LiteralPath $file -Value @($leakySingle, $leakyDouble, $safeKey)
+
+        $res = Invoke-MaskCheck -TargetPath $script:TempDir
+        $flagged = @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' })
+        $flagged.Count | Should -Be 2
+        ($flagged | Select-Object -ExpandProperty Line) | Should -Be @(1, 2)
+    }
+
     It 'scans hidden files such as .env.example and .github while still skipping .git' {
         $dotEnv = Join-Path -Path $script:TempDir -ChildPath '.env.example'
         Set-Content -LiteralPath $dotEnv -Value 'PUBLIC_ENDPOINT=211.45.67.89'

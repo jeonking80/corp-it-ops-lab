@@ -205,6 +205,36 @@ Describe 'Backup Completion Marker Isolation (R-03)' {
         $plan.Remove.Count | Should -Be 1
         $plan.Remove[0].Name | Should -Be 'QC_Trace_Lab_full_20261201-030000.bak'
     }
+
+    It 'scopes SQL retention strictly to the target -DatabaseName so other DB backups are untouched (Codex P2)' {
+        $dailyDir = Join-Path $script:BackupTempRoot 'Daily'
+        $baseDate = [datetime]'2026-12-01T04:00:00'
+
+        # DB_A: 2 complete snapshots
+        for ($a = 0; $a -lt 2; $a++) {
+            $tsA = $baseDate.AddDays($a).ToString('yyyyMMdd-HHmmss')
+            $bakA = Join-Path $dailyDir "DB_A_full_${tsA}.bak"
+            Set-Content -LiteralPath $bakA -Value 'dba' -Encoding ASCII
+            @{ status = 'COMPLETE'; databaseName = 'DB_A' } | ConvertTo-Json | Set-Content -LiteralPath "${bakA}.complete.json" -Encoding UTF8
+        }
+
+        # DB_B: 8 complete snapshots
+        for ($b = 0; $b -lt 8; $b++) {
+            $tsB = $baseDate.AddDays($b + 5).ToString('yyyyMMdd-HHmmss')
+            $bakB = Join-Path $dailyDir "DB_B_full_${tsB}.bak"
+            Set-Content -LiteralPath $bakB -Value 'dbb' -Encoding ASCII
+            @{ status = 'COMPLETE'; databaseName = 'DB_B' } | ConvertTo-Json | Set-Content -LiteralPath "${bakB}.complete.json" -Encoding UTF8
+        }
+
+        $dbBSnapshots = Get-ExistingSqlSnapshot -RootPath $script:BackupTempRoot -DatabaseName 'DB_B'
+        $dbBSnapshots.Count | Should -Be 8
+        @($dbBSnapshots | Where-Object { $_.Name -like 'DB_A*' }).Count | Should -Be 0
+
+        $planB = Get-BackupRetentionPlan -BackupItems $dbBSnapshots -KeepDaily 7 -KeepWeekly 4
+        $planB.Keep.Count | Should -Be 7
+        $planB.Remove.Count | Should -Be 1
+        $planB.Remove[0].Name | Should -BeLike 'DB_B_full_*'
+    }
 }
 
 Describe 'Pull Disk Threshold & CollectorHost Helper (Get-DiskAlertStatus / Get-DefaultDiskTarget)' {

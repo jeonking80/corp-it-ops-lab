@@ -76,7 +76,7 @@
 
 1. **저장소 선작성:** `disk_check_pull.ps1`, `backup_pull.ps1`, `backup_mssql.ps1`, 보존 회전(일일 7·주간 4) Pester 단위 테스트, `WO-06.md`.
 2. **구현 유의사항 (`P2-12`):** `CORP-BK-01`(도메인 비가입)에서 `CORP\svc_backup` 자격 증명으로 원격 SMB `robocopy /B /COPYALL` 수행 시 관리자 공유 권한 및 `SeBackupPrivilege` 제약이 발생할 수 있으므로, **WinRM(`5985`) 원격 `icacls /save` 실행 + SMB(`445`) Pull 인출을 연계**하고 실행당 타임스탬프 전체 스냅샷(`.backup_complete.json` 완료 마커 기준 일일 7/주간 4 회전) 방식으로 구현합니다.
-3. **로컬 검증:** Uptime Kuma(`VLAN 10`) Webhook 알림, `SRV → MGMT` 차단 상태에서 `CORP-BK-01` Pull 디스크 점검·파일/DB 백업(검증 후 원격 스테이징 `.bak` 자동 정리) 1회 정상 종료(선택: `rclone crypt` 오프사이트 전송).
+3. **로컬 검증:** Uptime Kuma(`VLAN 10`) Webhook 알림, `SRV → MGMT` 차단 상태에서 `CORP-BK-01` Pull 디스크 점검(`CORP-BK-01 → CORP-DC-01:5985` WinRM 규칙은 원 기획안 §4 대비 최소 보강 항목)·파일/DB 백업(검증 후 원격 스테이징 `.bak` 자동 정리) 1회 정상 종료(선택: `rclone crypt` 오프사이트 전송).
 
 ### `M5` — Phase 2 DR 리허설 (`P2-14` ~ `P2-16`, `WO-06` 후반)
 
@@ -97,5 +97,5 @@
 | **#1** | 기준 문서 | `development-plan.md` v1.1 (개발계획서) | MERGED (`main`) |
 | **#2** | **M0** | 저장소 골격, `.gitignore`, CI(`lint.yml`), `tools/mask_check.ps1`, `execution-plan.md` | MERGED (`main`) |
 | **#3** | **M1 (선작성)** | Phase 1 스크립트 5종·`hosts_helper.ps1`·`expected_acl.json`·Pester 테스트·`INC-2026-001` 템플릿·`WO-01~03` *(실기 검증 전)* | MERGED (`main`) |
-| **#4** | **M2~M5 (선작성)** | Phase 2 문서(`topology`, `firewall-rules`, `dr-runbook`, `WO-04~06`)·`configs/*.example`·방화벽 매트릭스·공유/SACL/Pull 점검/백업 스크립트·Pester 테스트 + 3차 검수 보완(F~J) | OPEN (검증·리뷰 중) |
+| **#4** | **M2~M5 (선작성)** | Phase 2 문서·`configs/*.example`·방화벽 매트릭스·공유/SACL/Pull 점검/백업 스크립트·Pester 테스트 + `FIX-02`(`R-01~R-10`)·Codex P2·`K~N` 보완 *(실기 `WO-04~06` 실행 예정)* | MERGE READY (`CI 4/4` · 재검수 통과) |
 | **#5~** | **M1 (실기) ~ M6** | `WO-01~03` 실기 로그·3장면·보고서·요약서 → 이후 M2~M6 로컬 실측 증적 PR | 대기 |

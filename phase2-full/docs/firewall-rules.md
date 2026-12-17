@@ -1,7 +1,8 @@
 # OPNsense 인터페이스별 방화벽 규칙표 (Ingress 기준)
 
 > **기준 문서:** `shipyard-it-ops-lab-plan_2.md` §4\
-> **규칙 평가 원칙:** OPNsense는 **패킷이 처음 유입되는 출발지 인터페이스의 인바운드(IN) 규칙표**를 위에서 아래 순서로 평가합니다. 따라서 외부 인터넷 허용(`!RFC1918`)도 `WAN OUT`이 아니라 **각 출발지 인터페이스 표 하단**에 배치하며, 모든 표의 마지막 규칙은 **Default Deny (로그 기록)** 입니다.
+> **규칙 평가 원칙:** OPNsense는 **패킷이 처음 유입되는 출발지 인터페이스의 인바운드(IN) 규칙표**를 위에서 아래 순서로 평가합니다. 따라서 외부 인터넷 허용(`!RFC1918`)도 `WAN OUT`이 아니라 **각 출발지 인터페이스 표 하단**에 배치하며, 모든 표의 마지막 규칙은 **Default Deny (로그 기록)** 입니다.\
+> **차단 동작 원칙 (`Block` vs `Reject`):** 모든 `DENY` 규칙의 OPNsense Action은 반드시 TCP RST/ICMP 오류를 되돌리지 않는 **`Block`** 으로 설정합니다(`Reject` 사용 시 `test_connectivity`에서 `REFUSED` 실패 판정). 타임아웃(`DENY`)만으로는 Windows 호스트 방화벽 드롭과 OPNsense 드롭을 구분할 수 없으므로 **OPNsense Live View** 차단 로그를 함께 확인합니다.
 
 ---
 
@@ -118,3 +119,13 @@
 | 5 | **ALLOW** | TCP/UDP | `10.10.99.2` (`admin_vpn`) | `10.10.20.10` (`CORP-DC-01`) | `53` | — | IT 관리자 원격 내부 DNS 해석 (`admin_vpn.conf.example` 일치) |
 | 6 | **ALLOW** | TCP | `10.10.99.2` (`admin_vpn`) | `MGMT`, `SRV`, `SRV_DB` | `22, 443, 3389, 5985, 8006` | — | IT 관리자 원격 관리 |
 | 7 | **DENY** | ANY | `ANY` | `ANY` | `ANY` | Log | Default Deny (`sales_vpn`의 `MGMT`/`SRV_DB`/`OT`/`WH` 접근 차단) |
+
+---
+
+## 3. 기획안(v3 §4) 대비 보강 변경 이력
+
+| 추가 규칙 | 변경 사유 | 보안 영향 통제 |
+| :--- | :--- | :--- |
+| **`MGMT` (`CORP-BK-01` `.20` → `CORP-DC-01` `.10`, TCP `5985`)** | Windows 백업 서버(`CORP-BK-01`)에서 `disk_check_pull.ps1` 실행 시 DC 디스크 수집 허용 | SMB `445` 미허용, `SRV → MGMT` 차단 및 `CORP-BK-01` 도메인 비가입 유지 |
+| **`WG_VPN` (`admin_vpn` `.2` → `CORP-DC-01` `.10`, TCP/UDP `53`)** | `admin_vpn.conf.example`의 `DNS = 10.10.20.10` 내부 이름 해석 정합성 확보 | `admin_vpn` 피어에 한정, `sales_vpn` 분리 터널(`VLAN 20`) 불변 |
+| **내부 VLAN별 게이트웨이 ICMP `Echo Request`** | `WO-04` 완료 기준("각 VLAN 테스트 VM이 해당 게이트웨이까지 Ping 성공") 충족 | 자기 인터페이스 게이트웨이(`.x.1`)로만 제한 (`GUEST_WIFI`도 타 `RFC1918` 차단 유지) |
