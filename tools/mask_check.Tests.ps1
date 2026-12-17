@@ -50,7 +50,8 @@ Describe 'Invoke-MaskCheck' {
         $sample = @(
             '$pwd = Get-Location'
             '$password = ConvertTo-SecureString -AsPlainText -Force'
-            '$password = Read-Host -AsSecureString'
+            '$password = ConvertTo-SecureString "<REDACTED>" -AsPlainText -Force'
+            '$password = Read-Host -Prompt ''Enter password for local account prod01'' -AsSecureString'
             'password = Read-Host'
         )
         $file = Join-Path -Path $script:TempDir -ChildPath 'cmdlets.ps1'
@@ -60,7 +61,7 @@ Describe 'Invoke-MaskCheck' {
         $res.Findings.Count | Should -Be 0
     }
 
-    It 'detects public IP, WireGuard PrivateKey, and hardcoded passwords in bare, PowerShell, JSON, and env forms' {
+    It 'detects public IP, WireGuard PrivateKey, and hardcoded passwords in bare, PowerShell, JSON, env, and ConvertTo-SecureString forms' {
         $fakeWgKey = ('A' * 43) + '='
         $sample = @(
             'WAN_IP = 211.45.67.89'
@@ -69,6 +70,8 @@ Describe 'Invoke-MaskCheck' {
             ('$password = ' + "'PsSecret123!'")
             ('{"password": ' + '"JsonSecret99!"}')
             ('DB_PASSWORD=' + 'MySecret99!')
+            ('$password = ConvertTo-SecureString ' + '"LabPass1234!"' + ' -AsPlainText -Force')
+            ('$sec = ConvertTo-SecureString -String ' + "'LabPass5678!'" + ' -AsPlainText -Force')
         )
         $file = Join-Path -Path $script:TempDir -ChildPath 'leaky.txt'
         Set-Content -LiteralPath $file -Value $sample
@@ -77,7 +80,7 @@ Describe 'Invoke-MaskCheck' {
         $rules = $res.Findings | Select-Object -ExpandProperty Rule
         $rules | Should -Contain 'PublicIPv4'
         $rules | Should -Contain 'WireGuardKey'
-        @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' }).Count | Should -Be 4
+        @($res.Findings | Where-Object { $_.Rule -eq 'HardcodedPassword' }).Count | Should -Be 6
     }
 
     It 'scans hidden files such as .env.example and .github while still skipping .git' {
