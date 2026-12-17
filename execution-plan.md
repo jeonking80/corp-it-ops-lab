@@ -101,4 +101,5 @@
 | **#5** | **M4 보완** | `WO-06` `SQLBackups` 공유 절차·`backup_pull.ps1` 공유 집합별 보존 격리·`mask_check.ps1` YAML 시퀀스 비밀번호 탐지 | MERGED (`main`) |
 | **#6** | **M4 문서 보완** | `WO-06.md` WinRM `Remote Management Users`·SQL 서비스 계정 NTFS·`RESTORE VERIFYONLY` 사전 권한 절차(`O`, `P`, `Q`) | MERGED (`main`) |
 | **#7** | 문서 동기화 | `execution-plan.md` PR 현황표 마감 (`#4`~`#6` 머지 반영, 로컬 실기 전환) | MERGED (`main`) |
-| **#8~** | **M1 (실기) ~ M6** | 로컬 Hyper-V `WO-01~03` 실기 로그·3장면·보고서·요약서 → `WO-04~06` 실측 증적·DR RTO 로그·`config.masked.xml` PR | 착수 대기 (로컬 PC) |
+| **#8** | **Hyper-V 호스트 자동화** | `tools/hyperv_common.ps1`, Phase 1·2 Hyper-V 스위치/VM/vTPM/VLAN 일괄 프로비저닝 스크립트·관리 CLI·Pester 테스트, `WO-01`/`WO-04` 보완 | MERGED (`main`) |
+| **#9~** | **M1 (실기) ~ M6** | 로컬 Hyper-V `WO-01~03` 실기 로그·3장면·보고서·요약서 → `WO-04~06` 실측 증적·DR RTO 로그·`config.masked.xml` PR | 착수 대기 (로컬 PC) |
