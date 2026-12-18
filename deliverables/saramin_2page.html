@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>corp-it-ops-lab 프로젝트 개요 (2쪽)</title>
+<title>사내 IT 인프라 구축 및 장애·재해 복구(DR) 운영 자동화 (2쪽)</title>
 <style>
   @page { size: A4; margin: 0; }
   :root {
@@ -91,8 +91,8 @@
 <section class="page first">
   <header class="head">
     <div class="eyebrow">IT 인프라 운영 포트폴리오 · CORP-IT-OPS-LAB · 1인 설계·구축·검증 (2026-12-18)</div>
-    <h1>조선·보세창고 제조기업 사내 IT 운영 환경 구축 · 재해 복구 실측</h1>
-    <div class="sub">단일 PC(Hyper-V) 안에 8 VLAN · 8 VM 사내망을 구축하고, 실제 장애 주입으로 진단·복구 시간을 실측했습니다.</div>
+    <h1>사내 IT 인프라 구축 및 장애·재해 복구(DR) 운영 자동화</h1>
+    <div class="sub">Hyper-V 기반 8개 망 분리(OPNsense) · AD 권한 통제 · 격리 백업 · 통합 운영 포털</div>
     <div class="tags">
       <span class="tag">OPNsense 26.7</span><span class="tag">WireGuard</span><span class="tag">Active Directory · GPO</span><span class="tag">NTFS RBAC · SACL</span>
       <span class="tag">SQL Server 2022</span><span class="tag">Uptime Kuma</span><span class="tag">PowerShell · Pester</span><span class="tag">FastAPI 운영 포털</span><span class="tag">GitHub Actions CI</span>
@@ -105,7 +105,7 @@
       <ul>
         <li><b>망 분리:</b> OPNsense로 본사 사무·현장 OT·보세창고·게스트·서버·DB·관리·VPN 8개 VLAN을 분리하고 Default Deny 방화벽 매트릭스 <b>67/67</b>을 자동 검증했습니다.</li>
         <li><b>계정·권한:</b> AD 보안 그룹 6개와 7개 공유폴더 최소 권한(RBAC), 기밀 폴더 감사(SACL 4663/4670), 입사·전배·퇴사 자동화에 직무 분리(SoD) 통제를 적용했습니다.</li>
-        <li><b>백업·복구:</b> 비도메인(WORKGROUP) 격리 백업 서버 기반의 Pull 백업을 구축하고, DR 3종에 실제 장애를 주입·복구해 RTO/RPO를 실측했습니다.</li>
+        <li><b>백업·복구:</b> 비도메인(WORKGROUP) 격리 백업 서버 기반의 Pull 백업을 구축하고, DR 3종에 실제 장애를 주입·복구해 복구 시간(RTO/RPO)을 검증했습니다.</li>
         <li><b>통합 운영 포털:</b> 8대 VM 제어부터 AD 수명주기·백업·DR 재실행까지 FastAPI(27 API) 웹 콘솔로 통합했습니다.</li>
       </ul>
     </div>
@@ -211,7 +211,7 @@
   </div>
 
   <div>
-    <h2>핵심 지표 (실측)</h2>
+    <h2>핵심 검증 결과</h2>
     <div class="kpis">
       <div class="kpi"><div class="l">방화벽 매트릭스</div><div class="v">67/67</div><div class="d">0 FAIL · 0 REFUSED</div></div>
       <div class="kpi"><div class="l">7공유 ACL 불일치</div><div class="v">0건</div><div class="d">PC 실접근 RBAC 5/5</div></div>
@@ -240,9 +240,9 @@
   </div>
 
   <div>
-    <h2>DR-01 ~ DR-03 실측 결과</h2>
+    <h2>DR-01 ~ DR-03 장애 복구 검증</h2>
     <table>
-      <thead><tr><th>시나리오</th><th>재현 장애</th><th>복구 방법</th><th class="c">목표 RTO</th><th class="c">실측 RTO</th><th class="c">실측 RPO</th><th class="c">판정</th></tr></thead>
+      <thead><tr><th>시나리오</th><th>재현 장애</th><th>복구 방법</th><th class="c">목표 RTO</th><th class="c">측정 RTO</th><th class="c">측정 RPO</th><th class="c">판정</th></tr></thead>
       <tbody>
         <tr><td class="nowrap"><b>DR-01</b><br>파일·ACL</td><td>CAD_Release 파일 삭제 + NTFS 권한(ACE) 훼손</td><td>Pull 스냅샷 robocopy + <code>icacls /restore</code></td><td class="c nowrap">30분</td><td class="c nowrap"><b>11.8초</b></td><td class="c nowrap">48.1분</td><td class="c"><span class="pill">PASS</span></td></tr>
         <tr><td class="nowrap"><b>DR-02</b><br>SQL DB</td><td>검사 이력 테이블 삭제(<code>DROP TABLE</code>)</td><td>백업(<code>.bak</code>) SHA-256 검증 후 REPLACE 복원</td><td class="c nowrap">45분</td><td class="c nowrap"><b>9.3초</b></td><td class="c nowrap">56.2분</td><td class="c"><span class="pill">PASS</span></td></tr>

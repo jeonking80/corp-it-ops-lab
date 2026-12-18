@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>corp-it-ops-lab 상세 기술 설명서</title>
+<title>사내 IT 인프라 구축 및 장애·재해 복구(DR) 운영 자동화 — 상세 기술 설명서</title>
 <style>
   @page { size: A4; margin: 14mm; }
   :root {
@@ -114,8 +114,8 @@
   <!-- =============== 1. 개요 =============== -->
   <header class="cover">
     <div class="eyebrow">CORP-IT-OPS-LAB · 상세 기술 설명서</div>
-    <h1>조선·보세창고 제조기업 사내 IT 운영 환경<br>가상화 홈랩 구축 · 운영 · 재해 복구 실측</h1>
-    <div class="subtitle">OPNsense 8 VLAN 망 분리 · Active Directory RBAC · 비도메인 Pull 백업 · DR 3종 · 통합 운영 포털</div>
+    <h1>사내 IT 인프라 구축 및<br>장애·재해 복구(DR) 운영 자동화</h1>
+    <div class="subtitle">Hyper-V 기반 8개 망 분리(OPNsense) · AD 권한 통제 · 격리 백업 · 통합 운영 포털</div>
     <div class="meta">
       <span>1인 설계·구축·검증</span><span>검증일 2026-12-18 (KST)</span><span>Windows 11 Pro · Hyper-V · Ryzen 7 5800X · RAM 48GB</span><span><a href="https://github.com/jeonking80/corp-it-ops-lab">github.com/jeonking80/corp-it-ops-lab</a></span>
     </div>
@@ -123,10 +123,10 @@
 
   <section>
     <h2><span class="no">01</span>프로젝트 개요</h2>
-    <p>기존에 만든 앱·AI·설비 포트폴리오 4종(TradeFlow AI, WMS Lite, QC Trace, HMI-MES)은 "프로그램을 만드는" 역량을 보여주지만, 그 프로그램이 놓일 <b>사내 네트워크·계정·권한·백업·복구</b>를 운영하는 역량은 보여주지 못했습니다. 이 프로젝트는 그 빈자리를 채우기 위해 조선·보세창고 제조기업의 사내 IT 환경을 PC 한 대 안에 재현하고, 실제 장애를 주입해 진단·복구 시간을 측정했습니다.</p>
+    <p>기존에 만든 앱·AI·설비 포트폴리오 4종(TradeFlow AI, WMS Lite, QC Trace, HMI-MES)은 "프로그램을 만드는" 역량을 보여주지만, 그 프로그램이 놓일 <b>사내 네트워크·계정·권한·백업·복구</b>를 운영하는 역량은 보여주지 못했습니다. 이 프로젝트는 그 빈자리를 채우기 위해 제조·물류 기업(사무·현장·창고)의 사내 IT 환경을 Hyper-V 가상화 환경에 구축하고, 실제 장애를 주입해 진단·복구 시간을 측정했습니다.</p>
     <ul>
       <li><b>Phase 1 (MVP):</b> VM 2대로 "생산팀 직원이 배포 도면 폴더를 못 연다"는 헬프데스크 장애 1건을 재현하고, 5단계 진단 스크립트로 원인을 분리한 뒤 최소 권한 1건만 복구했습니다.</li>
-      <li><b>Phase 2 (Full Lab):</b> OPNsense 방화벽으로 8개 VLAN을 나누고, AD 도메인·7개 공유폴더 권한·감사·모니터링·격리 백업을 갖춘 뒤 DR 시나리오 3종의 RTO/RPO를 실측했습니다.</li>
+      <li><b>Phase 2 (Full Lab):</b> OPNsense 방화벽으로 8개 VLAN을 나누고, AD 도메인·7개 공유폴더 권한·감사·모니터링·격리 백업을 갖춘 뒤 DR 시나리오 3종의 복구 시간(RTO/RPO)을 검증했습니다.</li>
       <li><b>운영 포털:</b> 위 기능을 웹 콘솔 하나(<code>ops-portal</code>)에서 실제 Hyper-V VM과 운영 스크립트를 제어하도록 묶었습니다.</li>
     </ul>
     <div class="kpis">
@@ -346,7 +346,7 @@
 
   <!-- =============== 7. DR =============== -->
   <section>
-    <h2><span class="no">07</span>DR-01 ~ DR-03 실측 RTO/RPO</h2>
+    <h2><span class="no">07</span>DR-01 ~ DR-03 장애 복구 검증 (RTO/RPO)</h2>
     <p>전 VM <code>*_M4_ready</code> 체크포인트를 만든 뒤 실제 장애를 주입하고, 장애 주입 시각(T0)부터 복구·이중 검증 완료(T_end)까지 걸린 시간을 로그 타임스탬프로 측정했습니다.</p>
     <div class="dr">
       <div class="box">
@@ -378,7 +378,7 @@
       </div>
     </div>
     <table>
-      <thead><tr><th class="c">시나리오</th><th class="c">목표 RPO / RTO</th><th class="c">실측 RPO / RTO</th><th>이중 검증 결과</th></tr></thead>
+      <thead><tr><th class="c">시나리오</th><th class="c">목표 RPO / RTO</th><th class="c">측정 RPO / RTO</th><th>이중 검증 결과</th></tr></thead>
       <tbody>
         <tr><td class="c"><b>DR-01</b></td><td class="c">24시간 / 30분</td><td class="c">48.1분 / <b>11.8초</b></td><td><code>check_share_acl.ps1</code> EXIT=0, prod01 Release 읽기·쓰기 차단·Source 거부 유지</td></tr>
         <tr><td class="c"><b>DR-02</b></td><td class="c">24시간 / 45분</td><td class="c">56.2분 / <b>9.3초</b></td><td>복원 후 5/5행 일치, SRV 구역에서 TCP 1433 SQL 조회 성공</td></tr>
@@ -432,7 +432,7 @@
     <h2><span class="no">10</span>Phase 1 헬프데스크 장애 INC-2026-001 · 실기 캡처</h2>
     <p>생산팀 <code>prod01</code>이 <code>\\CORP-FS-01\CAD_Release</code>를 열지 못하는 장애입니다. 클라이언트 오류만으로는 SMB 공유 권한과 NTFS 권한 중 어디가 막혔는지 알 수 없어, 진단 스크립트는 4단계 실패를 "원인 C 후보"로만 판정하고 서버에서 둘을 분리 점검했습니다. 누락된 NTFS 읽기 권한 1건(<code>prod01:(OI)(CI)RX</code>)만 복구하고, <code>Everyone</code> 허용이나 상속 재활성화는 기밀 폴더 노출 위험으로 배제했습니다.</p>
     <table>
-      <thead><tr><th>시나리오</th><th>분기</th><th class="c">ExitCode</th><th class="c">실측</th></tr></thead>
+      <thead><tr><th>시나리오</th><th>분기</th><th class="c">ExitCode</th><th class="c">소요 시간</th></tr></thead>
       <tbody>
         <tr><td>정상 베이스라인</td><td>1~4단계 통과</td><td class="c">0</td><td class="c">9,466ms</td></tr>
         <tr><td>원인 A (DNS/hosts)</td><td>2단계 이름 해석 불일치</td><td class="c">10</td><td class="c">3,513ms</td></tr>
