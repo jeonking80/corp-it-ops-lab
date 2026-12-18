@@ -29,7 +29,7 @@ class VmInfo(BaseModel):
     vlan: str
     ip: str
     vcpu: int
-    ramGb: int
+    ramGb: float
     domainJoined: str
     uptimeSec: int | None = None
     checkpoint: str = ""
