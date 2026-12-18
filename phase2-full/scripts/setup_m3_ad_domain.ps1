@@ -169,6 +169,7 @@ function Set-DcNetworkBaseline {
 
 function Initialize-LabAdOu {
     [CmdletBinding(SupportsShouldProcess)]
+    [OutputType([string])]
     param(
         [Parameter(Mandatory)]
         [string]$OuName,
@@ -178,15 +179,21 @@ function Initialize-LabAdOu {
     )
 
     $targetDn = "OU=$OuName,$ParentPath"
-    $existing = Get-ADOrganizationalUnit -Filter "DistinguishedName -eq '$targetDn'" -ErrorAction SilentlyContinue
+    $existing = $null
+    try {
+        $existing = Get-ADOrganizationalUnit -Identity $targetDn -ErrorAction Stop
+    }
+    catch {
+        $existing = $null
+    }
     if ($null -eq $existing) {
         if ($PSCmdlet.ShouldProcess($targetDn, 'Create Active Directory OU')) {
             New-ADOrganizationalUnit -Name $OuName -Path $ParentPath -ProtectedFromAccidentalDeletion:$true | Out-Null
-            Write-Output "[CREATED] OU: $targetDn"
+            Write-Verbose "[CREATED] OU: $targetDn"
         }
     }
     else {
-        Write-Output "[OK] OU exists: $targetDn"
+        Write-Verbose "[OK] OU exists: $targetDn"
     }
     return $targetDn
 }
@@ -284,7 +291,13 @@ function Set-LabBaselineGpo {
         [string]$TargetDn
     )
 
-    $gpo = Get-GPO -Name $GpoName -ErrorAction SilentlyContinue
+    $gpo = $null
+    try {
+        $gpo = Get-GPO -Name $GpoName -ErrorAction Stop
+    }
+    catch {
+        $gpo = $null
+    }
     if ($null -eq $gpo) {
         if ($PSCmdlet.ShouldProcess($GpoName, 'Create baseline GPO')) {
             $gpo = New-GPO -Name $GpoName -Comment 'Baseline GPO verified via gpresult /r in Phase 2 WO-05'
@@ -469,6 +482,7 @@ function Invoke-DirectoryProvision {
     $svcOuDn = Initialize-LabAdOu -OuName 'CorpServiceAccounts' -ParentPath $corpOpsDn
     $null = Initialize-LabAdOu -OuName 'CorpWorkstations' -ParentPath $corpOpsDn
     $null = Initialize-LabAdOu -OuName 'CorpServers' -ParentPath $corpOpsDn
+    Write-Output "[OK] Ensured AD OUs under: $corpOpsDn"
 
     $groupSpecs = @(
         @{ Name = 'G_IT';     Desc = 'IT Operations daily non-Domain-Admin RBAC group' },
