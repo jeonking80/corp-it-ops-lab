@@ -1,0 +1,108 @@
+﻿{
+    "timestamp":  "2026-12-18T02:28:48.0505384-08:00",
+    "collector":  "CORP-BK-01",
+    "warnPercent":  80,
+    "critPercent":  90,
+    "results":  [
+                    {
+                        "host":  "CORP-DC-01",
+                        "address":  "10.10.20.10",
+                        "volume":  "C:",
+                        "sizeGB":  59.37,
+                        "freeGB":  48.55,
+                        "usedPercent":  18.24,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-FS-01",
+                        "address":  "10.10.20.20",
+                        "volume":  "C:",
+                        "sizeGB":  59.37,
+                        "freeGB":  47.21,
+                        "usedPercent":  20.49,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-FS-01",
+                        "address":  "10.10.20.20",
+                        "volume":  "D:",
+                        "sizeGB":  39.98,
+                        "freeGB":  39.9,
+                        "usedPercent":  0.21,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-DB-01",
+                        "address":  "10.10.25.10",
+                        "volume":  "C:",
+                        "sizeGB":  59.37,
+                        "freeGB":  47.95,
+                        "usedPercent":  19.24,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-DB-01",
+                        "address":  "10.10.25.10",
+                        "volume":  "D:",
+                        "sizeGB":  39.98,
+                        "freeGB":  39.8,
+                        "usedPercent":  0.46,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-MGMT-DOCKER",
+                        "address":  "10.10.10.15",
+                        "volume":  "/",
+                        "sizeGB":  19,
+                        "freeGB":  12,
+                        "usedPercent":  34,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-MGMT-DOCKER",
+                        "address":  "10.10.10.15",
+                        "volume":  "/boot",
+                        "sizeGB":  2,
+                        "freeGB":  2,
+                        "usedPercent":  6,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-MGMT-DOCKER",
+                        "address":  "10.10.10.15",
+                        "volume":  "/boot/efi",
+                        "sizeGB":  2,
+                        "freeGB":  2,
+                        "usedPercent":  1,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-BK-01",
+                        "address":  "127.0.0.1",
+                        "volume":  "C:",
+                        "sizeGB":  59.37,
+                        "freeGB":  49.57,
+                        "usedPercent":  16.52,
+                        "status":  "OK",
+                        "error":  null
+                    },
+                    {
+                        "host":  "CORP-BK-01",
+                        "address":  "127.0.0.1",
+                        "volume":  "D:",
+                        "sizeGB":  59.98,
+                        "freeGB":  59.89,
+                        "usedPercent":  0.16,
+                        "status":  "OK",
+                        "error":  null
+                    }
+                ]
+}

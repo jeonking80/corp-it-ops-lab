@@ -121,15 +121,15 @@ function Get-WindowsVolumeSample {
     )
 
     $scriptBlock = {
-        Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType = 3' | ForEach-Object {
-            $sizeGb = [math]::Round(($_.Size / 1GB), 2)
-            $freeGb = [math]::Round(($_.FreeSpace / 1GB), 2)
-            $usedPct = if ($_.Size -gt 0) {
-                [math]::Round((($_.Size - $_.FreeSpace) / $_.Size) * 100.0, 2)
+        [System.IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } | ForEach-Object {
+            $sizeGb = [math]::Round(($_.TotalSize / 1GB), 2)
+            $freeGb = [math]::Round(($_.AvailableFreeSpace / 1GB), 2)
+            $usedPct = if ($_.TotalSize -gt 0) {
+                [math]::Round((($_.TotalSize - $_.AvailableFreeSpace) / $_.TotalSize) * 100.0, 2)
             }
             else { 0.0 }
             [PSCustomObject]@{
-                Volume      = $_.DeviceID
+                Volume      = $_.Name.TrimEnd('\')
                 SizeGB      = $sizeGb
                 FreeGB      = $freeGb
                 UsedPercent = $usedPct
@@ -158,13 +158,15 @@ function ConvertFrom-DfOutput {
     [OutputType([object[]])]
     param(
         [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
         [object[]]$RawLines
     )
 
     $volumes = New-Object System.Collections.Generic.List[object]
-    foreach ($line in ($RawLines | Select-Object -Skip 1)) {
+    foreach ($line in $RawLines) {
         $trimmed = "$line".Trim()
         if ([string]::IsNullOrWhiteSpace($trimmed)) { continue }
+        if ($trimmed -match '^Filesystem\s+') { continue }
         $cols = $trimmed -split '\s+'
         if ($cols.Count -ge 6 -and $cols[1] -match '^(\d+(?:\.\d+)?)G?$' -and $cols[3] -match '^(\d+(?:\.\d+)?)G?$' -and $cols[4] -match '^(\d+(?:\.\d+)?)%?$') {
             $sizeGb = [double]($cols[1] -replace '[^0-9.]', '')
@@ -187,11 +189,26 @@ function Get-LocalLinuxVolumeSample {
     [OutputType([object[]])]
     param()
 
-    $rawLines = & df -P -BG -x tmpfs -x devtmpfs 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw "Local df probe failed (exit=$LASTEXITCODE): $($rawLines -join ' ')"
+    $prevEap = $ErrorActionPreference
+    $rawOutput = @()
+    try {
+        $ErrorActionPreference = 'Continue'
+        $rawOutput = @(& df -P -BG -x tmpfs -x devtmpfs -x efivarfs 2>&1)
     }
-    return ,(ConvertFrom-DfOutput -RawLines $rawLines)
+    finally {
+        $ErrorActionPreference = $prevEap
+    }
+
+    if ($LASTEXITCODE -ne 0) {
+        $errMsg = ($rawOutput | ForEach-Object { "$_" }) -join ' '
+        throw "Local df probe failed (exit=$LASTEXITCODE): $errMsg"
+    }
+
+    $stdoutLines = @($rawOutput | Where-Object { $_ -is [string] })
+    if ($stdoutLines.Count -eq 0) {
+        $stdoutLines = @($rawOutput | ForEach-Object { "$_" })
+    }
+    return ,(ConvertFrom-DfOutput -RawLines $stdoutLines)
 }
 
 function Get-LinuxVolumeSample {
@@ -211,13 +228,28 @@ function Get-LinuxVolumeSample {
     if (-not [string]::IsNullOrWhiteSpace($KeyPath)) {
         $sshArgs += @('-i', $KeyPath)
     }
-    $sshArgs += @("${User}@${Address}", 'df -P -BG -x tmpfs -x devtmpfs')
+    $sshArgs += @("${User}@${Address}", 'df -P -BG -x tmpfs -x devtmpfs -x efivarfs')
 
-    $rawLines = & ssh @sshArgs 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw "SSH disk probe failed for ${Address}: $($rawLines -join ' ')"
+    $prevEap = $ErrorActionPreference
+    $rawOutput = @()
+    try {
+        $ErrorActionPreference = 'Continue'
+        $rawOutput = @(& ssh @sshArgs 2>&1)
     }
-    return ,(ConvertFrom-DfOutput -RawLines $rawLines)
+    finally {
+        $ErrorActionPreference = $prevEap
+    }
+
+    if ($LASTEXITCODE -ne 0) {
+        $errMsg = ($rawOutput | ForEach-Object { "$_" }) -join ' '
+        throw "SSH disk probe failed for ${Address}: $errMsg"
+    }
+
+    $stdoutLines = @($rawOutput | Where-Object { $_ -is [string] })
+    if ($stdoutLines.Count -eq 0) {
+        $stdoutLines = @($rawOutput | ForEach-Object { "$_" })
+    }
+    return ,(ConvertFrom-DfOutput -RawLines $stdoutLines)
 }
 
 function Send-DiskAlertWebhook {
