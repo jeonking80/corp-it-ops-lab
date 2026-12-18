@@ -1,0 +1,32 @@
+{
+  "durationSec": 74.4,
+  "poster": "poster.png",
+  "video": "corp-it-ops-lab-demo.mp4",
+  "chapters": [
+    {
+      "id": "noc",
+      "title": "01. 통합 관제 (VM · 8-VLAN · Kuma · OPNsense)",
+      "startSec": 0
+    },
+    {
+      "id": "ad",
+      "title": "02. AD 계정 SoD · 7공유 ACL · HR 감사",
+      "startSec": 19
+    },
+    {
+      "id": "helpdesk",
+      "title": "03. 헬프데스크 INC-2026-001 진단·재현·최소 복구",
+      "startSec": 38
+    },
+    {
+      "id": "backup",
+      "title": "04. 비도메인 격리 Pull 백업 · 디스크 점검 (SSE)",
+      "startSec": 55
+    },
+    {
+      "id": "dr",
+      "title": "05. DR-01~03 재해 복구 · RTO/RPO 실측 콘솔",
+      "startSec": 64
+    }
+  ]
+}
