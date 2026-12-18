@@ -38,3 +38,20 @@ OPNsense 방화벽과 VLAN 8개(`MGMT`, `SRV`, `SRV_DB`, `HQ_CORP`, `YARD_OT`, `
   - [`HR_Finance` SACL 구성 및 보안 이벤트 `4663`/`4670` (`hr_security_events_20261218-140130.json`)](./evidence/hr_audit/hr_security_events_20261218-140130.json)
   - [`CORP-DB-01` SQL Server 2022 구성 및 `sqlcmd` 검증 (`sql_setup_20261217-213331.json`)](./evidence/sql_setup/sql_setup_20261217-213331.json)
   - [OPC UA `4840` 단방향 경로 및 역방향 차단 로그 (`opcua_check_20261218-145515.log`)](./evidence/opcua_check_20261218-145515.log)
+
+## M4 (WO-06 전반) 실기 검증 현황
+
+- **구축 구성:** `CORP-MGMT-DOCKER` (`10.10.10.15`, Ubuntu 24.04.5 + Docker Compose Uptime Kuma `:3001` 및 로컬 Webhook 수신기 `:8088`), `CORP-BK-01` (`10.10.10.20`, 도메인 비가입 `WORKGROUP` 유지 + `D:` 60GB `Backups` 볼륨 + `TrustedHosts` + Windows 작업 스케줄러 3종)
+- **실기 검증 결과:**
+  - **Uptime Kuma & Webhook 알림:** 7개 모니터(`FW-01` Ping, `DC-01` DNS/LDAP/SMB, `FS-01` WinRM, `DB-01` WinRM, `BK-01` Ping) 전체 온라인(7/7) 및 `TEST-Alert-Drill` 장애 알림 캡처 확인
+  - **Pull 디스크 점검 (`disk_check_pull.ps1`):** `.NET DriveInfo` 기반 최소 권한(`CORP\svc_backup`) 조회 및 WinPS 5.1 SSH stderr 처리 개선 → 5개 서버 10개 볼륨 전부 **`[OK]` (`EXIT=0`)**
+  - **Pull 파일·SQL 백업 (`backup_pull.ps1` / `backup_mssql.ps1`):** 비도메인 `CORP-BK-01`에서 7개 공유 폴더 + `icacls /save` ACL 스냅샷 **`SUCCESS`**, SQL `QC_Trace_Lab` 원격 FULL + `RESTORE VERIFYONLY` + SHA-256 일치 및 원격 스테이징 `.bak` 자동 삭제(`remoteStagingCleaned=true`) 확인
+  - **방화벽 매트릭스 최종 완료 (`FW-09` & `:3001` 실기):** `FW-09` (`10.10.10.15 → 10.10.40.100:22` `ALLOW`) 및 실제 Uptime Kuma `:3001` 대상 `FW-21`/`FW-37` (`DENY`) 통과로 전체 **`67/67 (100%) PASS`**, `tools/mask_check.ps1` **`0건`**
+- **검증 증적 바로가기:**
+  - [Uptime Kuma 대시보드 7/7 정상 캡처 (`WO-06_kuma_dashboard_20261218.png`)](./evidence/WO-06_kuma_dashboard_20261218.png)
+  - [Uptime Kuma 장애 알림 테스트 캡처 (`WO-06_kuma_alert_drill_20261218.png`)](./evidence/WO-06_kuma_alert_drill_20261218.png)
+  - [전 서버 5대 Pull 디스크 점검 로그 (`disk_check_20261218-022848.json`)](./evidence/disk_check/disk_check_20261218-022848.json)
+  - [7개 공유 폴더 + ACL Pull 백업 로그 (`backup_pull_daily_20261218-021659.json`)](./evidence/backup_pull/backup_pull_daily_20261218-021659.json)
+  - [SQL Server `QC_Trace_Lab` Pull 백업·SHA-256 검증 로그 (`backup_mssql_pull_20261218-021823.json`)](./evidence/backup_mssql/backup_mssql_pull_20261218-021823.json)
+  - [`M4_FINAL` `FW-09` 및 `:3001` 최종 검증 (`m4_kuma_fw_verify_20261218.json`)](./evidence/fw_matrix/m4_kuma_fw_verify_20261218.json)
+  - [백업/점검 Windows 예약 작업 XML 템플릿 (`configs/scheduled_tasks/`)](./configs/scheduled_tasks/CORP-Pull-FileBackup-Daily.xml.example)
