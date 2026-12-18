@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CORP IT Ops Portal</title>
+  <meta name="description" content="corp-it-ops-lab 통합 운영 포털 — Hyper-V 8 VM · OPNsense 8 VLAN · AD/RBAC · Pull 백업 · DR 콘솔">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2338bdf8'/%3E%3Ctext x='16' y='21' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2304111c'%3EIT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IT</div>
+        <div>
+          <div class="brand-title">CORP IT Ops Portal</div>
+          <div class="brand-sub">corp-it-ops-lab 통합 운영 콘솔</div>
+        </div>
+      </div>
+      <span class="mode-badge" id="mode-badge" aria-live="polite"></span>
+      <span class="health" id="health"><span class="dot"></span>백엔드 확인 중</span>
+      <div class="header-spacer"></div>
+      <div class="header-group">
+        <a class="btn sm" id="link-opnsense" target="_blank" rel="noopener noreferrer">OPNsense 웹 UI <span class="ext">↗</span></a>
+        <a class="btn sm" id="link-kuma" target="_blank" rel="noopener noreferrer">Uptime Kuma <span class="ext">↗</span></a>
+        <a class="btn sm ghost" href="/docs" target="_blank" rel="noopener noreferrer">API 문서 <span class="ext">↗</span></a>
+      </div>
+    </header>
+
+    <nav class="sidebar" aria-label="운영 메뉴">
+      <div class="nav-label">운영 메뉴</div>
+      <a class="nav-item" href="#/noc" data-route="noc">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><span class="nav-title">통합 관제 대시보드</span><span class="nav-desc">VM · VLAN · 방화벽 · Kuma</span></span>
+      </a>
+      <a class="nav-item" href="#/ad" data-route="ad">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><span class="nav-title">AD · 공유 권한 · 감사</span><span class="nav-desc">계정 수명주기 · SoD · ACL</span></span>
+      </a>
+      <a class="nav-item" href="#/helpdesk" data-route="helpdesk">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><span class="nav-title">헬프데스크 진단 · 복구</span><span class="nav-desc">INC-2026-001 워크플로</span></span>
+      </a>
+      <a class="nav-item" href="#/backup" data-route="backup">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><span class="nav-title">격리 Pull 백업 관리</span><span class="nav-desc">CORP-BK-01 · 디스크 · SQL</span></span>
+      </a>
+      <a class="nav-item" href="#/dr" data-route="dr">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><span class="nav-title">DR 재해 복구 콘솔</span><span class="nav-desc">DR-01 · DR-02 · DR-03</span></span>
+      </a>
+      <div class="sidebar-foot">
+        <p>단일 PC 가상화 홈랩<br>Windows 11 Pro · Hyper-V</p>
+        <p id="foot-repo" class="mono tiny"></p>
+      </div>
+    </nav>
+
+    <main class="main" id="view" tabindex="-1"></main>
+  </div>
+
+  <section class="drawer" id="drawer" aria-label="비동기 작업 콘솔">
+    <div class="drawer-bar" id="drawer-bar">
+      <span class="title">작업 콘솔 (SSE)</span>
+      <span class="pill info plain" id="drawer-count">0건</span>
+      <div class="drawer-tabs" id="drawer-tabs"></div>
+      <span class="btn sm ghost" id="drawer-toggle">펼치기 ▴</span>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-log" id="drawer-log" aria-live="polite"></div>
+      <aside class="drawer-side" id="drawer-side"></aside>
+    </div>
+  </section>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
