@@ -141,7 +141,7 @@ function Install-SqlServer2022Engine {
         $argString = $argList -join ' '
 
         if ($PSCmdlet.ShouldProcess($resolvedSetupExe, 'Run unattended SQL Server 2022 Engine setup')) {
-            Write-Output "[STEP] Installing SQL Server 2022 Database Engine from $resolvedSetupExe ..."
+            Write-Information -MessageData "[STEP] Installing SQL Server 2022 Database Engine from $resolvedSetupExe ..." -InformationAction Continue
             $proc = Start-Process -FilePath $resolvedSetupExe -ArgumentList $argString -Wait -PassThru
             $setupExitCode = [int]$proc.ExitCode
             if ($setupExitCode -notin @(0, 3010)) {
@@ -156,7 +156,7 @@ function Install-SqlServer2022Engine {
         }
     }
     else {
-        Write-Output "[OK] SQL Server service MSSQLSERVER is already installed (Status=$($svc.Status))."
+        Write-Information -MessageData "[OK] SQL Server service MSSQLSERVER is already installed (Status=$($svc.Status))." -InformationAction Continue
     }
 
     $svc = Get-Service -Name 'MSSQLSERVER' -ErrorAction SilentlyContinue
@@ -206,11 +206,11 @@ function Set-SqlHostPrerequisite {
     if (-not $hasMember) {
         if ($PSCmdlet.ShouldProcess("$rmuGroup ($BackupAccount)", 'Add backup account to Remote Management Users')) {
             Add-LocalGroupMember -Group $rmuGroup -Member $BackupAccount
-            Write-Output "[ADDED] $BackupAccount -> $rmuGroup"
+            Write-Information -MessageData "[ADDED] $BackupAccount -> $rmuGroup" -InformationAction Continue
         }
     }
     else {
-        Write-Output "[OK] $BackupAccount already in $rmuGroup"
+        Write-Information -MessageData "[OK] $BackupAccount already in $rmuGroup" -InformationAction Continue
     }
 
     $fwRuleName = 'CORP-LAB-MSSQL-1433-In'
@@ -225,11 +225,11 @@ function Set-SqlHostPrerequisite {
                 -LocalPort 1433 `
                 -Action Allow `
                 -Profile Any | Out-Null
-            Write-Output "[CREATED] Firewall rule: $fwRuleName (TCP 1433)"
+            Write-Information -MessageData "[CREATED] Firewall rule: $fwRuleName (TCP 1433)" -InformationAction Continue
         }
     }
     else {
-        Write-Output "[OK] Firewall rule exists: $fwRuleName"
+        Write-Information -MessageData "[OK] Firewall rule exists: $fwRuleName" -InformationAction Continue
     }
 
     if (-not (Test-Path -LiteralPath $BackupDirectory)) {
@@ -251,7 +251,7 @@ function Set-SqlHostPrerequisite {
         if ($icaclsExit -ne 0) {
             throw "icacls failed on '$BackupDirectory' (exit=$icaclsExit): $($icaclsOut -join ' ')"
         }
-        Write-Output "[OK] Applied NTFS Modify permissions on $BackupDirectory"
+        Write-Information -MessageData "[OK] Applied NTFS Modify permissions on $BackupDirectory" -InformationAction Continue
     }
 
     $shareName = 'SQLBackups'
@@ -265,14 +265,14 @@ function Set-SqlHostPrerequisite {
     if ($null -eq $existingShare) {
         if ($PSCmdlet.ShouldProcess($shareName, "Create SMB share -> $BackupDirectory")) {
             New-SmbShare -Name $shareName -Path $BackupDirectory -FullAccess 'BUILTIN\Administrators' -ReadAccess $BackupAccount | Out-Null
-            Write-Output "[CREATED] SMB share: \\$env:COMPUTERNAME\$shareName"
+            Write-Information -MessageData "[CREATED] SMB share: \\$env:COMPUTERNAME\$shareName" -InformationAction Continue
         }
     }
     else {
         if ($PSCmdlet.ShouldProcess($shareName, "Ensure SMB permissions on $shareName")) {
             Grant-SmbShareAccess -Name $shareName -AccountName 'BUILTIN\Administrators' -AccessRight Full -Force | Out-Null
             Grant-SmbShareAccess -Name $shareName -AccountName $BackupAccount -AccessRight Read -Force | Out-Null
-            Write-Output "[OK] SMB share exists: \\$env:COMPUTERNAME\$shareName"
+            Write-Information -MessageData "[OK] SMB share exists: \\$env:COMPUTERNAME\$shareName" -InformationAction Continue
         }
     }
 
@@ -429,7 +429,7 @@ ALTER ROLE [db_backupoperator] ADD MEMBER [$svcBracket];
             $verifyCmd.Dispose()
         }
 
-        Write-Output "[OK] Database '$TargetDatabase' initialized (InspectionLots rows=$lotCount) and '$BackupAccount' granted backup permissions."
+        Write-Information -MessageData "[OK] Database '$TargetDatabase' initialized (InspectionLots rows=$lotCount) and '$BackupAccount' granted backup permissions." -InformationAction Continue
         [PSCustomObject]@{
             databaseName = $TargetDatabase
             lotCount     = $lotCount
@@ -480,7 +480,7 @@ function Find-SqlcmdPath {
         }
         if ($exitCode -eq 0) {
             $querySucceeded = $true
-            Write-Output "[OK] Verified sqlcmd.exe at '$resolvedPath' (query result=$($out -join ' '))."
+            Write-Information -MessageData "[OK] Verified sqlcmd.exe at '$resolvedPath' (query result=$($out -join ' '))." -InformationAction Continue
         }
         else {
             Write-Warning "sqlcmd.exe verification returned exit=${exitCode}: $($out -join ' ')"
