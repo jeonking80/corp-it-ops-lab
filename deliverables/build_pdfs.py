@@ -13,8 +13,8 @@ DELIVERABLES_DIR = pathlib.Path(__file__).resolve().parent
 DEMO_PLAYER_URL = "https://jeonking80.github.io/corp-it-ops-lab/"
 TARGETS = [
     {
-        "html": DELIVERABLES_DIR / "saramin_2page.html",
-        "pdf": DELIVERABLES_DIR / "corp-it-ops-lab-saramin-2page.pdf",
+        "html": DELIVERABLES_DIR / "summary_2page.html",
+        "pdf": DELIVERABLES_DIR / "corp-it-ops-lab-summary-2page.pdf",
         "min_pages": 2,
         "max_pages": 2,
     },
