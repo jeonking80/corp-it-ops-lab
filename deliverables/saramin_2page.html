@@ -21,61 +21,68 @@
   body {
     margin: 0; background: #e9edf2; color: var(--ink);
     font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-    font-size: 8.6pt; line-height: 1.5; word-break: keep-all;
+    font-size: 8.85pt; line-height: 1.52; word-break: keep-all;
   }
   /* 한 장 = 210 x 297mm 고정. 넘치는 내용은 잘라 3쪽으로 밀리지 않게 한다. */
   .page {
-    width: 210mm; height: 297mm; padding: 12mm 13mm 10mm; margin: 0 auto;
+    width: 210mm; height: 297mm; padding: 11.5mm 13mm 9.5mm; margin: 0 auto;
     background: #fff; overflow: hidden; position: relative;
-    display: flex; flex-direction: column; gap: 3.2mm;
+    display: flex; flex-direction: column; gap: 3mm;
   }
   .page.first { page-break-after: always; break-after: page; }
   @media screen { .page { margin: 14px auto; box-shadow: 0 4px 24px rgba(15, 23, 42, 0.12); } }
   @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; } }
 
-  h1 { margin: 0; font-size: 18pt; line-height: 1.25; letter-spacing: -0.02em; }
+  h1 { margin: 0; font-size: 17.5pt; line-height: 1.24; letter-spacing: -0.02em; }
   h2 { margin: 0 0 1.6mm; font-size: 10.6pt; padding-left: 2.4mm; border-left: 3px solid var(--brand); line-height: 1.3; }
   p { margin: 0 0 1.4mm; }
   ul { margin: 0; padding-left: 4.4mm; }
-  li { margin-bottom: 0.6mm; }
-  code { font-family: "Consolas", "Noto Sans Mono CJK KR", monospace; font-size: 7.6pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 0.8mm; }
+  li { margin-bottom: 0.7mm; }
+  a { color: var(--brand); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  code { font-family: "Consolas", "Noto Sans Mono CJK KR", monospace; font-size: 7.7pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 0.8mm; }
   .muted { color: var(--muted); }
-  .small { font-size: 7.6pt; }
+  .small { font-size: 7.7pt; }
+  .nowrap { white-space: nowrap; }
 
-  .head { border-bottom: 2.5px solid var(--brand); padding-bottom: 2.6mm; }
-  .eyebrow { font-size: 7.8pt; font-weight: 700; color: var(--brand); letter-spacing: 0.08em; }
-  .sub { font-size: 9.6pt; color: var(--ink-2); margin-top: 1mm; }
-  .tags { display: flex; flex-wrap: wrap; gap: 1.2mm; margin-top: 1.8mm; }
-  .tag { font-size: 7.2pt; padding: 0.2mm 1.8mm; border-radius: 99px; background: #eaf0f7; color: var(--brand); font-weight: 700; }
+  .head { border-bottom: 2.5px solid var(--brand); padding-bottom: 2.4mm; }
+  .eyebrow { font-size: 7.8pt; font-weight: 700; color: var(--brand); letter-spacing: 0.06em; }
+  .sub { font-size: 9.6pt; color: var(--ink-2); margin-top: 0.9mm; }
+  .tags { display: flex; flex-wrap: wrap; gap: 1.2mm; margin-top: 1.6mm; }
+  .tag { font-size: 7.2pt; padding: 0.25mm 1.9mm; border-radius: 99px; background: #eaf0f7; color: var(--brand); font-weight: 700; }
 
-  .summary { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4mm; }
+  .summary { display: grid; grid-template-columns: 1.12fr 1fr; gap: 3.6mm; }
   .box { border: 1px solid var(--line); border-radius: 5px; padding: 2.2mm 2.8mm; }
-  .box h3 { margin: 0 0 1mm; font-size: 8.8pt; }
-  .box p, .box li { font-size: 7.9pt; }
+  .box h3 { margin: 0 0 1.1mm; font-size: 8.9pt; color: var(--ink); }
+  .box p, .box li { font-size: 8pt; line-height: 1.48; }
 
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; }
   .kpi { border: 1px solid var(--line); border-radius: 5px; background: var(--soft); padding: 1.8mm 2.4mm; }
-  .kpi .v { font-size: 14pt; font-weight: 800; color: var(--brand); line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .kpi .l { font-size: 7.4pt; color: var(--ink-2); font-weight: 700; }
-  .kpi .d { font-size: 6.9pt; color: var(--muted); }
+  .kpi .v { font-size: 13.6pt; font-weight: 800; color: var(--brand); line-height: 1.18; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 7.5pt; color: var(--ink-2); font-weight: 700; }
+  .kpi .d { font-size: 7pt; color: var(--muted); }
   .kpi.dr .v { color: var(--ok); }
 
-  table { width: 100%; border-collapse: collapse; font-size: 7.6pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.7pt; }
   th, td { border: 1px solid var(--line); padding: 1mm 1.6mm; text-align: left; vertical-align: top; }
-  th { background: #eaf0f7; }
+  th { background: #eaf0f7; font-weight: 700; }
   td.c, th.c { text-align: center; }
   .pill { display: inline-block; padding: 0 1.6mm; border-radius: 99px; font-size: 7pt; font-weight: 700; background: var(--ok-bg); color: var(--ok); }
 
   svg text { font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; }
 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.8mm; }
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4mm; }
   figure { margin: 0; }
-  figure img { width: 100%; height: 52mm; object-fit: cover; object-position: top left; border: 1px solid var(--line); border-radius: 4px; display: block; }
-  figcaption { font-size: 6.9pt; color: var(--muted); margin-top: 0.8mm; }
-  .ts li { font-size: 7.7pt; }
+  figure img {
+    width: 100%; height: 37mm; object-fit: contain; object-position: center;
+    background: #f8fafc; padding: 0.7mm; border: 1px solid var(--line); border-radius: 4px; display: block;
+  }
+  figure img.dark-shot { background: #0b1120; }
+  figcaption { font-size: 7pt; color: var(--muted); margin-top: 0.8mm; text-align: center; }
+  .ts li { font-size: 7.85pt; line-height: 1.48; }
   .ts b { color: var(--ink); }
-  .foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 1.6mm; display: flex; justify-content: space-between; font-size: 7pt; color: var(--muted); }
+  .foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 1.5mm; display: flex; justify-content: space-between; font-size: 7.1pt; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -83,9 +90,9 @@
 <!-- ======================== PAGE 1 ======================== -->
 <section class="page first">
   <header class="head">
-    <div class="eyebrow">IT 인프라 운영 포트폴리오 · CORP-IT-OPS-LAB</div>
+    <div class="eyebrow">IT 인프라 운영 포트폴리오 · CORP-IT-OPS-LAB · 1인 설계·구축·검증 (2026-12-18)</div>
     <h1>조선·보세창고 제조기업 사내 IT 운영 환경 구축 · 재해 복구 실측</h1>
-    <div class="sub">PC 한 대(Hyper-V) 안에 8 VLAN · 8 VM 사내망을 재현하고, 실제 장애를 주입해 진단·복구 시간을 측정했습니다.</div>
+    <div class="sub">단일 PC(Hyper-V) 안에 8 VLAN · 8 VM 사내망을 구축하고, 실제 장애 주입으로 진단·복구 시간을 실측했습니다.</div>
     <div class="tags">
       <span class="tag">OPNsense 26.7</span><span class="tag">WireGuard</span><span class="tag">Active Directory · GPO</span><span class="tag">NTFS RBAC · SACL</span>
       <span class="tag">SQL Server 2022</span><span class="tag">Uptime Kuma</span><span class="tag">PowerShell · Pester</span><span class="tag">FastAPI 운영 포털</span><span class="tag">GitHub Actions CI</span>
@@ -96,80 +103,111 @@
     <div class="box">
       <h3>핵심 요약</h3>
       <ul>
-        <li><b>망 분리:</b> OPNsense로 본사 사무·현장 OT·보세창고·게스트·서버·DB·관리·VPN 8개 VLAN을 나누고 Default Deny 매트릭스 <b>67/67</b>을 자동 검증했습니다.</li>
-        <li><b>계정·권한:</b> AD 6개 그룹과 7개 공유폴더 최소 권한(RBAC), 기밀 폴더 감사(SACL 4663/4670), 입사·전배·퇴사 자동화에 직무 분리(SoD) 차단을 넣었습니다.</li>
-        <li><b>백업·복구:</b> 도메인에 넣지 않은 백업 서버가 당겨오는 Pull 백업을 만들고, DR 3종을 실제로 장애 내고 복구해 RTO/RPO를 쟀습니다.</li>
-        <li><b>운영 포털:</b> 8대 VM 제어부터 DR 재실행까지 웹 콘솔 하나로 묶었습니다.</li>
+        <li><b>망 분리:</b> OPNsense로 본사 사무·현장 OT·보세창고·게스트·서버·DB·관리·VPN 8개 VLAN을 분리하고 Default Deny 방화벽 매트릭스 <b>67/67</b>을 자동 검증했습니다.</li>
+        <li><b>계정·권한:</b> AD 보안 그룹 6개와 7개 공유폴더 최소 권한(RBAC), 기밀 폴더 감사(SACL 4663/4670), 입사·전배·퇴사 자동화에 직무 분리(SoD) 통제를 적용했습니다.</li>
+        <li><b>백업·복구:</b> 비도메인(WORKGROUP) 격리 백업 서버 기반의 Pull 백업을 구축하고, DR 3종에 실제 장애를 주입·복구해 RTO/RPO를 실측했습니다.</li>
+        <li><b>통합 운영 포털:</b> 8대 VM 제어부터 AD 수명주기·백업·DR 재실행까지 FastAPI(27 API) 웹 콘솔로 통합했습니다.</li>
       </ul>
     </div>
     <div class="box">
-      <h3>기존 포트폴리오 4종과의 연계</h3>
+      <h3>기존 포트폴리오 4종과의 인프라 연계</h3>
       <table>
-        <thead><tr><th>앱</th><th>배치 구역</th><th>통제</th></tr></thead>
+        <colgroup><col style="width:23%"><col style="width:26%"><col style="width:51%"></colgroup>
+        <thead><tr><th>프로젝트</th><th>배치 구역</th><th>핵심 통제</th></tr></thead>
         <tbody>
-          <tr><td><b>TradeFlow AI</b></td><td>HQ_CORP · VPN</td><td>Sales_Quotes RBAC, HTTPS 443</td></tr>
-          <tr><td><b>WMS Lite</b></td><td>WH_BONDED</td><td>도메인 비가입, DNS·443만</td></tr>
-          <tr><td><b>QC Trace</b></td><td>SRV_DB</td><td>SRV→1433만, Pull 백업·DR-02</td></tr>
-          <tr><td><b>HMI-MES</b></td><td>YARD_OT</td><td>인터넷 차단, SRV→4840만</td></tr>
+          <tr><td class="nowrap"><b>TradeFlow AI</b></td><td>HQ_CORP · VPN</td><td>Sales_Quotes RBAC, HTTPS 443</td></tr>
+          <tr><td class="nowrap"><b>WMS Lite</b></td><td>WH_BONDED</td><td>도메인 비가입, DNS·443만 허용</td></tr>
+          <tr><td class="nowrap"><b>QC Trace</b></td><td>SRV_DB</td><td>SRV→1433 허용, <span class="nowrap">Pull 백업·DR-02</span></td></tr>
+          <tr><td class="nowrap"><b>HMI-MES</b></td><td>YARD_OT</td><td>인터넷 차단, SRV→4840만 허용</td></tr>
         </tbody>
       </table>
-      <p class="small muted" style="margin-top:1.2mm">앱을 만드는 역량에 더해, 그 앱이 놓일 사내 인프라를 설계·운영하는 역량을 보여줍니다.</p>
+      <p class="small muted" style="margin-top:1.3mm">애플리케이션 개발을 넘어 운영 환경의 망 분리·권한 통제·백업·장애 복구까지 통합 설계·운영할 수 있음을 검증했습니다.</p>
     </div>
   </div>
 
   <div>
     <h2>8-VLAN 토폴로지</h2>
-    <svg viewBox="0 0 720 250" width="100%" role="img" aria-label="8 VLAN 토폴로지">
+    <svg viewBox="0 0 720 264" width="100%" role="img" aria-label="8 VLAN 토폴로지">
       <rect x="230" y="4" width="260" height="40" rx="7" fill="#0f172a"/>
-      <text x="360" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">CORP-FW-01 · OPNsense 26.7</text>
-      <text x="360" y="37" text-anchor="middle" font-size="9" fill="#cbd5e1">규칙 54개 · Default Deny · DHCP · WireGuard</text>
-      <rect x="20" y="10" width="170" height="28" rx="6" fill="#f3f6fa" stroke="#94a3b8"/>
-      <text x="105" y="28" text-anchor="middle" font-size="9.5" fill="#334155">WAN · CORP-WAN-NAT</text>
-      <line x1="190" y1="24" x2="230" y2="24" stroke="#64748b" stroke-width="1.4"/>
-      <rect x="530" y="6" width="170" height="36" rx="6" fill="#eef2ff" stroke="#818cf8"/>
-      <text x="615" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#3730a3">VLAN 99 · WG_VPN</text>
-      <text x="615" y="35" text-anchor="middle" font-size="8.5" fill="#4338ca">영업 외근 · 관리자 Split Tunnel</text>
-      <line x1="490" y1="24" x2="530" y2="24" stroke="#818cf8" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <line x1="360" y1="44" x2="360" y2="62" stroke="#64748b" stroke-width="1.4"/>
-      <line x1="90" y1="62" x2="630" y2="62" stroke="#64748b" stroke-width="1.4"/>
-      <g font-size="9">
-        <line x1="90" y1="62" x2="90" y2="72" stroke="#64748b"/><line x1="270" y1="62" x2="270" y2="72" stroke="#64748b"/>
-        <line x1="450" y1="62" x2="450" y2="72" stroke="#64748b"/><line x1="630" y1="62" x2="630" y2="72" stroke="#64748b"/>
-        <rect x="14" y="72" width="152" height="80" rx="6" fill="#f5f3ff" stroke="#a78bfa"/>
-        <text x="24" y="88" font-size="10" font-weight="700" fill="#5b21b6">VLAN 10 · MGMT</text>
-        <text x="24" y="104" fill="#0f172a">MGMT-DOCKER (Kuma)</text>
-        <text x="24" y="118" fill="#0f172a">BK-01 · WORKGROUP</text>
-        <text x="24" y="140" fill="#64748b">관리 · 격리 Pull 백업</text>
-        <rect x="194" y="72" width="152" height="80" rx="6" fill="#eff8ff" stroke="#38bdf8"/>
-        <text x="204" y="88" font-size="10" font-weight="700" fill="#075985">VLAN 20 · SRV</text>
-        <text x="204" y="104" fill="#0f172a">DC-01 · AD DS · DNS</text>
-        <text x="204" y="118" fill="#0f172a">FS-01 · 7공유 · SACL</text>
-        <text x="204" y="140" fill="#64748b">corp.internal</text>
-        <rect x="374" y="72" width="152" height="80" rx="6" fill="#ecfeff" stroke="#22d3ee"/>
-        <text x="384" y="88" font-size="10" font-weight="700" fill="#155e75">VLAN 25 · SRV_DB</text>
-        <text x="384" y="104" fill="#0f172a">DB-01 · SQL Server 2022</text>
-        <text x="384" y="118" fill="#0f172a">QC_Trace_Lab</text>
-        <text x="384" y="140" font-weight="700" fill="#0e7490">QC Trace</text>
-        <rect x="554" y="72" width="152" height="80" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-        <text x="564" y="88" font-size="10" font-weight="700" fill="#065f46">VLAN 30 · HQ_CORP</text>
-        <text x="564" y="104" fill="#0f172a">PC-001 · 도메인 · GPO</text>
-        <text x="564" y="118" fill="#0f172a">DHCP · 본사 사무망</text>
-        <text x="564" y="140" font-weight="700" fill="#047857">TradeFlow AI</text>
-        <rect x="14" y="166" width="224" height="76" rx="6" fill="#fff7ed" stroke="#fb923c"/>
-        <text x="24" y="182" font-size="10" font-weight="700" fill="#9a3412">VLAN 40 · YARD_OT (현장)</text>
-        <text x="24" y="198" fill="#0f172a">OPC UA 4840 · 인터넷 차단</text>
-        <text x="24" y="230" font-weight="700" fill="#c2410c">HMI-MES</text>
-        <rect x="248" y="166" width="224" height="76" rx="6" fill="#fefce8" stroke="#facc15"/>
-        <text x="258" y="182" font-size="10" font-weight="700" fill="#854d0e">VLAN 50 · WH_BONDED (보세창고)</text>
-        <text x="258" y="198" fill="#0f172a">도메인 비가입 · DNS · 443만</text>
-        <text x="258" y="230" font-weight="700" fill="#a16207">WMS Lite</text>
-        <rect x="482" y="166" width="224" height="76" rx="6" fill="#fdf2f8" stroke="#f472b6"/>
-        <text x="492" y="182" font-size="10" font-weight="700" fill="#9d174d">VLAN 60 · GUEST_WIFI</text>
-        <text x="492" y="198" fill="#0f172a">외부 웹만 · 사내망 전면 차단</text>
-        <text x="492" y="230" fill="#64748b">방문객 격리</text>
+      <text x="360" y="21" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">CORP-FW-01 · OPNsense 26.7</text>
+      <text x="360" y="36" text-anchor="middle" font-size="9" fill="#cbd5e1">규칙 54개 · Default Deny · DHCP · WireGuard</text>
+      <rect x="14" y="10" width="178" height="28" rx="6" fill="#f3f6fa" stroke="#94a3b8"/>
+      <text x="103" y="28" text-anchor="middle" font-size="9.5" fill="#334155">WAN · CORP-WAN-NAT</text>
+      <line x1="192" y1="24" x2="230" y2="24" stroke="#64748b" stroke-width="1.4"/>
+      <rect x="528" y="3" width="178" height="43" rx="6" fill="#eef2ff" stroke="#818cf8"/>
+      <text x="617" y="17" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3730a3">VLAN 99 · WG_VPN</text>
+      <text x="617" y="29" text-anchor="middle" font-size="8.2" fill="#4338ca">10.10.99.0/24 · Split Tunnel</text>
+      <text x="617" y="40" text-anchor="middle" font-size="7.6" fill="#6366f1">영업 외근 · 관리자 원격</text>
+      <line x1="490" y1="24" x2="528" y2="24" stroke="#818cf8" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+      <!-- 802.1Q Trunk Bus -->
+      <line x1="360" y1="44" x2="360" y2="66" stroke="#64748b" stroke-width="1.5"/>
+      <text x="442" y="58" font-size="8.5" font-weight="600" fill="#64748b">802.1Q Trunk (CORP-LAB-TRUNK)</text>
+      <line x1="90" y1="66" x2="630" y2="66" stroke="#64748b" stroke-width="1.5"/>
+      <!-- Vertical Spine down through center gap (x=360) to Row 2 -->
+      <line x1="360" y1="66" x2="360" y2="168" stroke="#64748b" stroke-width="1.5"/>
+      <line x1="126" y1="168" x2="594" y2="168" stroke="#64748b" stroke-width="1.5"/>
+
+      <g font-size="8.8">
+        <!-- Row 1 Drops -->
+        <line x1="90" y1="66" x2="90" y2="74" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="270" y1="66" x2="270" y2="74" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="450" y1="66" x2="450" y2="74" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="630" y1="66" x2="630" y2="74" stroke="#64748b" stroke-width="1.4"/>
+
+        <rect x="14" y="74" width="152" height="84" rx="6" fill="#f5f3ff" stroke="#a78bfa"/>
+        <text x="24" y="90" font-size="9.8" font-weight="700" fill="#5b21b6">VLAN 10 · MGMT</text>
+        <text x="24" y="102" font-size="8" fill="#64748b">10.10.10.0/24</text>
+        <text x="24" y="117" fill="#0f172a">MGMT-DOCKER (Kuma)</text>
+        <text x="24" y="130" fill="#0f172a">BK-01 · WORKGROUP</text>
+        <text x="24" y="149" font-size="8.2" fill="#64748b">모니터링 · 격리 Pull 백업</text>
+
+        <rect x="194" y="74" width="152" height="84" rx="6" fill="#eff8ff" stroke="#38bdf8"/>
+        <text x="204" y="90" font-size="9.8" font-weight="700" fill="#075985">VLAN 20 · SRV</text>
+        <text x="204" y="102" font-size="8" fill="#64748b">10.10.20.0/24</text>
+        <text x="204" y="117" fill="#0f172a">DC-01 · AD DS · DNS</text>
+        <text x="204" y="130" fill="#0f172a">FS-01 · 7공유 · SACL</text>
+        <text x="204" y="149" font-size="8.2" fill="#64748b">corp.internal 도메인</text>
+
+        <rect x="374" y="74" width="152" height="84" rx="6" fill="#ecfeff" stroke="#22d3ee"/>
+        <text x="384" y="90" font-size="9.8" font-weight="700" fill="#155e75">VLAN 25 · SRV_DB</text>
+        <text x="384" y="102" font-size="8" fill="#64748b">10.10.25.0/24</text>
+        <text x="384" y="117" fill="#0f172a">DB-01 · SQL Server 2022</text>
+        <text x="384" y="130" fill="#0f172a">QC_Trace_Lab (1433)</text>
+        <text x="384" y="149" font-weight="700" fill="#0e7490">QC Trace</text>
+
+        <rect x="554" y="74" width="152" height="84" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+        <text x="564" y="90" font-size="9.8" font-weight="700" fill="#065f46">VLAN 30 · HQ_CORP</text>
+        <text x="564" y="102" font-size="8" fill="#64748b">10.10.30.0/24 · DHCP</text>
+        <text x="564" y="117" fill="#0f172a">PC-001 · 도메인 · GPO</text>
+        <text x="564" y="130" fill="#0f172a">본사 사무망 단말</text>
+        <text x="564" y="149" font-weight="700" fill="#047857">TradeFlow AI</text>
+
+        <!-- Row 2 Drops -->
+        <line x1="126" y1="168" x2="126" y2="176" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="360" y1="168" x2="360" y2="176" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="594" y1="168" x2="594" y2="176" stroke="#64748b" stroke-width="1.4"/>
+
+        <rect x="14" y="176" width="224" height="82" rx="6" fill="#fff7ed" stroke="#fb923c"/>
+        <text x="24" y="192" font-size="9.8" font-weight="700" fill="#9a3412">VLAN 40 · YARD_OT (현장)</text>
+        <text x="24" y="205" font-size="8" fill="#64748b">10.10.40.0/24</text>
+        <text x="24" y="222" fill="#0f172a">OPC UA 4840 · 인터넷 차단 · SRV→4840만</text>
+        <text x="24" y="247" font-weight="700" fill="#c2410c">HMI-MES</text>
+
+        <rect x="248" y="176" width="224" height="82" rx="6" fill="#fefce8" stroke="#facc15"/>
+        <text x="258" y="192" font-size="9.8" font-weight="700" fill="#854d0e">VLAN 50 · WH_BONDED (보세창고)</text>
+        <text x="258" y="205" font-size="8" fill="#64748b">10.10.50.0/24</text>
+        <text x="258" y="222" fill="#0f172a">도메인 비가입 · 내부 DNS·HTTPS 443만 허용</text>
+        <text x="258" y="247" font-weight="700" fill="#a16207">WMS Lite</text>
+
+        <rect x="482" y="176" width="224" height="82" rx="6" fill="#fdf2f8" stroke="#f472b6"/>
+        <text x="492" y="192" font-size="9.8" font-weight="700" fill="#9d174d">VLAN 60 · GUEST_WIFI (방문객)</text>
+        <text x="492" y="205" font-size="8" fill="#64748b">10.10.60.0/24</text>
+        <text x="492" y="222" fill="#0f172a">외부 웹만 허용 · 사내 전 구역 전면 차단</text>
+        <text x="492" y="247" fill="#64748b">방문객 격리 구역</text>
       </g>
     </svg>
-    <p class="small muted">VLAN 40/50/60은 1GB Alpine VM 한 대의 VLAN 태그를 바꿔 가며 구역별 정책을 실기 검증했습니다.</p>
+    <p class="small muted">VLAN 40·50·60은 경량 1GB Alpine VM(<code>CORP-TEST-LNX</code>)의 VLAN 태그를 전환하며 구역별 방화벽 정책을 실기 검증했습니다.</p>
   </div>
 
   <div>
@@ -181,7 +219,7 @@
       <div class="kpi"><div class="l">Pester 단위 테스트</div><div class="v">86/86</div><div class="d">PSScriptAnalyzer 0건</div></div>
       <div class="kpi dr"><div class="l">DR-01 파일·ACL RTO</div><div class="v">11.8초</div><div class="d">목표 30분 · RPO 48.1분</div></div>
       <div class="kpi dr"><div class="l">DR-02 SQL RTO</div><div class="v">9.3초</div><div class="d">목표 45분 · RPO 56.2분</div></div>
-      <div class="kpi dr"><div class="l">DR-03 방화벽 RTO</div><div class="v">149.2초</div><div class="d">목표 15분 · RPO 0</div></div>
+      <div class="kpi dr"><div class="l">DR-03 방화벽 RTO</div><div class="v">2분 29초</div><div class="d">149.2초 / 목표 15분 · RPO 0</div></div>
       <div class="kpi"><div class="l">헬프데스크 순수 조치</div><div class="v">14.7초</div><div class="d">INC-2026-001 · 권한 1건 복구</div></div>
     </div>
   </div>
@@ -194,33 +232,33 @@
   <div>
     <h2>설계 원칙 4가지</h2>
     <div class="grid2">
-      <div class="box"><h3>최소 권한</h3><p>7개 공유 모두 상속을 끊고 그룹별 명시 권한만 부여. 장애 복구도 누락된 권한 1건(<code>prod01:(OI)(CI)RX</code>)만 추가하고, <code>Everyone</code> 허용·상속 재활성화는 기밀 노출 위험으로 배제했습니다.</p></div>
-      <div class="box"><h3>직무 분리 (SoD)</h3><p><code>onboard_user.ps1</code>가 특권 그룹 자동 부여, <code>G_IT</code>+<code>G_Admin</code> 동시 보유, 보호 계정 퇴사 처리를 막고, 전배 시 기존 부서 권한을 자동 회수합니다. 위반은 포털에서도 HTTP 422로 차단됩니다.</p></div>
-      <div class="box"><h3>비도메인 Pull 백업</h3><p>백업 서버 <code>CORP-BK-01</code>을 도메인에 넣지 않아, 도메인 관리자 계정이 탈취돼도 백업은 지켜집니다. 최소 권한 <code>svc_backup</code>으로 파일·ACL·SQL을 당겨오고 SHA-256·VERIFYONLY로 검증합니다.</p></div>
-      <div class="box"><h3>통합 운영 포털</h3><p>FastAPI 27개 API + 정적 웹 UI. 8대 VM 전원, 계정 변경, 장애 주입·복구, 백업·DR 실행을 확인 모달과 확인 헤더를 거쳐서만 실행하고, 진행 로그를 SSE로 실시간 출력합니다. 실기 모드와 증적 재생 모드를 지원합니다.</p></div>
+      <div class="box"><h3>최소 권한</h3><p>7개 공유폴더 모두 NTFS 상속을 차단하고 그룹별 명시 권한만 부여했습니다. 장애 복구 시에도 누락된 권한 1건(<code>prod01:(OI)(CI)RX</code>)만 복구했으며, <code>Everyone</code> 허용과 상속 재활성화는 기밀 노출 위험으로 배제했습니다.</p></div>
+      <div class="box"><h3>직무 분리 (SoD)</h3><p><code>onboard_user.ps1</code>이 특권 그룹 자동 부여, <code>G_IT</code>+<code>G_Admin</code> 동시 보유, 보호 계정 퇴사 처리를 원천 차단하고 전배 시 기존 부서 권한을 자동 회수합니다. 정책 위반은 웹 포털에서도 HTTP 422로 차단됩니다.</p></div>
+      <div class="box"><h3>비도메인 Pull 백업</h3><p>백업 서버 <code>CORP-BK-01</code>을 도메인 비가입(WORKGROUP)으로 격리해 도메인 관리자 계정이 탈취되더라도 백업 무결성을 보호합니다. 최소 권한 <code>svc_backup</code>으로 파일·ACL·SQL을 당겨오고 SHA-256과 VERIFYONLY로 검증합니다.</p></div>
+      <div class="box"><h3>통합 운영 포털</h3><p>FastAPI 27개 API와 무빌드 정적 웹 UI로 8대 VM 전원·계정 변경·장애 재현/복구·백업·DR을 제어합니다. 모든 변경 작업은 확인 모달과 필수 승인 헤더(<code>X-Confirm-Action</code>)를 거쳐야만 반영되며, 진행 로그를 SSE로 실시간 스트리밍합니다.</p></div>
     </div>
   </div>
 
   <div>
-    <h2>DR-01 ~ DR-03 실측</h2>
+    <h2>DR-01 ~ DR-03 실측 결과</h2>
     <table>
-      <thead><tr><th>시나리오</th><th>주입한 장애</th><th>복구 방법</th><th class="c">목표 RTO</th><th class="c">실측 RTO</th><th class="c">RPO</th><th class="c">판정</th></tr></thead>
+      <thead><tr><th>시나리오</th><th>재현 장애</th><th>복구 방법</th><th class="c">목표 RTO</th><th class="c">실측 RTO</th><th class="c">실측 RPO</th><th class="c">판정</th></tr></thead>
       <tbody>
-        <tr><td><b>DR-01</b> 파일·ACL</td><td>CAD_Release 파일 삭제 + ACE 훼손</td><td>Pull 스냅샷 robocopy + <code>icacls /restore</code></td><td class="c">30분</td><td class="c"><b>11.8초</b></td><td class="c">48.1분</td><td class="c"><span class="pill">PASS</span></td></tr>
-        <tr><td><b>DR-02</b> SQL DB</td><td><code>DROP TABLE</code> 검사 이력</td><td>.bak SHA-256 검증 후 REPLACE 복원</td><td class="c">45분</td><td class="c"><b>9.3초</b></td><td class="c">56.2분</td><td class="c"><span class="pill">PASS</span></td></tr>
-        <tr><td><b>DR-03</b> 방화벽</td><td>최상단 차단 규칙 오설정</td><td>Kuma 경보 확인 → <code>config.xml</code> 원복</td><td class="c">15분</td><td class="c"><b>149.2초</b></td><td class="c">0</td><td class="c"><span class="pill">PASS</span></td></tr>
+        <tr><td class="nowrap"><b>DR-01</b><br>파일·ACL</td><td>CAD_Release 파일 삭제 + NTFS 권한(ACE) 훼손</td><td>Pull 스냅샷 robocopy + <code>icacls /restore</code></td><td class="c nowrap">30분</td><td class="c nowrap"><b>11.8초</b></td><td class="c nowrap">48.1분</td><td class="c"><span class="pill">PASS</span></td></tr>
+        <tr><td class="nowrap"><b>DR-02</b><br>SQL DB</td><td>검사 이력 테이블 삭제(<code>DROP TABLE</code>)</td><td>백업(<code>.bak</code>) SHA-256 검증 후 REPLACE 복원</td><td class="c nowrap">45분</td><td class="c nowrap"><b>9.3초</b></td><td class="c nowrap">56.2분</td><td class="c"><span class="pill">PASS</span></td></tr>
+        <tr><td class="nowrap"><b>DR-03</b><br>방화벽</td><td>최상단 차단 규칙 오설정</td><td>Kuma 경보 확인 → 직전 <code>config.xml</code> <span class="nowrap">원복·재적재</span></td><td class="c nowrap">15분</td><td class="c nowrap"><b>2분 29초</b><br><span class="small muted">(149.2초)</span></td><td class="c nowrap">0 (무손실)</td><td class="c"><span class="pill">PASS</span></td></tr>
       </tbody>
     </table>
-    <p class="small muted" style="margin-top:1mm">모든 시나리오는 복구 후 이중 검증(ACL 0건·5/5행 일치·PC 접속 정상화)까지 끝난 시각으로 측정했습니다.</p>
+    <p class="small muted" style="margin-top:1mm">모든 시나리오는 복구 이후 이중 검증(ACL 불일치 0건·DB 5행 일치·단말 접속 정상화) 완료 시점 기준으로 측정했습니다.</p>
   </div>
 
   <div>
     <h2>트러블슈팅 핵심</h2>
     <ul class="ts">
-      <li><b>OPNsense 26.7 스키마 변경:</b> 구형 규칙 XML이 적용되지 않아 MVC 규칙 형식과 <code>opt1..opt8</code> 인터페이스명으로 전환, WireGuard 무응답은 WAN UDP 51820 허용으로 해결.</li>
-      <li><b>WMI Access denied:</b> 권한을 넓히지 않고 디스크 점검을 <code>.NET DriveInfo</code>로 바꿔 최소 권한으로 5/5 서버 점검 성공.</li>
-      <li><b>RESTORE VERIFYONLY 권한:</b> CREATE DATABASE 권한이 필요함을 확인하고 <code>USE master</code> 누락을 고쳐 백업 운영자 권한만으로 자동화.</li>
-      <li><b>SMB 세션 캐시:</b> <code>net use</code> 성공이 곧 접근 허용이 아님을 확인, 격리 세션에서 CAD_Source 거부를 다시 검증.</li>
+      <li><b>OPNsense 26.7 스키마 변경:</b> 구형 XML 규칙이 적용되지 않아 MVC 규칙 스키마와 <code>opt1..opt8</code> 인터페이스명으로 전환하고, WAN UDP 51820 허용 규칙을 명시해 WireGuard 및 방화벽 67/67 통과.</li>
+      <li><b>비관리자 계정의 WMI Access denied:</b> WMI 권한을 넓히지 않고 원격 디스크 점검을 <code>.NET DriveInfo</code>로 전환해 <code>Remote Management Users</code> 최소 권한만으로 5/5 서버 점검 성공.</li>
+      <li><b>RESTORE VERIFYONLY 최소 권한:</b> 검증에 필요한 서버 권한(<code>CREATE ANY DATABASE</code>)을 <code>master</code> DB 컨텍스트에서 부여하도록 수정해 <code>sysadmin</code> 없이 전용 계정만으로 백업·검증 자동화.</li>
+      <li><b>SMB 세션 캐시 함정:</b> <code>net use</code> 연결 성공(Exit 0)만으로 접근 허용으로 오판할 수 있음을 확인하고, 격리 세션의 실제 폴더 열람으로 <code>CAD_Source</code> 차단을 이중 검증.</li>
     </ul>
   </div>
 
@@ -228,17 +266,17 @@
     <h2>대표 실기 캡처</h2>
     <div class="grid3">
       <figure><img src="../phase2-full/evidence/WO-04_opnsense_liveview_20261218.png" alt="OPNsense Live View"><figcaption>OPNsense Live View — VLAN 간 차단 로그</figcaption></figure>
-      <figure><img src="../phase2-full/evidence/WO-06_kuma_dashboard_20261218.png" alt="Uptime Kuma 7/7"><figcaption>Uptime Kuma 7/7 온라인</figcaption></figure>
-      <figure><img src="../phase1-mvp/evidence/scene3_double_verify_20261218.png" alt="헬프데스크 이중 검증"><figcaption>INC-2026-001 ExitCode 30 → 0 이중 검증</figcaption></figure>
+      <figure><img src="../phase2-full/evidence/WO-06_kuma_dashboard_20261218.png" alt="Uptime Kuma 7/7"><figcaption>Uptime Kuma 7/7 온라인 모니터링</figcaption></figure>
+      <figure><img class="dark-shot" src="../phase1-mvp/evidence/scene3_double_verify_20261218.png" alt="헬프데스크 이중 검증"><figcaption>INC-2026-001 ExitCode 30 → 0 이중 검증</figcaption></figure>
     </div>
   </div>
 
   <div class="box">
-    <h3>저장소 · 데모</h3>
+    <h3>저장소 · 문서 · 데모</h3>
     <ul>
-      <li>저장소: <code>github.com/jeonking80/corp-it-ops-lab</code> — 스크립트, 방화벽 설정 생성기, 증적 로그, CI(PowerShell Lint·Pester, markdownlint, 마스킹 검사, gitleaks) 포함</li>
-      <li>데모: <code>cd ops-portal/backend</code> → <code>CORP_OPS_MODE=replay uvicorn app.main:app --port 8787</code> 실행 후 <code>http://127.0.0.1:8787/</code>에서 증적 재생 모드로 5개 운영 메뉴 확인 (Hyper-V 호스트에서는 실기 모드)</li>
-      <li>상세 문서: <code>deliverables/technical_guide.html</code> (기술 설명서), <code>phase1-mvp/summary.md</code>, <code>phase2-full/summary.md</code></li>
+      <li><b>GitHub 저장소:</b> <a href="https://github.com/jeonking80/corp-it-ops-lab">https://github.com/jeonking80/corp-it-ops-lab</a> — 자동화 스크립트, 방화벽 설정 생성기, 실기 증적 로그, GitHub Actions CI 4종 통과</li>
+      <li><b>상세 문서 · 시연:</b> 상세 기술 설명서(<code>deliverables/corp-it-ops-lab-technical-guide.pdf</code>, 7쪽), <code>phase1-mvp/summary.md</code>, <code>phase2-full/summary.md</code> 및 실기 포털 시연 영상 제공</li>
+      <li><b>포털 체험(증적 재생):</b> <code>ops-portal/backend</code>에서 <code>CORP_OPS_MODE=replay uvicorn app.main:app --port 8787</code> 실행 후 <code>http://127.0.0.1:8787/</code> 접속 (Hyper-V 호스트에서는 실기 제어 모드 지원)</li>
     </ul>
   </div>
 
