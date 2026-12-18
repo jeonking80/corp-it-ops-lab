@@ -40,6 +40,14 @@
 
 ---
 
+## 통합 사내 IT 운영 포털 (`ops-portal/`)
+
+- **아키텍처:** Windows 11 Hyper-V 호스트에서 FastAPI 제어 플레인([`ops-portal/backend/`](./ops-portal/backend/)) + PowerShell Direct 브리지([`ops_bridge.ps1`](./ops-portal/backend/ps_scripts/ops_bridge.ps1)) + SSH(`OPNsense`, `CORP-MGMT-DOCKER`)를 통해 OPNsense 방화벽 정책(`67/67`)을 유지한 채 8대 VM을 직접 제어·조회합니다.
+- **실행 런처 & API 명세:** [`start_backend.ps1`](./ops-portal/start_backend.ps1) · [`openapi.json`](./ops-portal/openapi.json) (`27`개 엔드포인트) · [Claude 프론트엔드/PDF 설계 명세 (`CLAUDE_FRONTEND_SPEC.md`)](./ops-portal/CLAUDE_FRONTEND_SPEC.md)
+- **오프라인 테스트:** `CORP_OPS_MODE=replay` 환경에서 커밋된 실제 증적 기반 단위 테스트(`test_api.py` 11/11) 실행
+
+---
+
 ## 저장소 구조
 
 ```text
@@ -48,6 +56,11 @@ corp-it-ops-lab/
 ├── shipyard-it-ops-lab-plan_2.md          # 기획안 v3 최종 확정본 (설계 기준)
 ├── development-plan.md                    # 개발계획서 v1.1 (M0~M6, WBS, PR #1)
 ├── execution-plan.md                      # 실행 계획서 (확정 PC/Hyper-V 환경 기반)
+├── ops-portal/                            # 통합 IT 운영 포털 제어 플레인 & Claude UI 명세
+│   ├── backend/                           # FastAPI API, SoD 엔진, Hyper-V PS Direct 브리지, API 테스트
+│   ├── start_backend.ps1                  # 호스트 DPAPI 자격 증명 런처 (Live/Replay)
+│   ├── openapi.json                       # 27개 엔드포인트 확정 OpenAPI 3 스펙
+│   └── CLAUDE_FRONTEND_SPEC.md            # Claude 프론트엔드 5메뉴 & PDF 2종 구현 명세서
 ├── phase1-mvp/                            # Phase 1 MVP (2 VM 완결형 데모)
 │   ├── summary.md                         # 면접용 2페이지 요약서 (1p/2p 완결본)
 │   ├── scripts/                           # lab_setup, check_share_acl, inject_fault, reset_lab

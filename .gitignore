@@ -42,6 +42,8 @@ desktop.ini
 .vscode/
 .idea/
 
-# Python bytecode
+# Python bytecode & local runtime environments
 __pycache__/
 *.py[cod]
+.venv/
+node_modules/

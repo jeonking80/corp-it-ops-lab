@@ -1,0 +1,2160 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CORP IT Ops Portal Control Plane API",
+    "description": "Real operational control plane for corp-it-ops-lab (Hyper-V PowerShell Direct + OPNsense/Linux SSH) covering NOC Monitoring, AD Lifecycle/RBAC/SACL, Helpdesk Diagnosis/Remediation, Isolated Pull Backups, and DR-01~03 Drills.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "List Jobs",
+        "operationId": "list_jobs_api_jobs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JobSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Jobs Api Jobs Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Get Job",
+        "operationId": "get_job_api_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}/stream": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Stream Job",
+        "operationId": "stream_job_api_jobs__job_id__stream_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc/overview": {
+      "get": {
+        "tags": [
+          "NOC"
+        ],
+        "summary": "Noc Overview",
+        "operationId": "noc_overview_api_noc_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NocOverviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc/topology": {
+      "get": {
+        "tags": [
+          "NOC"
+        ],
+        "summary": "Noc Topology",
+        "operationId": "noc_topology_api_noc_topology_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopologyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc/firewall/matrix": {
+      "get": {
+        "tags": [
+          "NOC"
+        ],
+        "summary": "Noc Firewall Matrix",
+        "operationId": "noc_firewall_matrix_api_noc_firewall_matrix_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirewallMatrixResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc/firewall/live-blocks": {
+      "get": {
+        "tags": [
+          "NOC"
+        ],
+        "summary": "Noc Firewall Live Blocks",
+        "operationId": "noc_firewall_live_blocks_api_noc_firewall_live_blocks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveBlocksResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc/wireguard": {
+      "get": {
+        "tags": [
+          "NOC"
+        ],
+        "summary": "Noc Wireguard",
+        "operationId": "noc_wireguard_api_noc_wireguard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WireguardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc/kuma/alerts": {
+      "get": {
+        "tags": [
+          "NOC"
+        ],
+        "summary": "Noc Kuma Alerts",
+        "operationId": "noc_kuma_alerts_api_noc_kuma_alerts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KumaAlertsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/noc/vms/{vm_name}/power": {
+      "post": {
+        "tags": [
+          "NOC"
+        ],
+        "summary": "Noc Vm Power",
+        "operationId": "noc_vm_power_api_noc_vms__vm_name__power_post",
+        "parameters": [
+          {
+            "name": "vm_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Vm Name"
+            }
+          },
+          {
+            "name": "X-Confirm-Action",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Confirm-Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VmPowerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Noc Vm Power Api Noc Vms  Vm Name  Power Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ad/directory": {
+      "get": {
+        "tags": [
+          "AD & RBAC"
+        ],
+        "summary": "Ad Directory",
+        "operationId": "ad_directory_api_ad_directory_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdDirectoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ad/lifecycle/plan": {
+      "post": {
+        "tags": [
+          "AD & RBAC"
+        ],
+        "summary": "Ad Lifecycle Plan",
+        "operationId": "ad_lifecycle_plan_api_ad_lifecycle_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifecyclePlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecyclePlanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ad/lifecycle/execute": {
+      "post": {
+        "tags": [
+          "AD & RBAC"
+        ],
+        "summary": "Ad Lifecycle Execute",
+        "operationId": "ad_lifecycle_execute_api_ad_lifecycle_execute_post",
+        "parameters": [
+          {
+            "name": "X-Confirm-Action",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Confirm-Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifecyclePlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fs/acl/check": {
+      "get": {
+        "tags": [
+          "AD & RBAC"
+        ],
+        "summary": "Fs Acl Check",
+        "operationId": "fs_acl_check_api_fs_acl_check_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AclCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fs/audit/hr-events": {
+      "get": {
+        "tags": [
+          "AD & RBAC"
+        ],
+        "summary": "Fs Hr Audit Events",
+        "operationId": "fs_hr_audit_events_api_fs_audit_hr_events_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HrAuditEventsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/helpdesk/diagnose": {
+      "post": {
+        "tags": [
+          "Helpdesk"
+        ],
+        "summary": "Helpdesk Diagnose",
+        "operationId": "helpdesk_diagnose_api_helpdesk_diagnose_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DiagnoseRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnoseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/helpdesk/inject-fault": {
+      "post": {
+        "tags": [
+          "Helpdesk"
+        ],
+        "summary": "Helpdesk Inject Fault",
+        "operationId": "helpdesk_inject_fault_api_helpdesk_inject_fault_post",
+        "parameters": [
+          {
+            "name": "X-Confirm-Action",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Confirm-Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FaultActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnoseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/helpdesk/remediate": {
+      "post": {
+        "tags": [
+          "Helpdesk"
+        ],
+        "summary": "Helpdesk Remediate",
+        "operationId": "helpdesk_remediate_api_helpdesk_remediate_post",
+        "parameters": [
+          {
+            "name": "X-Confirm-Action",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Confirm-Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FaultActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemediateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/backup/status": {
+      "get": {
+        "tags": [
+          "Backup"
+        ],
+        "summary": "Backup Status",
+        "operationId": "backup_status_api_backup_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/backup/disk-check/run": {
+      "post": {
+        "tags": [
+          "Backup"
+        ],
+        "summary": "Backup Run Disk Check",
+        "operationId": "backup_run_disk_check_api_backup_disk_check_run_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/backup/files/run": {
+      "post": {
+        "tags": [
+          "Backup"
+        ],
+        "summary": "Backup Run Files",
+        "operationId": "backup_run_files_api_backup_files_run_post",
+        "parameters": [
+          {
+            "name": "X-Confirm-Action",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Confirm-Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BackupRunRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/backup/sql/run": {
+      "post": {
+        "tags": [
+          "Backup"
+        ],
+        "summary": "Backup Run Sql",
+        "operationId": "backup_run_sql_api_backup_sql_run_post",
+        "parameters": [
+          {
+            "name": "X-Confirm-Action",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Confirm-Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BackupRunRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dr/scenarios": {
+      "get": {
+        "tags": [
+          "DR Drills"
+        ],
+        "summary": "Dr Scenarios",
+        "operationId": "dr_scenarios_api_dr_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DrScenarioMeta"
+                  },
+                  "type": "array",
+                  "title": "Response Dr Scenarios Api Dr Scenarios Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dr/{scenario_id}/run": {
+      "post": {
+        "tags": [
+          "DR Drills"
+        ],
+        "summary": "Dr Run",
+        "operationId": "dr_run_api_dr__scenario_id__run_post",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "DR-01",
+                "DR-02",
+                "DR-03"
+              ],
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          },
+          {
+            "name": "X-Confirm-Action",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Confirm-Action"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DrRunRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evidence/screenshots": {
+      "get": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "List Screenshots",
+        "operationId": "list_screenshots_api_evidence_screenshots_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Screenshots Api Evidence Screenshots Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evidence/screenshots/{filename}": {
+      "get": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "Get Screenshot",
+        "operationId": "get_screenshot_api_evidence_screenshots__filename__get",
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AclCheckResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "mismatchCount": {
+            "type": "integer",
+            "title": "Mismatchcount"
+          },
+          "shares": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Shares"
+          },
+          "pcRbacVerification": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Pcrbacverification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "mismatchCount",
+          "shares",
+          "pcRbacVerification"
+        ],
+        "title": "AclCheckResponse"
+      },
+      "AdDirectoryResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "domainName": {
+            "type": "string",
+            "title": "Domainname"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "users": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Users"
+          },
+          "serviceAccount": {
+            "type": "string",
+            "title": "Serviceaccount"
+          },
+          "sodItDailyNotDomainAdmin": {
+            "type": "boolean",
+            "title": "Soditdailynotdomainadmin"
+          },
+          "baselineGpo": {
+            "type": "string",
+            "title": "Baselinegpo"
+          },
+          "internalDnsResolved": {
+            "type": "boolean",
+            "title": "Internaldnsresolved"
+          },
+          "externalDnsResolved": {
+            "type": "boolean",
+            "title": "Externaldnsresolved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "domainName",
+          "groups",
+          "users",
+          "serviceAccount",
+          "sodItDailyNotDomainAdmin",
+          "baselineGpo",
+          "internalDnsResolved",
+          "externalDnsResolved"
+        ],
+        "title": "AdDirectoryResponse"
+      },
+      "BackupRunRequest": {
+        "properties": {
+          "tier": {
+            "type": "string",
+            "enum": [
+              "Daily",
+              "Weekly"
+            ],
+            "title": "Tier",
+            "default": "Daily"
+          }
+        },
+        "type": "object",
+        "title": "BackupRunRequest"
+      },
+      "BackupStatusResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "disks": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Disks"
+          },
+          "fileBackup": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filebackup"
+          },
+          "sqlBackup": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Sqlbackup"
+          },
+          "scheduledTasks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Scheduledtasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "disks",
+          "fileBackup",
+          "sqlBackup",
+          "scheduledTasks"
+        ],
+        "title": "BackupStatusResponse"
+      },
+      "DiagnoseRequest": {
+        "properties": {
+          "serverName": {
+            "type": "string",
+            "title": "Servername",
+            "default": "CORP-FS-01"
+          },
+          "expectedIp": {
+            "type": "string",
+            "title": "Expectedip",
+            "default": "10.10.20.20"
+          },
+          "shareName": {
+            "type": "string",
+            "title": "Sharename",
+            "default": "CAD_Release"
+          }
+        },
+        "type": "object",
+        "title": "DiagnoseRequest"
+      },
+      "DiagnoseResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "exitCode": {
+            "type": "integer",
+            "title": "Exitcode"
+          },
+          "causeCode": {
+            "type": "string",
+            "title": "Causecode"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "nextAction": {
+            "type": "string",
+            "title": "Nextaction"
+          },
+          "totalDurationMs": {
+            "type": "integer",
+            "title": "Totaldurationms"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "exitCode",
+          "causeCode",
+          "verdict",
+          "nextAction",
+          "totalDurationMs",
+          "steps"
+        ],
+        "title": "DiagnoseResponse"
+      },
+      "DrRunRequest": {
+        "properties": {
+          "dryRun": {
+            "type": "boolean",
+            "title": "Dryrun",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "DrRunRequest"
+      },
+      "DrScenarioMeta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "DR-01",
+              "DR-02",
+              "DR-03"
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "targets": {
+            "type": "string",
+            "title": "Targets"
+          },
+          "targetRpo": {
+            "type": "string",
+            "title": "Targetrpo"
+          },
+          "targetRtoMin": {
+            "type": "integer",
+            "title": "Targetrtomin"
+          },
+          "lastMeasuredRpo": {
+            "type": "string",
+            "title": "Lastmeasuredrpo"
+          },
+          "lastMeasuredRtoSec": {
+            "type": "number",
+            "title": "Lastmeasuredrtosec"
+          },
+          "lastMeasuredRtoMin": {
+            "type": "number",
+            "title": "Lastmeasuredrtomin"
+          },
+          "timeline": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Timeline"
+          },
+          "lastRawLog": {
+            "type": "string",
+            "title": "Lastrawlog"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "targets",
+          "targetRpo",
+          "targetRtoMin",
+          "lastMeasuredRpo",
+          "lastMeasuredRtoSec",
+          "lastMeasuredRtoMin",
+          "timeline",
+          "lastRawLog"
+        ],
+        "title": "DrScenarioMeta"
+      },
+      "FaultActionRequest": {
+        "properties": {
+          "cause": {
+            "type": "string",
+            "enum": [
+              "CauseA_DNS",
+              "CauseB_Firewall445",
+              "CauseC_NtfsAcl"
+            ],
+            "title": "Cause",
+            "default": "CauseC_NtfsAcl"
+          }
+        },
+        "type": "object",
+        "title": "FaultActionRequest"
+      },
+      "FirewallMatrixResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "passed": {
+            "type": "integer",
+            "title": "Passed"
+          },
+          "cases": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "total",
+          "passed",
+          "cases"
+        ],
+        "title": "FirewallMatrixResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "repoRoot": {
+            "type": "string",
+            "title": "Reporoot"
+          },
+          "bridgeAvailable": {
+            "type": "boolean",
+            "title": "Bridgeavailable"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "mode",
+          "repoRoot",
+          "bridgeAvailable",
+          "timestamp"
+        ],
+        "title": "HealthResponse"
+      },
+      "HrAuditEventsResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "events": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "count",
+          "events"
+        ],
+        "title": "HrAuditEventsResponse"
+      },
+      "JobDetail": {
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "Jobid"
+          },
+          "operation": {
+            "type": "string",
+            "title": "Operation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "startedAt": {
+            "type": "string",
+            "title": "Startedat"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          },
+          "durationSec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationsec"
+          },
+          "logs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Logs"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobId",
+          "operation",
+          "status",
+          "mode",
+          "startedAt"
+        ],
+        "title": "JobDetail"
+      },
+      "JobSummary": {
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "Jobid"
+          },
+          "operation": {
+            "type": "string",
+            "title": "Operation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "startedAt": {
+            "type": "string",
+            "title": "Startedat"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          },
+          "durationSec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationsec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobId",
+          "operation",
+          "status",
+          "mode",
+          "startedAt"
+        ],
+        "title": "JobSummary"
+      },
+      "KumaAlertsResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "alerts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Alerts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "count",
+          "alerts"
+        ],
+        "title": "KumaAlertsResponse"
+      },
+      "LifecyclePlanRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "Onboard",
+              "Transfer",
+              "Offboard"
+            ],
+            "title": "Action"
+          },
+          "samAccountName": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Samaccountname"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname",
+            "default": ""
+          },
+          "department": {
+            "type": "string",
+            "title": "Department",
+            "default": ""
+          },
+          "additionalGroups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Additionalgroups"
+          },
+          "currentGroups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Currentgroups"
+          },
+          "domainName": {
+            "type": "string",
+            "title": "Domainname",
+            "default": "corp.internal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "samAccountName"
+        ],
+        "title": "LifecyclePlanRequest"
+      },
+      "LifecyclePlanResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "compliant": {
+            "type": "boolean",
+            "title": "Compliant"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "Onboard",
+              "Transfer",
+              "Offboard"
+            ],
+            "title": "Action"
+          },
+          "samAccountName": {
+            "type": "string",
+            "title": "Samaccountname"
+          },
+          "userPrincipalName": {
+            "type": "string",
+            "title": "Userprincipalname"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "departmentGroup": {
+            "type": "string",
+            "title": "Departmentgroup"
+          },
+          "accountEnabled": {
+            "type": "boolean",
+            "title": "Accountenabled"
+          },
+          "targetOuDn": {
+            "type": "string",
+            "title": "Targetoudn"
+          },
+          "groupsToAdd": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groupstoadd"
+          },
+          "groupsToRemove": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groupstoremove"
+          },
+          "effectiveGroups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Effectivegroups"
+          },
+          "violations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Violations"
+          },
+          "allowedShares": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Allowedshares"
+          },
+          "deniedShares": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deniedshares"
+          },
+          "commandPreview": {
+            "type": "string",
+            "title": "Commandpreview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "compliant",
+          "action",
+          "samAccountName",
+          "userPrincipalName",
+          "displayName",
+          "department",
+          "departmentGroup",
+          "accountEnabled",
+          "targetOuDn",
+          "groupsToAdd",
+          "groupsToRemove",
+          "effectiveGroups",
+          "violations",
+          "allowedShares",
+          "deniedShares",
+          "commandPreview"
+        ],
+        "title": "LifecyclePlanResponse"
+      },
+      "LiveBlocksResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "entries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "source",
+          "count",
+          "entries"
+        ],
+        "title": "LiveBlocksResponse"
+      },
+      "NocOverviewResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "vms": {
+            "items": {
+              "$ref": "#/components/schemas/VmInfo"
+            },
+            "type": "array",
+            "title": "Vms"
+          },
+          "kumaMonitors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Kumamonitors"
+          },
+          "kumaContainerStatus": {
+            "type": "string",
+            "title": "Kumacontainerstatus"
+          },
+          "sqlHealth": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Sqlhealth"
+          },
+          "summaryMetrics": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summarymetrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "timestamp",
+          "vms",
+          "kumaMonitors",
+          "kumaContainerStatus",
+          "sqlHealth",
+          "summaryMetrics"
+        ],
+        "title": "NocOverviewResponse"
+      },
+      "RemediateResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "cause": {
+            "type": "string",
+            "title": "Cause"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "doubleVerify": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Doubleverify"
+          },
+          "postDiagnose": {
+            "$ref": "#/components/schemas/DiagnoseResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "cause",
+          "actions",
+          "doubleVerify",
+          "postDiagnose"
+        ],
+        "title": "RemediateResponse"
+      },
+      "TopologyResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "vlans": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Vlans"
+          },
+          "portfolios": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Portfolios"
+          },
+          "vms": {
+            "items": {
+              "$ref": "#/components/schemas/VmInfo"
+            },
+            "type": "array",
+            "title": "Vms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "vlans",
+          "portfolios",
+          "vms"
+        ],
+        "title": "TopologyResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VmInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "vlan": {
+            "type": "string",
+            "title": "Vlan"
+          },
+          "ip": {
+            "type": "string",
+            "title": "Ip"
+          },
+          "vcpu": {
+            "type": "integer",
+            "title": "Vcpu"
+          },
+          "ramGb": {
+            "type": "integer",
+            "title": "Ramgb"
+          },
+          "domainJoined": {
+            "type": "string",
+            "title": "Domainjoined"
+          },
+          "uptimeSec": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uptimesec"
+          },
+          "checkpoint": {
+            "type": "string",
+            "title": "Checkpoint",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "role",
+          "vlan",
+          "ip",
+          "vcpu",
+          "ramGb",
+          "domainJoined"
+        ],
+        "title": "VmInfo"
+      },
+      "VmPowerRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop"
+            ],
+            "title": "Action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "VmPowerRequest"
+      },
+      "WireguardResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "interface": {
+            "type": "string",
+            "title": "Interface"
+          },
+          "listeningPort": {
+            "type": "integer",
+            "title": "Listeningport"
+          },
+          "rawOutput": {
+            "type": "string",
+            "title": "Rawoutput"
+          },
+          "peers": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Peers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "interface",
+          "listeningPort",
+          "rawOutput",
+          "peers"
+        ],
+        "title": "WireguardResponse"
+      }
+    }
+  }
+}
