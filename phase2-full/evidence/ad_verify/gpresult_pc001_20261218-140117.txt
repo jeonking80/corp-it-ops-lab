@@ -1,0 +1,51 @@
+﻿
+Microsoft (R) Windows (R) Operating System Group Policy Result tool v2.0
+ⓒ Microsoft Corporation. All rights reserved.
+
+?2026-?12-?18 오후 2:01:17에 작성됨
+
+
+
+(CORP-PC-001에 있는)에 대한 RSOP 데이터: 로깅 모드
+---------------------------------------------------
+
+운영 체제 구성:              구성원 워크스테이션
+운영 체제 버전:              10.0.26300
+사이트 이름:                 Default-First-Site-Name
+로밍 프로필:                 
+로컬 프로필:                 
+느린 링크에 연결됨:          아니요
+
+
+컴퓨터 설정
+------------
+    CN=CORP-PC-001,CN=Computers,DC=corp,DC=internal
+    그룹 정책을 마지막 적용한 시간:     2026-12-18 오후 2:01:05
+    적용한 그룹 정책 원본:              CORP-DC-01.corp.internal
+    그룹 정책 느린 연결 임계값:         500 kbps
+    도메인 이름:                        CORP
+    도메인 종류:                        Windows 2008 이상
+
+    적용된 그룹 정책 개체
+    ----------------------
+        Default Domain Policy
+        CORP-Baseline-Workstation
+
+    다음 그룹 정책 개체(GPO)는 필터되었기 때문에 적용되지 않았습니다.
+    ------------------------------------------------------------------
+        로컬 그룹 정책
+            필터링:     적용 안 됨(비어 있음)
+
+    컴퓨터가 다음 보안 그룹에 소속되어 있습니다.
+    --------------------------------------------
+        BUILTIN\Administrators
+        Everyone
+        BUILTIN\Users
+        NT AUTHORITY\NETWORK
+        NT AUTHORITY\Authenticated Users
+        This Organization
+        CORP-PC-001$
+        Domain Computers
+        인증 기관 보장 ID
+        System Mandatory Level
+        

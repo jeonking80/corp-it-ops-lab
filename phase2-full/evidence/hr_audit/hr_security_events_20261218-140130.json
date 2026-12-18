@@ -1,0 +1,26 @@
+﻿[
+    {
+        "timeCreated":  "2026-12-18T14:01:19.2503132+09:00",
+        "eventId":  4663,
+        "subjectUser":  "admin01",
+        "objectName":  "D:\\Shares\\HR_Finance\\audit_probe.tmp"
+    },
+    {
+        "timeCreated":  "2026-12-18T14:01:19.2338467+09:00",
+        "eventId":  4670,
+        "subjectUser":  "admin01",
+        "objectName":  "D:\\Shares\\HR_Finance\\audit_probe.tmp"
+    },
+    {
+        "timeCreated":  "2026-12-18T14:01:19.2337729+09:00",
+        "eventId":  4663,
+        "subjectUser":  "admin01",
+        "objectName":  "D:\\Shares\\HR_Finance\\audit_probe.tmp"
+    },
+    {
+        "timeCreated":  "2026-12-18T14:01:19.2043592+09:00",
+        "eventId":  4663,
+        "subjectUser":  "admin01",
+        "objectName":  "D:\\Shares\\HR_Finance\\hr_policy_sample.txt"
+    }
+]

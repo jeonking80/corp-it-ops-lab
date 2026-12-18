@@ -1,0 +1,39 @@
+﻿{
+    "timestamp":  "2026-12-18T14:55:15.1949916+09:00",
+    "hostName":  "CORP-FS-01",
+    "sourceVlan":  "SRV",
+    "sourceHost":  "10.10.20.30",
+    "stage":  "ALL",
+    "totalCases":  2,
+    "passed":  2,
+    "failed":  0,
+    "csvPath":  "C:\\Lab\\phase2-full\\evidence\\fw_matrix\\fw_result_SRV_ALL_20261218-145515.csv",
+    "results":  [
+                    {
+                        "case_id":  "FW-18",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.30",
+                        "dst":  "10.10.25.10",
+                        "proto":  "TCP",
+                        "port":  "1433",
+                        "expected":  "ALLOW",
+                        "actual":  "ALLOW",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 10.10.25.10:1433 connected",
+                        "stage":  "M3_SVC"
+                    },
+                    {
+                        "case_id":  "FW-19",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.30",
+                        "dst":  "10.10.40.100",
+                        "proto":  "TCP",
+                        "port":  "4840",
+                        "expected":  "ALLOW",
+                        "actual":  "ALLOW",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 10.10.40.100:4840 connected",
+                        "stage":  "M3_SVC"
+                    }
+                ]
+}

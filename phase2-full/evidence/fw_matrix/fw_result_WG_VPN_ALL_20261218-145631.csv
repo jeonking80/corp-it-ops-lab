@@ -1,0 +1,5 @@
+case_id,src_vlan,src_host,dst,proto,port,expected,actual,evidence,stage
+FW-53,WG_VPN,10.10.99.10,10.10.20.10,TCP,636,ALLOW,ALLOW,"PASS: TCP 10.10.20.10:636 connected",M3_SVC
+FW-54,WG_VPN,10.10.99.10,10.10.20.20,TCP,445,ALLOW,ALLOW,"PASS: TCP 10.10.20.20:445 connected",M3_SVC
+FW-55,WG_VPN,10.10.99.10,10.10.25.10,TCP,1433,DENY,DENY,"PASS: TCP 10.10.25.10:1433 dropped or timed out",M2_BASE
+FW-56,WG_VPN,10.10.99.10,10.10.10.15,TCP,3001,DENY,DENY,"PASS: TCP 10.10.10.15:3001 dropped or timed out",M2_BASE

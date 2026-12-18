@@ -1,0 +1,28 @@
+﻿{
+    "timestamp":  "2026-12-17T21:33:31.5461826-08:00",
+    "computerName":  "CORP-DB-01",
+    "dataDir":  "D:\\SQLData",
+    "backupDir":  "D:\\SQLBackups",
+    "engine":  {
+                   "installedNow":  false,
+                   "setupExePath":  "",
+                   "setupExitCode":  0,
+                   "serviceStatus":  "Running"
+               },
+    "prerequisites":  {
+                          "remoteManagementUsers":  true,
+                          "firewallRule1433":  "CORP-LAB-MSSQL-1433-In",
+                          "smbShare":  "SQLBackups",
+                          "backupDirectory":  "D:\\SQLBackups"
+                      },
+    "database":  {
+                     "databaseName":  "QC_Trace_Lab",
+                     "lotCount":  5,
+                     "sqlVersion":  "Microsoft SQL Server 2022 (RTM) - 16.0.1000.6 (X64) "
+                 },
+    "sqlcmd":  {
+                   "sqlcmdPath":  "C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\SQLCMD.EXE",
+                   "querySucceeded":  true
+               },
+    "tcp1433Listening":  true
+}

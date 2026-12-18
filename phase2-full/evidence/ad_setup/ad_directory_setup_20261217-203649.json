@@ -1,0 +1,41 @@
+﻿{
+    "timestamp":  "2026-12-17T20:36:49.9851966-08:00",
+    "computerName":  "CORP-DC-01",
+    "domainName":  "corp.internal",
+    "ipAddress":  "10.10.20.10",
+    "externalDnsForwarder":  "1.1.1.1",
+    "ntpPeerList":  "time.cloudflare.com,0x8",
+    "ntpStatus":  [
+                      "Leap Indicator: 0(no warning)",
+                      "Stratum: 1 (primary reference - syncd by radio clock)",
+                      "Precision: -23 (119.209ns per tick)",
+                      "Root Delay: 0.0000000s",
+                      "Root Dispersion: 10.0000000s",
+                      "ReferenceId: 0x4C4F434C (source name:  \"LOCL\")",
+                      "Last Successful Sync Time: 2026-12-17 ?? 8:36:48",
+                      "Source: Local CMOS Clock",
+                      "Poll Interval: 6 (64s)",
+                      ""
+                  ],
+    "groups":  [
+                   "G_IT",
+                   "G_Sales",
+                   "G_Design",
+                   "G_Prod",
+                   "G_WH",
+                   "G_Admin"
+               ],
+    "users":  [
+                  "prod01",
+                  "design01",
+                  "sales01",
+                  "wh01",
+                  "admin01",
+                  "it_daily"
+              ],
+    "serviceAccount":  "svc_backup",
+    "sodItDailyNotDomainAdmin":  true,
+    "baselineGpo":  "CORP-Baseline-Workstation",
+    "internalDnsResolved":  true,
+    "externalDnsResolved":  true
+}

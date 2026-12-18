@@ -1,0 +1,20 @@
+﻿{
+    "timestamp":  "2026-12-18T13:58:50.9433184+09:00",
+    "serverName":  "CORP-FS-01",
+    "expectedEventIds":  [
+                             4663,
+                             4670
+                         ],
+    "auditpolOutput":  "The command was successfully executed.",
+    "saclState":  {
+                      "targetPath":  "D:\\Shares\\HR_Finance",
+                      "ruleCount":  1,
+                      "auditRules":  [
+                                         {
+                                             "identityReference":  "Everyone",
+                                             "fileSystemRights":  "ReadData, Delete, ChangePermissions, TakeOwnership",
+                                             "auditFlags":  "Success, Failure"
+                                         }
+                                     ]
+                  }
+}

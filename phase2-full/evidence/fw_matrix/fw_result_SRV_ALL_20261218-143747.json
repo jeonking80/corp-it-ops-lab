@@ -1,0 +1,78 @@
+﻿{
+    "timestamp":  "2026-12-18T14:37:53.0473808+09:00",
+    "hostName":  "CORP-FS-01",
+    "sourceVlan":  "SRV",
+    "sourceHost":  "10.10.20.20",
+    "stage":  "ALL",
+    "totalCases":  5,
+    "passed":  5,
+    "failed":  0,
+    "csvPath":  "C:\\Lab\\phase2-full\\evidence\\fw_matrix\\fw_result_SRV_ALL_20261218-143747.csv",
+    "results":  [
+                    {
+                        "case_id":  "FW-20",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.20",
+                        "dst":  "10.10.10.20",
+                        "proto":  "TCP",
+                        "port":  "445",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 10.10.10.20:445 dropped or timed out",
+                        "stage":  "M2_BASE"
+                    },
+                    {
+                        "case_id":  "FW-21",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.20",
+                        "dst":  "10.10.10.15",
+                        "proto":  "TCP",
+                        "port":  "3001",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 10.10.10.15:3001 dropped or timed out",
+                        "stage":  "M2_BASE"
+                    },
+                    {
+                        "case_id":  "FW-22",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.20",
+                        "dst":  "10.10.10.20",
+                        "proto":  "ICMP",
+                        "port":  "0",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "status":  "PASS",
+                        "evidence":  "PASS: ICMP Echo to 10.10.10.20: status=TimedOut",
+                        "stage":  "M2_BASE"
+                    },
+                    {
+                        "case_id":  "FW-23",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.20",
+                        "dst":  "1.1.1.1",
+                        "proto":  "TCP",
+                        "port":  "443",
+                        "expected":  "ALLOW",
+                        "actual":  "ALLOW",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 1.1.1.1:443 connected",
+                        "stage":  "M2_BASE"
+                    },
+                    {
+                        "case_id":  "FW-62",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.20",
+                        "dst":  "10.10.20.1",
+                        "proto":  "ICMP",
+                        "port":  "0",
+                        "expected":  "ALLOW",
+                        "actual":  "ALLOW",
+                        "status":  "PASS",
+                        "evidence":  "PASS: ICMP Echo to 10.10.20.1: status=Success",
+                        "stage":  "M2_BASE"
+                    }
+                ]
+}

@@ -1,0 +1,39 @@
+﻿{
+    "timestamp":  "2026-12-17T21:37:15.1851064-08:00",
+    "hostName":  "CORP-DC-01",
+    "sourceVlan":  "SRV",
+    "sourceHost":  "10.10.20.10",
+    "stage":  "ALL",
+    "totalCases":  2,
+    "passed":  2,
+    "failed":  0,
+    "csvPath":  "C:\\Lab\\phase2-full\\evidence\\fw_matrix\\fw_result_SRV_ALL_20261217-213715.csv",
+    "results":  [
+                    {
+                        "case_id":  "FW-16",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.10",
+                        "dst":  "1.1.1.1",
+                        "proto":  "UDP",
+                        "port":  "53",
+                        "expected":  "ALLOW",
+                        "actual":  "ALLOW",
+                        "status":  "PASS",
+                        "evidence":  "PASS: UDP/53 DNS probe to 1.1.1.1: reachable=True",
+                        "stage":  "M2_BASE"
+                    },
+                    {
+                        "case_id":  "FW-17",
+                        "src_vlan":  "SRV",
+                        "src_host":  "10.10.20.10",
+                        "dst":  "time.cloudflare.com",
+                        "proto":  "UDP",
+                        "port":  "123",
+                        "expected":  "ALLOW",
+                        "actual":  "ALLOW",
+                        "status":  "PASS",
+                        "evidence":  "PASS: UDP/123 NTP probe to time.cloudflare.com: reachable=True",
+                        "stage":  "M2_BASE"
+                    }
+                ]
+}
