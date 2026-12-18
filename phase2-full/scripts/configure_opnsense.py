@@ -448,6 +448,8 @@ def configure_wireguard(
         client_conf_dir.mkdir(parents=True, exist_ok=True)
         for filename, content in client_configs.items():
             out_path = client_conf_dir / filename
+            if "<EXISTING_CLIENT_PRIVATE_KEY>" in content and out_path.is_file():
+                continue
             out_path.write_text(content, encoding="utf-8")
             try:
                 os.chmod(out_path, 0o600)
@@ -558,7 +560,7 @@ def configure_firewall_rules(root: ET.Element, proto_style: str) -> int:
         set_child_text(rule_el, "destination_net", dst_net)
         set_child_text(rule_el, "destination_not", dst_not)
         set_child_text(rule_el, "destination_port", dst_port)
-        set_child_text(rule_el, "disablereplyto", "0")
+        set_child_text(rule_el, "disablereplyto", "1" if iface == "wan" else "0")
         set_child_text(rule_el, "log", log_flag)
         set_child_text(rule_el, "allowopts", "0")
         set_child_text(rule_el, "nosync", "0")

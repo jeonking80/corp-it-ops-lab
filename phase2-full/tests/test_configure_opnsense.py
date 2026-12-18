@@ -201,6 +201,8 @@ class ConfigureOpnsenseTests(unittest.TestCase):
         self.assertEqual(len(managed_rules), 54)
         self.assertTrue(all(r.findtext("action") in ("pass", "block") for r in managed_rules))
         self.assertTrue(all(r.findtext("log") == "1" for r in managed_rules if r.findtext("action") == "block"))
+        self.assertTrue(all(r.findtext("disablereplyto") == "1" for r in managed_rules if r.findtext("interface") == "wan"))
+        self.assertTrue(all(r.findtext("disablereplyto") == "0" for r in managed_rules if r.findtext("interface") != "wan"))
 
     def test_idempotent_rerun_produces_no_duplicates(self) -> None:
         cfg.apply_configuration(
@@ -212,6 +214,7 @@ class ConfigureOpnsenseTests(unittest.TestCase):
             no_apply=True,
             use_test_keys=True,
         )
+        first_sales = (self.client_dir / "sales_vpn.conf").read_text(encoding="utf-8")
         cfg.apply_configuration(
             config_path=self.config_path,
             output_path=None,
@@ -221,6 +224,10 @@ class ConfigureOpnsenseTests(unittest.TestCase):
             no_apply=True,
             use_test_keys=True,
         )
+
+        second_sales = (self.client_dir / "sales_vpn.conf").read_text(encoding="utf-8")
+        self.assertEqual(second_sales, first_sales)
+        self.assertNotIn("<EXISTING_CLIENT_PRIVATE_KEY>", second_sales)
 
         root = ET.parse(self.config_path).getroot()
         self.assertEqual(len(root.findall("./vlans/vlan")), 7)

@@ -49,6 +49,10 @@
 .PARAMETER SkipWireGuard
     Skips live WireGuard Split Tunnel and WG_VPN M2_BASE verification.
 
+.PARAMETER WireGuardOnly
+    Skips the 7-VLAN loop and re-runs only WireGuard Split Tunnel and WG_VPN M2_BASE verification,
+    preserving prior DHCP check results while replacing stale WG_VPN/summary files.
+
 .EXAMPLE
     .\phase2-full\scripts\run_m2_base_verify.ps1 -TestVmSshHost 192.168.1.169
 #>
@@ -88,7 +92,10 @@ param(
     [string]$EvidenceDir = '',
 
     [Parameter()]
-    [switch]$SkipWireGuard
+    [switch]$SkipWireGuard,
+
+    [Parameter()]
+    [switch]$WireGuardOnly
 )
 
 Set-StrictMode -Version Latest
@@ -255,14 +262,29 @@ $dhcpResults = New-Object System.Collections.Generic.List[PSCustomObject]
 $wgResults = New-Object System.Collections.Generic.List[PSCustomObject]
 $runFailures = 0
 
-try {
-    foreach ($entry in $vlanRuns) {
-        Write-Output "=== VLAN $($entry.VlanId) ($($entry.Vlan)) | Host=$($entry.HostIp) ==="
-        Set-TestVmNetworkBinding -VmName $TestVmName -AdapterName $TestVmAdapterName -SwitchName $TrunkSwitchName -VlanId $entry.VlanId
-        Start-Sleep -Seconds 1
+if ($WireGuardOnly) {
+    $prevSummaries = @(Get-ChildItem -LiteralPath $EvidenceDir -Filter 'm2_base_summary_*.json' -File -ErrorAction SilentlyContinue | Sort-Object Name -Descending)
+    if ($prevSummaries.Count -gt 0) {
+        $prevData = Get-Content -LiteralPath $prevSummaries[0].FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($null -ne $prevData.PSObject.Properties['dhcpChecks']) {
+            foreach ($dc in @($prevData.dhcpChecks)) {
+                $dhcpResults.Add($dc)
+            }
+        }
+    }
+    Get-ChildItem -LiteralPath $EvidenceDir -Filter 'fw_result_WG_VPN_M2_BASE_*' -File -ErrorAction SilentlyContinue | Remove-Item -Force
+    Get-ChildItem -LiteralPath $EvidenceDir -Filter 'm2_base_summary_*.json' -File -ErrorAction SilentlyContinue | Remove-Item -Force
+}
 
-        if ($entry.CheckDhcp) {
-            $dhcpCmd = Invoke-AlpineBash -AllowNonZero -ScriptText @"
+try {
+    if (-not $WireGuardOnly) {
+        foreach ($entry in $vlanRuns) {
+            Write-Output "=== VLAN $($entry.VlanId) ($($entry.Vlan)) | Host=$($entry.HostIp) ==="
+            Set-TestVmNetworkBinding -VmName $TestVmName -AdapterName $TestVmAdapterName -SwitchName $TrunkSwitchName -VlanId $entry.VlanId
+            Start-Sleep -Seconds 1
+
+            if ($entry.CheckDhcp) {
+                $dhcpCmd = Invoke-AlpineBash -AllowNonZero -ScriptText @"
 ip link set eth0 down 2>/dev/null || true
 ip addr flush dev eth0 2>/dev/null || true
 ip neigh flush dev eth0 2>/dev/null || true
@@ -274,28 +296,28 @@ DHCP_DNS=`$(awk '/^nameserver/{print `$2; exit}' /etc/resolv.conf)
 echo "DHCP_IP=`${DHCP_IP:-NONE}"
 echo "DHCP_DNS=`${DHCP_DNS:-NONE}"
 "@
-            $dhcpIp = 'NONE'
-            $dhcpDns = 'NONE'
-            foreach ($line in $dhcpCmd.Lines) {
-                if ($line -match '^DHCP_IP=(.+)$') { $dhcpIp = $Matches[1].Trim() }
-                elseif ($line -match '^DHCP_DNS=(.+)$') { $dhcpDns = $Matches[1].Trim() }
+                $dhcpIp = 'NONE'
+                $dhcpDns = 'NONE'
+                foreach ($line in $dhcpCmd.Lines) {
+                    if ($line -match '^DHCP_IP=(.+)$') { $dhcpIp = $Matches[1].Trim() }
+                    elseif ($line -match '^DHCP_DNS=(.+)$') { $dhcpDns = $Matches[1].Trim() }
+                }
+                $ipPrefix = "10.10.$($entry.VlanId)."
+                $dhcpOk = ($dhcpIp.StartsWith($ipPrefix)) -and ($dhcpDns -eq $entry.ExpectedDns)
+                $dhcpStatus = if ($dhcpOk) { 'PASS' } else { 'FAIL' }
+                if (-not $dhcpOk) { $runFailures++ }
+                Write-Output "[$dhcpStatus] DHCP VLAN $($entry.VlanId) ($($entry.Vlan)): Lease=$dhcpIp, DNS=$dhcpDns (Expected DNS=$($entry.ExpectedDns))"
+                $dhcpResults.Add([PSCustomObject]@{
+                        vlan        = $entry.Vlan
+                        vlanId      = $entry.VlanId
+                        lease       = $dhcpIp
+                        dns         = $dhcpDns
+                        expectedDns = $entry.ExpectedDns
+                        passed      = $dhcpOk
+                    })
             }
-            $ipPrefix = "10.10.$($entry.VlanId)."
-            $dhcpOk = ($dhcpIp.StartsWith($ipPrefix)) -and ($dhcpDns -eq $entry.ExpectedDns)
-            $dhcpStatus = if ($dhcpOk) { 'PASS' } else { 'FAIL' }
-            if (-not $dhcpOk) { $runFailures++ }
-            Write-Output "[$dhcpStatus] DHCP VLAN $($entry.VlanId) ($($entry.Vlan)): Lease=$dhcpIp, DNS=$dhcpDns (Expected DNS=$($entry.ExpectedDns))"
-            $dhcpResults.Add([PSCustomObject]@{
-                    vlan        = $entry.Vlan
-                    vlanId      = $entry.VlanId
-                    lease       = $dhcpIp
-                    dns         = $dhcpDns
-                    expectedDns = $entry.ExpectedDns
-                    passed      = $dhcpOk
-                })
-        }
 
-        $probeRes = Invoke-AlpineBash -AllowNonZero -ScriptText @"
+            $probeRes = Invoke-AlpineBash -AllowNonZero -ScriptText @"
 ip link set eth0 down 2>/dev/null || true
 ip addr flush dev eth0 2>/dev/null || true
 ip neigh flush dev eth0 2>/dev/null || true
@@ -306,13 +328,14 @@ printf 'nameserver 1.1.1.1\n' > /etc/resolv.conf
 sleep 1
 bash /tmp/lab/test_connectivity.sh --vlan $($entry.Vlan) --src-host $($entry.HostIp) --stage M2_BASE --evidence-dir /tmp/lab/evidence
 "@
-        foreach ($line in $probeRes.Lines) {
-            Write-Output $line
+            foreach ($line in $probeRes.Lines) {
+                Write-Output $line
+            }
+            if ($probeRes.ExitCode -ne 0) {
+                $runFailures++
+            }
+            Start-Sleep -Seconds 2
         }
-        if ($probeRes.ExitCode -ne 0) {
-            $runFailures++
-        }
-        Start-Sleep -Seconds 2
     }
 
     if (-not $SkipWireGuard) {
