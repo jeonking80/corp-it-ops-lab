@@ -636,6 +636,7 @@ def export_masked_config(source_config: Path, target_masked: Path) -> None:
 
 def run_opnsense_apply() -> None:
     commands = (
+        ["/usr/local/sbin/configctl", "template", "reload", "OPNsense/Wireguard"],
         ["/usr/local/sbin/configctl", "wireguard", "configure"],
         ["/usr/local/etc/rc.reload_all"],
         ["/usr/local/sbin/configctl", "filter", "reload"],
