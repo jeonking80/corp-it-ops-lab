@@ -108,4 +108,4 @@
 | **#12** | **M3 (WO-05 실기 마감)** | AD(`corp.internal`)·DNS/NTP, 3대 도메인 조인·GPO, 7개 공유 RBAC 0건·`HR_Finance` SACL(`4663`/`4670`), SQL Server 2022 `QC_Trace_Lab`, OPC UA `4840`, `-Stage ALL` 66/66 실측 증적 및 자동화 스크립트 3종 | MERGED (`main`) |
 | **#13** | **M4 (WO-06 전반 실기 마감)** | `CORP-MGMT-DOCKER` Uptime Kuma 7/7 + Webhook 알림 드릴, 비도메인 `CORP-BK-01` Pull 디스크(`.NET DriveInfo`)·파일/ACL·SQL 백업(`QC_Trace_Lab`), 예약 작업 XML 3종, `FW-09`·`:3001` 포함 방화벽 `67/67` 달성 및 전 VM `*_M4_ready` 체크포인트 | MERGED (`main`) |
 | **#14** | **M5 (WO-06 후반 실기 마감)** | DR-01(파일·NTFS ACL, RTO 11.8s)·DR-02(SQL `QC_Trace_Lab`, RTO 9.3s)·DR-03(OPNsense `HQ_CORP↔SRV` 오설정, RPO 0 / RTO 149.2s) 실측 로그 3건, Kuma Webhook 알림 JSON, `dr-runbook.md` 실측표 및 문서 갱신 | MERGED (`main`) |
-| **#15** | **M6** | 선택 확장 여부 확정·최종 마스킹/시크릿 감사·최종 패키징 PR | 진행 예정 |
+| **#15** | **M6 (선택 확장·최종 패키징 마감)** | AD 온보딩/전배/오프보딩 SoD 자동화(`onboard_user.ps1`) + Pester 테스트, Phase 2 종합 요약서([`phase2-full/summary.md`](./phase2-full/summary.md)), 전 저장소 마스킹·`gitleaks`·링크 정합성 최종 감사 및 `M0~M6` 마감 | MERGED (`main`) |

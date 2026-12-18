@@ -25,7 +25,7 @@
 - **핵심 산출물:** [`diagnose_access.ps1`](./phase1-mvp/diagnose_access.ps1), 서버 ACL 점검·장애 주입·복구 스크립트, [`incident_report_INC-2026-001.md`](./phase1-mvp/incident_report_INC-2026-001.md), [`summary.md` (면접용 2페이지 요약서)](./phase1-mvp/summary.md) (`WO-01~03` + `P1-08~10` 실기 검증·패키징 완료)
 - **핵심 3장면 바로가기:** [장면 1 (액세스 거부)](./phase1-mvp/evidence/scene1_access_denied_20261218.png) · [장면 2 (SMB/NTFS 분리 및 최소 복구)](./phase1-mvp/evidence/scene2_diagnose_and_fix_20261218.png) · [장면 3 (이중 검증)](./phase1-mvp/evidence/scene3_double_verify_20261218.png) · [검증 JSON (`0/10/20/30`)](./phase1-mvp/evidence/verify/)
 
-### Phase 2 Full Lab (`phase2-full/`) — 단일 사업장 3구역 세그멘테이션 & DR
+### Phase 2 Full Lab (`phase2-full/`) — 단일 사업장 3구역 세그멘테이션 & DR *(실기 검증·최종 패키징 완료)*
 
 - **목표:** OPNsense 기반 VLAN 8개(관리·서버·DB·사무·OT·창고·게스트·WireGuard VPN) 방화벽 매트릭스 100% 검증, AD(`corp.internal`)·공유폴더 7개·`HR_Finance` SACL 감사, Pull 모니터링·백업, DR-01~03 RTO/RPO 실측
 - **M2 (`WO-04`) 실기 검증 완료:** OPNsense 26.7 VLAN 8개·규칙 54개·Dnsmasq DHCP Option 6(`4/4`)·WireGuard Split Tunnel(`2/2`) 및 `M2_BASE` 방화벽 매트릭스 **`39/39 PASS`** (`mask_check.ps1` `0건`)
@@ -36,6 +36,7 @@
 - **M4 증적 바로가기:** [Kuma 대시보드 7/7](./phase2-full/evidence/WO-06_kuma_dashboard_20261218.png) · [Kuma 장애 알림 드릴](./phase2-full/evidence/WO-06_kuma_alert_drill_20261218.png) · [Pull 디스크 점검](./phase2-full/evidence/disk_check/disk_check_20261218-022848.json) · [Pull 파일/ACL 백업](./phase2-full/evidence/backup_pull/backup_pull_daily_20261218-021659.json) · [Pull SQL 백업](./phase2-full/evidence/backup_mssql/backup_mssql_pull_20261218-021823.json) · [`M4_FINAL` 방화벽 검증](./phase2-full/evidence/fw_matrix/m4_kuma_fw_verify_20261218.json) · [예약 작업 XML](./phase2-full/configs/scheduled_tasks/CORP-Pull-FileBackup-Daily.xml.example)
 - **M5 (`WO-06` 후반) 실기 검증 완료:** DR-01(파일서버 데이터·NTFS ACL, 실측 RTO **`11.8초`** / 30분), DR-02(SQL Server `QC_Trace_Lab` DB 손상, 실측 RTO **`9.3초`** / 45분 · `CORP-FS-01` TCP `1433` 5행 조회), DR-03(`HQ_CORP ↔ SRV` 방화벽 오설정, 실측 RTO **`149.2초(2.49분)`** / 15분 · RPO `0` · OPNsense Live View 차단 로그 및 Kuma Webhook 2건) 3종 전원 통과 (`mask_check.ps1` `0건`)
 - **M5 증적 바로가기:** [DR 런북 및 실측표](./phase2-full/docs/dr-runbook.md) · [DR-01 파일/ACL 복원 로그](./phase2-full/evidence/dr01_20261218.log) · [DR-02 SQL DB 복원 로그](./phase2-full/evidence/dr02_20261218.log) · [DR-03 방화벽 복원 로그](./phase2-full/evidence/dr03_20261218.log) · [Kuma Webhook 알림 JSON](./phase2-full/evidence/monitoring/kuma_webhook_alerts_20261218.json)
+- **M6 (`P2-17` ~ `P2-18`) 완료:** AD 입·퇴사/전배 SoD 자동화([`onboard_user.ps1`](./phase2-full/scripts/onboard_user.ps1)) 및 Pester 단위 테스트(`86/86`), [Phase 2 종합 요약서(`summary.md`)](./phase2-full/summary.md), 전 저장소 마스킹(`mask_check.ps1` `0건`)·`gitleaks`·링크 정합성 최종 감사 완료
 
 ---
 
@@ -53,9 +54,10 @@ corp-it-ops-lab/
 │   ├── docs/                              # 작업지시서 WO-01~03
 │   └── evidence/                          # 진단 로그·3장면 캡처 (마스킹 후 커밋)
 ├── phase2-full/                           # Phase 2 전체 세그멘테이션·AD·백업·DR
+│   ├── summary.md                         # Phase 2 종합 아키텍처·실측 요약서
 │   ├── docs/                              # 토폴로지, 방화벽 규칙표, DR 런북, WO-04~06
 │   ├── configs/                           # *.masked.xml, *.example 만 커밋
-│   ├── scripts/                           # 공유폴더, 감사, Pull 점검·백업 스크립트
+│   ├── scripts/                           # 공유폴더, 감사, Pull 점검·백업, onboard_user.ps1
 │   ├── tests/                             # fw_test_matrix.csv, test_connectivity.*
 │   └── evidence/                          # 방화벽·AD·GPO·SACL·DR 실측 로그
 ├── tools/
