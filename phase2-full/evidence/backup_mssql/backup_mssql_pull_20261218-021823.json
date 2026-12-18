@@ -1,0 +1,19 @@
+﻿{
+    "timestamp":  "2026-12-18T02:18:25.1425291-08:00",
+    "hostName":  "CORP-BK-01",
+    "mode":  "Pull",
+    "status":  "SUCCESS",
+    "detail":  {
+                   "databaseName":  "QC_Trace_Lab",
+                   "bakFileName":  "QC_Trace_Lab_full_20261218-021824.bak",
+                   "localBakPath":  "D:\\Backups\\MSSQL\\Daily\\QC_Trace_Lab_full_20261218-021824.bak",
+                   "sha256":  "3A58804CA4BE6B3C7A767A243F420B59661B514B1A759A59D772C9067E09D3AF",
+                   "sizeBytes":  557056,
+                   "keptCount":  1,
+                   "prunedFiles":  [
+
+                                   ],
+                   "remoteStagingCleaned":  true,
+                   "verified":  true
+               }
+}

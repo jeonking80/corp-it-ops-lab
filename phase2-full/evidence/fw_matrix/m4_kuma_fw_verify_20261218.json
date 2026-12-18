@@ -1,0 +1,32 @@
+﻿{
+    "timestamp":  "2026-12-18T19:53:33.7650695+09:00",
+    "stage":  "M4_FINAL",
+    "results":  [
+                    {
+                        "case_id":  "FW-09",
+                        "src":  "10.10.10.15",
+                        "dst":  "10.10.40.100:22",
+                        "expected":  "ALLOW",
+                        "actual":  "ALLOW",
+                        "passed":  true
+                    },
+                    {
+                        "case_id":  "FW-21",
+                        "src":  "10.10.20.20",
+                        "dst":  "10.10.10.15:3001",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "passed":  true,
+                        "note":  "Verified live against running Uptime Kuma"
+                    },
+                    {
+                        "case_id":  "FW-37",
+                        "src":  "10.10.30.177",
+                        "dst":  "10.10.10.15:3001",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "passed":  true,
+                        "note":  "Verified live against running Uptime Kuma"
+                    }
+                ]
+}

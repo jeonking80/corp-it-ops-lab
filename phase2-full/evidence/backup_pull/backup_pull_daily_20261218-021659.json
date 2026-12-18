@@ -1,0 +1,63 @@
+﻿{
+    "timestamp":  "2026-12-18T02:18:23.8408506-08:00",
+    "backupHost":  "CORP-BK-01",
+    "sourceHost":  "10.10.20.20",
+    "tier":  "Daily",
+    "snapshotDir":  "D:\\Backups\\Files\\Daily\\20261218-021659",
+    "keptCount":  1,
+    "prunedPaths":  [
+
+                    ],
+    "shareResults":  [
+                         {
+                             "shareName":  "Common_Notice",
+                             "robocopyExitCode":  1,
+                             "aclSnapshotPath":  "D:\\Backups\\Files\\Daily\\20261218-021659\\_acl\\acl_Common_Notice.txt",
+                             "status":  "OK",
+                             "error":  null
+                         },
+                         {
+                             "shareName":  "Sales_Quotes",
+                             "robocopyExitCode":  1,
+                             "aclSnapshotPath":  "D:\\Backups\\Files\\Daily\\20261218-021659\\_acl\\acl_Sales_Quotes.txt",
+                             "status":  "OK",
+                             "error":  null
+                         },
+                         {
+                             "shareName":  "CAD_Source",
+                             "robocopyExitCode":  1,
+                             "aclSnapshotPath":  "D:\\Backups\\Files\\Daily\\20261218-021659\\_acl\\acl_CAD_Source.txt",
+                             "status":  "OK",
+                             "error":  null
+                         },
+                         {
+                             "shareName":  "CAD_Release",
+                             "robocopyExitCode":  1,
+                             "aclSnapshotPath":  "D:\\Backups\\Files\\Daily\\20261218-021659\\_acl\\acl_CAD_Release.txt",
+                             "status":  "OK",
+                             "error":  null
+                         },
+                         {
+                             "shareName":  "QC_Reports",
+                             "robocopyExitCode":  1,
+                             "aclSnapshotPath":  "D:\\Backups\\Files\\Daily\\20261218-021659\\_acl\\acl_QC_Reports.txt",
+                             "status":  "OK",
+                             "error":  null
+                         },
+                         {
+                             "shareName":  "WH_Bonded",
+                             "robocopyExitCode":  1,
+                             "aclSnapshotPath":  "D:\\Backups\\Files\\Daily\\20261218-021659\\_acl\\acl_WH_Bonded.txt",
+                             "status":  "OK",
+                             "error":  null
+                         },
+                         {
+                             "shareName":  "HR_Finance",
+                             "robocopyExitCode":  1,
+                             "aclSnapshotPath":  "D:\\Backups\\Files\\Daily\\20261218-021659\\_acl\\acl_HR_Finance.txt",
+                             "status":  "OK",
+                             "error":  null
+                         }
+                     ],
+    "overallStatus":  "SUCCESS"
+}
