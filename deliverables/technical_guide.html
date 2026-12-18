@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>corp-it-ops-lab 상세 기술 설명서</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  :root {
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #d8dee8;
+    --soft: #f3f6fa;
+    --brand: #0b5cad;
+    --brand-2: #0e7490;
+    --ok: #047857;
+    --ok-bg: #e7f6ef;
+    --crit: #b42318;
+    --crit-bg: #fdecea;
+    --warn: #a15c07;
+    --warn-bg: #fff4e0;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; color: var(--ink); background: #e9edf2;
+    font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 9.6pt; line-height: 1.55; word-break: keep-all;
+  }
+  .doc { width: 210mm; margin: 0 auto; background: #fff; padding: 14mm; }
+  @media screen { .doc { margin: 16px auto; box-shadow: 0 4px 24px rgba(15, 23, 42, 0.12); } }
+  @media print { body { background: #fff; } .doc { width: auto; padding: 0; margin: 0; box-shadow: none; } }
+
+  h1 { font-size: 21pt; margin: 0; letter-spacing: -0.02em; line-height: 1.25; }
+  h2 {
+    font-size: 13.5pt; margin: 0 0 3mm; padding-bottom: 1.6mm; border-bottom: 2px solid var(--ink);
+    display: flex; align-items: baseline; gap: 3mm; break-after: avoid;
+  }
+  h2 .no { color: var(--brand); font-variant-numeric: tabular-nums; }
+  h3 { font-size: 10.6pt; margin: 4mm 0 1.6mm; color: var(--ink); break-after: avoid; }
+  p { margin: 0 0 2mm; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+  code { font-family: "D2Coding", "Consolas", "Noto Sans Mono CJK KR", monospace; font-size: 8.4pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 1mm; word-break: normal; overflow-wrap: anywhere; }
+  .page-break { break-before: page; }
+  section { margin-bottom: 6mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.4pt; }
+
+  .cover { border-bottom: 3px solid var(--brand); padding-bottom: 5mm; margin-bottom: 5mm; }
+  .eyebrow { font-size: 8.6pt; font-weight: 700; color: var(--brand); letter-spacing: 0.08em; }
+  .subtitle { font-size: 11pt; color: var(--ink-2); margin-top: 2mm; }
+  .meta { display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin-top: 3mm; font-size: 8.4pt; color: var(--muted); }
+  .notice { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 2.4mm 3mm; font-size: 8.6pt; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 4mm 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 6px; padding: 2.6mm 3mm; background: var(--soft); break-inside: avoid; }
+  .kpi .v { font-size: 15pt; font-weight: 800; color: var(--brand); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 8pt; color: var(--ink-2); font-weight: 600; }
+  .kpi .d { font-size: 7.6pt; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin: 1.5mm 0 3mm; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eaf0f7; font-weight: 700; color: var(--ink); }
+  tr { break-inside: avoid; }
+  td.c, th.c { text-align: center; }
+  .rw { color: var(--ok); font-weight: 700; }
+  .rx { color: var(--brand); }
+  .no-access { color: #b6bfcc; }
+  .fc { color: #6d28d9; font-weight: 700; }
+
+  .pill { display: inline-block; padding: 0 2mm; border-radius: 99px; font-size: 7.6pt; font-weight: 700; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.crit { background: var(--crit-bg); color: var(--crit); }
+
+  figure { margin: 2mm 0 4mm; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 4px; }
+  figcaption { font-size: 7.8pt; color: var(--muted); margin-top: 1.2mm; }
+  figcaption b { color: var(--ink); }
+  .fig-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .fig-3 { display: grid; grid-template-columns: 0.8fr 1.1fr 1.1fr; gap: 3mm; align-items: start; }
+  .fig-3 img { max-height: 58mm; object-fit: contain; object-position: top left; background: #fff; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 2.6mm 3mm; break-inside: avoid; }
+  .box h4 { margin: 0 0 1.2mm; font-size: 9.4pt; }
+  .box p, .box li { font-size: 8.4pt; }
+
+  .dr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 2mm 0 3mm; }
+  .dr .box .id { font-weight: 900; color: var(--brand); font-size: 10pt; }
+  .dr .rto { font-size: 15pt; font-weight: 800; color: var(--ok); line-height: 1.2; }
+  .bar { height: 2.4mm; background: #e6ebf2; border-radius: 2mm; overflow: hidden; margin: 1.2mm 0; }
+  .bar span { display: block; height: 100%; background: var(--ok); min-width: 1mm; }
+  ol.tl { margin: 1.5mm 0 0; padding-left: 4.5mm; font-size: 8pt; }
+  ol.tl li { margin-bottom: 0.6mm; }
+
+  .ts { counter-reset: ts; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .ts .box { position: relative; padding-left: 9mm; }
+  .ts .box::before { counter-increment: ts; content: counter(ts); position: absolute; left: 2.6mm; top: 2.6mm; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--ink); color: #fff; font-size: 7.6pt; font-weight: 800; display: grid; place-items: center; }
+
+  .arch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; align-items: stretch; margin: 2mm 0 3mm; }
+  .arch .box { background: var(--soft); }
+  .arch .box h4 { color: var(--brand-2); }
+  svg text { font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; }
+  .foot { margin-top: 5mm; padding-top: 2mm; border-top: 1px solid var(--line); font-size: 7.8pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<article class="doc">
+
+  <!-- =============== 1. 개요 =============== -->
+  <header class="cover">
+    <div class="eyebrow">CORP-IT-OPS-LAB · 상세 기술 설명서</div>
+    <h1>조선·보세창고 제조기업 사내 IT 운영 환경<br>가상화 홈랩 구축 · 운영 · 재해 복구 실측</h1>
+    <div class="subtitle">OPNsense 8 VLAN 망 분리 · Active Directory RBAC · 비도메인 Pull 백업 · DR 3종 · 통합 운영 포털</div>
+    <div class="meta">
+      <span>검증일 2026-12-18 (KST)</span><span>Windows 11 Pro · Hyper-V · Ryzen 7 5800X · RAM 48GB</span><span>저장소 <code>corp-it-ops-lab</code></span>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="no">01</span>프로젝트 개요</h2>
+    <p>기존에 만든 앱·AI·설비 포트폴리오 4종(TradeFlow AI, WMS Lite, QC Trace, HMI-MES)은 "프로그램을 만드는" 역량을 보여주지만, 그 프로그램이 놓일 <b>사내 네트워크·계정·권한·백업·복구</b>를 운영하는 역량은 보여주지 못했습니다. 이 프로젝트는 그 빈자리를 채우기 위해 조선·보세창고 제조기업의 사내 IT 환경을 PC 한 대 안에 재현하고, 실제 장애를 주입해 진단·복구 시간을 측정했습니다.</p>
+    <ul>
+      <li><b>Phase 1 (MVP):</b> VM 2대로 "생산팀 직원이 배포 도면 폴더를 못 연다"는 헬프데스크 장애 1건을 재현하고, 5단계 진단 스크립트로 원인을 분리한 뒤 최소 권한 1건만 복구했습니다.</li>
+      <li><b>Phase 2 (Full Lab):</b> OPNsense 방화벽으로 8개 VLAN을 나누고, AD 도메인·7개 공유폴더 권한·감사·모니터링·격리 백업을 갖춘 뒤 DR 시나리오 3종의 RTO/RPO를 실측했습니다.</li>
+      <li><b>운영 포털:</b> 위 기능을 웹 콘솔 하나(<code>ops-portal</code>)에서 실제 Hyper-V VM과 운영 스크립트를 제어하도록 묶었습니다.</li>
+    </ul>
+    <div class="kpis">
+      <div class="kpi"><div class="l">방화벽 매트릭스</div><div class="v">67/67</div><div class="d">M4 최종 100% PASS</div></div>
+      <div class="kpi"><div class="l">7공유 ACL 불일치</div><div class="v">0건</div><div class="d">check_share_acl.ps1</div></div>
+      <div class="kpi"><div class="l">Uptime Kuma</div><div class="v">7/7</div><div class="d">온라인 + Webhook 경보</div></div>
+      <div class="kpi"><div class="l">Pester 단위 테스트</div><div class="v">86/86</div><div class="d">PSScriptAnalyzer 0건</div></div>
+      <div class="kpi"><div class="l">DR-01 파일·ACL</div><div class="v">11.8초</div><div class="d">목표 30분 이내</div></div>
+      <div class="kpi"><div class="l">DR-02 SQL DB</div><div class="v">9.3초</div><div class="d">목표 45분 이내</div></div>
+      <div class="kpi"><div class="l">DR-03 방화벽 오설정</div><div class="v">149.2초</div><div class="d">목표 15분 · RPO 0</div></div>
+      <div class="kpi"><div class="l">INC-2026-001 순수 조치</div><div class="v">약 14.7초</div><div class="d">전체 시연 651.6초</div></div>
+    </div>
+    <div class="notice"><b>검증 환경 고지</b> — 실제 기업 상용망이 아닌 단일 PC 가상화 홈랩(Windows 11 Pro / Hyper-V)에서 검증한 결과입니다. 모든 설정·로그·캡처는 마스킹 검사(<code>tools/mask_check.ps1</code>)와 시크릿 스캔(gitleaks)을 통과한 비식별 증적만 저장소에 커밋했습니다.</div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>기존 포트폴리오 4종과의 인프라 연계</h2>
+    <table>
+      <thead><tr><th style="width:17%">포트폴리오</th><th style="width:22%">업무 영역</th><th style="width:24%">배치 구역</th><th>통제 정책</th></tr></thead>
+      <tbody>
+        <tr><td><b>TradeFlow AI</b></td><td>해외영업 자동화 (OCR/RAG/Mock ERP)</td><td><code>HQ_CORP</code> (VLAN 30) + 외근 <code>sales_vpn</code></td><td><code>Sales_Quotes</code> RBAC, 대외 API HTTPS 443 통제, DB 1433 직접 접근 차단</td></tr>
+        <tr><td><b>WMS Lite</b></td><td>보세창고 운영관리 SaaS</td><td><code>WH_BONDED</code> (VLAN 50, 도메인 비가입)</td><td>내부 DNS 53·SRV 앱 443·<code>WH_Bonded</code> 공유만 허용, 외부 인터넷 차단</td></tr>
+        <tr><td><b>QC Trace</b></td><td>.NET 8 + SQL Server 2022 검사 이력</td><td><code>SRV_DB</code> (VLAN 25)</td><td><code>SRV → SRV_DB:1433</code>만 허용, 사무망 직접 접근 차단, Pull 백업 + DR-02 복원</td></tr>
+        <tr><td><b>HMI-MES</b></td><td>OPC UA 설비 감시·제어</td><td><code>YARD_OT</code> (VLAN 40)</td><td>인터넷 전면 차단, <code>SRV → YARD_OT:4840</code>·<code>MGMT → OT:22</code>만 허용(역방향 차단)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- =============== 3. 토폴로지 =============== -->
+  <section class="page-break">
+    <h2><span class="no">03</span>Hyper-V 8 VLAN · 8 VM 토폴로지</h2>
+    <p>OPNsense 26.7(<code>CORP-FW-01</code>, Gen2 · Secure Boot Off) 한 대에 WAN(<code>CORP-WAN-NAT</code>)과 802.1Q 트렁크(<code>CORP-LAB-TRUNK</code>, VLAN 10·20·25·30·40·50·60), WireGuard(<code>wg0</code>, VLAN 99)를 붙였습니다. RAM 48GB 호스트라 8대를 분할 없이 동시에 기동합니다.</p>
+    <figure>
+      <svg viewBox="0 0 720 360" width="100%" role="img" aria-label="8 VLAN 토폴로지 도식">
+        <defs>
+          <marker id="tg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+        </defs>
+        <rect x="250" y="6" width="220" height="30" rx="6" fill="#f3f6fa" stroke="#94a3b8"/>
+        <text x="360" y="25" text-anchor="middle" font-size="11" fill="#334155">호스트 PC · Hyper-V · CORP-WAN-NAT</text>
+        <line x1="360" y1="36" x2="360" y2="58" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="235" y="58" width="250" height="46" rx="8" fill="#0f172a"/>
+        <text x="360" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">CORP-FW-01 · OPNsense 26.7</text>
+        <text x="360" y="95" text-anchor="middle" font-size="9.5" fill="#cbd5e1">규칙 54개 · Default Deny · Dnsmasq DHCP</text>
+        <rect x="540" y="58" width="170" height="46" rx="8" fill="#eef2ff" stroke="#818cf8"/>
+        <text x="625" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3730a3">VLAN 99 · WG_VPN</text>
+        <text x="625" y="93" text-anchor="middle" font-size="9" fill="#4338ca">sales_vpn .10 · admin_vpn .2</text>
+        <line x1="485" y1="81" x2="538" y2="81" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="24" y="81" font-size="9.5" fill="#64748b">UDP 51820 Split Tunnel →</text>
+        <line x1="360" y1="104" x2="360" y2="128" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="92" y1="128" x2="628" y2="128" stroke="#64748b" stroke-width="1.5"/>
+        <text x="360" y="122" text-anchor="middle" font-size="9" fill="#64748b">802.1Q Trunk · CORP-LAB-TRUNK</text>
+        <g font-size="9">
+          <!-- row 1 -->
+          <line x1="92" y1="128" x2="92" y2="142" stroke="#64748b"/><line x1="271" y1="128" x2="271" y2="142" stroke="#64748b"/>
+          <line x1="450" y1="128" x2="450" y2="142" stroke="#64748b"/><line x1="628" y1="128" x2="628" y2="142" stroke="#64748b"/>
+          <rect x="12" y="142" width="160" height="96" rx="6" fill="#f5f3ff" stroke="#a78bfa"/>
+          <text x="22" y="159" font-size="10.5" font-weight="700" fill="#5b21b6">VLAN 10 · MGMT</text>
+          <text x="22" y="173" fill="#475569">10.10.10.0/24</text>
+          <text x="22" y="190" fill="#0f172a">MGMT-DOCKER .15</text>
+          <text x="22" y="203" fill="#64748b">Kuma :3001 · Webhook</text>
+          <text x="22" y="219" fill="#0f172a">BK-01 .20 (WORKGROUP)</text>
+          <text x="22" y="231" fill="#64748b">격리 Pull 백업</text>
+          <rect x="191" y="142" width="160" height="96" rx="6" fill="#eff8ff" stroke="#38bdf8"/>
+          <text x="201" y="159" font-size="10.5" font-weight="700" fill="#075985">VLAN 20 · SRV</text>
+          <text x="201" y="173" fill="#475569">10.10.20.0/24</text>
+          <text x="201" y="190" fill="#0f172a">DC-01 .10</text>
+          <text x="201" y="203" fill="#64748b">AD DS · DNS · NTP · LDAPS</text>
+          <text x="201" y="219" fill="#0f172a">FS-01 .20 (+.30/.40)</text>
+          <text x="201" y="231" fill="#64748b">7공유 · SACL · 443</text>
+          <rect x="370" y="142" width="160" height="96" rx="6" fill="#ecfeff" stroke="#22d3ee"/>
+          <text x="380" y="159" font-size="10.5" font-weight="700" fill="#155e75">VLAN 25 · SRV_DB</text>
+          <text x="380" y="173" fill="#475569">10.10.25.0/24</text>
+          <text x="380" y="190" fill="#0f172a">DB-01 .10</text>
+          <text x="380" y="203" fill="#64748b">SQL Server 2022</text>
+          <text x="380" y="219" fill="#64748b">QC_Trace_Lab</text>
+          <text x="380" y="231" font-weight="700" fill="#0e7490">QC Trace</text>
+          <rect x="549" y="142" width="160" height="96" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+          <text x="559" y="159" font-size="10.5" font-weight="700" fill="#065f46">VLAN 30 · HQ_CORP</text>
+          <text x="559" y="173" fill="#475569">10.10.30.0/24 · DHCP</text>
+          <text x="559" y="190" fill="#0f172a">PC-001 (Win11 + vTPM)</text>
+          <text x="559" y="203" fill="#64748b">도메인 가입 · GPO</text>
+          <text x="559" y="219" fill="#64748b">사무망</text>
+          <text x="559" y="231" font-weight="700" fill="#047857">TradeFlow AI</text>
+          <!-- row 2 -->
+          <line x1="92" y1="238" x2="92" y2="252" stroke="#cbd5e1"/>
+          <rect x="12" y="252" width="216" height="92" rx="6" fill="#fff7ed" stroke="#fb923c"/>
+          <text x="22" y="269" font-size="10.5" font-weight="700" fill="#9a3412">VLAN 40 · YARD_OT</text>
+          <text x="22" y="283" fill="#475569">10.10.40.0/24</text>
+          <text x="22" y="300" fill="#0f172a">TEST-LNX .100 · OPC UA 4840</text>
+          <text x="22" y="314" fill="#64748b">인터넷 차단 · SRV→4840만</text>
+          <text x="22" y="334" font-weight="700" fill="#c2410c">HMI-MES</text>
+          <rect x="252" y="252" width="216" height="92" rx="6" fill="#fefce8" stroke="#facc15"/>
+          <text x="262" y="269" font-size="10.5" font-weight="700" fill="#854d0e">VLAN 50 · WH_BONDED</text>
+          <text x="262" y="283" fill="#475569">10.10.50.0/24 · 도메인 비가입</text>
+          <text x="262" y="300" fill="#0f172a">TEST-LNX VLAN 전환 .100</text>
+          <text x="262" y="314" fill="#64748b">DNS 53 · SRV 443만 허용</text>
+          <text x="262" y="334" font-weight="700" fill="#a16207">WMS Lite</text>
+          <rect x="492" y="252" width="216" height="92" rx="6" fill="#fdf2f8" stroke="#f472b6"/>
+          <text x="502" y="269" font-size="10.5" font-weight="700" fill="#9d174d">VLAN 60 · GUEST_WIFI</text>
+          <text x="502" y="283" fill="#475569">10.10.60.0/24</text>
+          <text x="502" y="300" fill="#0f172a">TEST-LNX VLAN 전환 .100</text>
+          <text x="502" y="314" fill="#64748b">외부 DNS·웹만, 사내망 전면 차단</text>
+          <text x="502" y="334" fill="#64748b">방문객 격리</text>
+        </g>
+      </svg>
+      <figcaption><b>그림 1.</b> 3구역(본사 사무·현장/도크·보세창고) + 서버·DB·관리망 세그멘테이션. VLAN 40/50/60은 1GB Alpine VM(<code>CORP-TEST-LNX</code>)을 <code>Set-VMNetworkAdapterVlan</code>으로 전환하며 검증했습니다.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>VM</th><th>역할</th><th>VLAN · IP</th><th class="c">vCPU / RAM</th><th>도메인</th></tr></thead>
+      <tbody>
+        <tr><td><code>CORP-FW-01</code></td><td>OPNsense 26.7 방화벽 · WireGuard</td><td>WAN + Trunk + wg0 · <code>10.10.x.1</code></td><td class="c">2 / 2GB</td><td>-</td></tr>
+        <tr><td><code>CORP-DC-01</code></td><td>AD DS · DNS · NTP · LDAPS 636</td><td>VLAN 20 · <code>10.10.20.10</code></td><td class="c">2 / 4GB</td><td>DC (corp.internal)</td></tr>
+        <tr><td><code>CORP-FS-01</code></td><td>7공유 파일서버 · SACL · HTTPS 443</td><td>VLAN 20 · <code>10.10.20.20</code></td><td class="c">2 / 4GB</td><td>가입</td></tr>
+        <tr><td><code>CORP-DB-01</code></td><td>SQL Server 2022 Dev (QC_Trace_Lab)</td><td>VLAN 25 · <code>10.10.25.10</code></td><td class="c">2 / 4GB</td><td>가입</td></tr>
+        <tr><td><code>CORP-BK-01</code></td><td>격리 Pull 백업 · 디스크 점검</td><td>VLAN 10 · <code>10.10.10.20</code></td><td class="c">2 / 2GB</td><td><b>비가입 (WORKGROUP)</b></td></tr>
+        <tr><td><code>CORP-PC-001</code></td><td>직원 PC · GPO·DR 검증</td><td>VLAN 30 · DHCP</td><td class="c">2 / 4GB</td><td>가입</td></tr>
+        <tr><td><code>CORP-MGMT-DOCKER</code></td><td>Uptime Kuma :3001 + Webhook :8088</td><td>VLAN 10 · <code>10.10.10.15</code></td><td class="c">2 / 2GB</td><td>비가입</td></tr>
+        <tr><td><code>CORP-TEST-LNX</code></td><td>VLAN 40/50/60 전환 · OPC UA 4840</td><td><code>10.10.{40,50,60}.100</code></td><td class="c">1 / 1GB</td><td>비가입</td></tr>
+      </tbody>
+    </table>
+    <h3>비도메인 격리 설계 근거</h3>
+    <ul>
+      <li><b>CORP-BK-01 (WORKGROUP):</b> 백업 서버를 도메인에 넣으면 도메인 관리자 계정이 탈취될 때 백업까지 함께 장악됩니다. 그래서 도메인에 가입시키지 않고 <code>TrustedHosts</code> + <code>CORP\svc_backup</code> 최소 권한 자격 증명으로만 WinRM 5985·SMB 445를 당겨옵니다(Pull). 서버 구역에서 관리망으로 들어오는 방향(<code>SRV → MGMT</code>)은 방화벽으로 막혀 있습니다.</li>
+      <li><b>CORP-TEST-LNX (1GB Alpine):</b> 현장 OT·보세창고·게스트 3개 구역마다 VM을 따로 두지 않고, 경량 VM 한 대의 VLAN 태그를 바꿔 가며 구역별 방화벽 정책을 실기 검증했습니다.</li>
+    </ul>
+  </section>
+
+  <!-- =============== 4. 방화벽 =============== -->
+  <section class="page-break">
+    <h2><span class="no">04</span>방화벽 매트릭스 67/67 검증</h2>
+    <p><code>configure_opnsense.py</code>로 VLAN 8개, Dnsmasq DHCP Option 6(4개 대역), WireGuard 피어 2개, <code>[CORP-LAB]</code> 규칙 54개를 멱등 반영했습니다. 규칙은 패킷이 처음 들어오는 인터페이스의 인바운드 표에서 위→아래로 평가되므로, 인터넷 허용(<code>!RFC1918</code>)도 각 구역 표 하단에 두고 마지막 줄은 모두 <b>Default Deny (Block + Log)</b>로 끝냈습니다.</p>
+    <table>
+      <thead><tr><th class="c" style="width:14%">단계</th><th style="width:26%">대상</th><th class="c" style="width:16%">결과</th><th>핵심 검증 항목</th></tr></thead>
+      <tbody>
+        <tr><td class="c"><b>M2</b> (WO-04)</td><td>기반망 · DHCP · WireGuard</td><td class="c"><span class="pill ok">39/39 PASS</span></td><td>DHCP Option 6 4/4, Split Tunnel 2/2, 게스트망 사내 차단</td></tr>
+        <tr><td class="c"><b>M3</b> (WO-05)</td><td>전 구역 + AD·DB·OPC UA (Stage ALL)</td><td class="c"><span class="pill ok">66/66 PASS</span></td><td>0 FAIL · 0 REFUSED, <code>SRV → YARD_OT:4840</code> 허용/역방향 차단, <code>HQ_CORP → DB:1433</code> 차단</td></tr>
+        <tr><td class="c"><b>M4</b> (WO-06)</td><td>CORP-MGMT-DOCKER 배치 후</td><td class="c"><span class="pill ok">67/67 (100%)</span></td><td><code>FW-09</code> (<code>10.10.10.15 → 10.10.40.100:22</code> 허용) + Kuma :3001 차단(<code>FW-21</code>, <code>FW-37</code>)</td></tr>
+      </tbody>
+    </table>
+    <h3>판정 방법을 바꾼 이유 (검수에서 나온 개선)</h3>
+    <div class="cols">
+      <div class="box"><h4>"연결 실패 = 차단"으로 보면 안 되는 이유</h4><p>목적지에 서비스가 없으면 방화벽과 상관없이 연결이 실패합니다. 그래서 시간 초과(드롭)만 <b>DENY</b>로, 연결 거절(RST)은 방화벽을 통과했다는 뜻이므로 <b>REFUSED = FAIL</b>로 분리했습니다. OPNsense 차단 동작도 RST를 돌려주는 Reject 대신 <b>Block</b>으로 통일했습니다.</p></div>
+      <div class="box"><h4>순환 게이트 제거</h4><p>서비스가 없어도 판정 가능한 기반 케이스(<code>M2_BASE</code> 39건)는 WO-04에서, AD·DB·OPC UA가 필요한 케이스(<code>M3_SVC</code> 28건)는 서비스 구축 후 WO-05에서 전체 재검증하도록 단계를 나눴습니다. 출발지 IP(<code>src_host</code>)가 다르면 실행을 거부해 호스트 단위 규칙도 검증합니다.</p></div>
+    </div>
+    <h3>OPNsense Live View · WireGuard 실기 증적</h3>
+    <div class="fig-2">
+      <figure><img src="../phase2-full/evidence/WO-04_opnsense_liveview_20261218.png" alt="OPNsense Live View 차단 로그"><figcaption><b>캡처 4.</b> OPNsense Live View — 분리된 VLAN 간 Default Deny 차단 패킷</figcaption></figure>
+      <figure><img src="../phase2-full/evidence/WO-04_wireguard_status_20261218.png" alt="WireGuard 상태"><figcaption><b>캡처 5.</b> WireGuard Split Tunnel — sales_vpn(.10) · admin_vpn(.2) 핸드셰이크</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- =============== 5. AD / RBAC =============== -->
+  <section class="page-break">
+    <h2><span class="no">05</span>AD · 7공유 RBAC · SoD · SACL · 계정 수명주기</h2>
+    <p><code>CORP-DC-01</code>을 <code>corp.internal</code>로 승격하고 보안 그룹 6개(<code>G_IT</code>, <code>G_Sales</code>, <code>G_Design</code>, <code>G_Prod</code>, <code>G_WH</code>, <code>G_Admin</code>)와 GPO <code>CORP-Baseline-Workstation</code>을 배포했습니다. 7개 공유폴더는 모두 NTFS 상속을 끊고 <code>Everyone</code>·<code>BUILTIN\Users</code>를 금지 주체로 둔 뒤 그룹별 명시 권한만 줬습니다(<code>expected_acl.json</code>).</p>
+    <table>
+      <thead><tr><th style="width:17%">공유</th><th style="width:27%">용도</th><th class="c">G_IT</th><th class="c">G_Sales</th><th class="c">G_Design</th><th class="c">G_Prod</th><th class="c">G_WH</th><th class="c">G_Admin</th><th class="c">svc_backup</th></tr></thead>
+      <tbody>
+        <tr><td><code>Common_Notice</code></td><td>사내 공지·표준 양식</td><td class="c fc">Full</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rw">M</td><td class="c rx">R</td></tr>
+        <tr><td><code>Sales_Quotes</code></td><td>견적·수주·TradeFlow AI 문서</td><td class="c no-access">-</td><td class="c rw">M</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c rx">R</td></tr>
+        <tr><td><code>CAD_Source</code></td><td>CAD/CAM 원본 도면 (격리)</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rw">M</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rx">R</td></tr>
+        <tr><td><code>CAD_Release</code></td><td>배포용 PDF/STEP 도면</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c rw">M</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rx">R</td></tr>
+        <tr><td><code>QC_Reports</code></td><td>용접·치수 검사 리포트</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rw">M</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c rx">R</td></tr>
+        <tr><td><code>WH_Bonded</code></td><td>보세 입출고·자재 불출</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rw">M</td><td class="c rx">R</td><td class="c rx">R</td></tr>
+        <tr><td><code>HR_Finance</code></td><td>인사·급여·회계 기밀 (SACL)</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c fc">Full</td><td class="c rx">R</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">NTFS 기준. R = ReadAndExecute, M = Modify, Full = FullControl, - = 권한 없음(거부). <code>SYSTEM</code>·<code>Administrators</code> FullControl은 모든 공유 공통.</p>
+    <div class="cols">
+      <div class="box">
+        <h4>권한·감사 검증 결과</h4>
+        <ul>
+          <li><code>check_share_acl.ps1</code> 7개 공유 <b>불일치 0건</b></li>
+          <li><code>CORP-PC-001</code> 실접근 RBAC <b>5/5 PASS</b> (prod01 Release 허용·Source 거부, it_daily HR_Finance 거부 등)</li>
+          <li><code>HR_Finance</code> 접근·권한 변경 시 보안 이벤트 <b>4663 / 4670</b> 기록 확인</li>
+          <li>SoD: <code>it_daily ∉ Domain Admins</code>, <code>G_IT</code>는 <code>HR_Finance</code>에서 분리</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>계정 수명주기 자동화 <code>onboard_user.ps1</code></h4>
+        <ul>
+          <li><b>Onboard / Transfer / Offboard</b> 3개 동작, 부서별 <code>G_*</code> 1:1 매핑</li>
+          <li><code>Domain Admins</code> 등 특권 그룹 자동 부여 차단</li>
+          <li><code>G_IT</code> + <code>G_Admin</code> 동시 보유 차단, 전배 시 기존 <code>G_*</code> 자동 회수(권한 누적 방지)</li>
+          <li>퇴사 시 <code>CorpDisabled</code> OU 이동·비활성화, 보호 계정(<code>Administrator</code>, <code>krbtgt</code>, <code>svc_backup</code>) 처리 거부</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== 6. 모니터링 / 백업 =============== -->
+  <section>
+    <h2><span class="no">06</span>모니터링(Uptime Kuma 7/7) · 비도메인 Pull 백업</h2>
+    <div class="cols">
+      <div class="box">
+        <h4>중앙 모니터링 — CORP-MGMT-DOCKER</h4>
+        <p>Uptime Kuma가 FW-01 게이트웨이, DC-01(DNS·LDAP·SMB), FS-01·DB-01(WinRM), BK-01을 <b>7/7 온라인</b>으로 감시하고, 장애 시 로컬 Webhook 수신기(:8088)로 경보를 남깁니다. 알림 드릴에서 Down 경보 수신을 확인했습니다.</p>
+      </div>
+      <div class="box">
+        <h4>Pull 디스크 점검 — disk_check_pull.ps1</h4>
+        <p><code>SRV → MGMT</code> 차단을 유지한 채 BK-01에서 Windows 4대(.NET DriveInfo) + Linux 1대(SSH df), <b>5대 서버 10개 볼륨 EXIT=0</b>. 사용률 80% 경고 / 90% 위험 임계치로 판정합니다.</p>
+      </div>
+      <div class="box">
+        <h4>파일 + ACL 백업 — backup_pull.ps1</h4>
+        <p>7개 공유를 robocopy로 타임스탬프 전체 스냅샷 인출 + WinRM 원격 <code>icacls /save</code>로 ACL 스냅샷 저장(<b>7/7 SUCCESS</b>). 성공한 스냅샷에만 <code>.backup_complete.json</code> 표식을 남기고 그것만 Daily 7 / Weekly 4 보존 회전에 넣어, 실패 백업이 정상 백업을 밀어내지 않게 했습니다.</p>
+      </div>
+      <div class="box">
+        <h4>SQL Pull 백업 — backup_mssql.ps1</h4>
+        <p><code>QC_Trace_Lab</code>을 원격 <code>BACKUP DATABASE</code> + <code>RESTORE VERIFYONLY</code> 후 SMB로 인출, SHA-256 일치 확인 뒤 DB-01의 원격 스테이징 <code>.bak</code>을 자동 정리(<code>remoteStagingCleaned=true</code>). 예약 작업 3종(디스크 Hourly, 파일 02:00, SQL 02:30) 템플릿 포함.</p>
+      </div>
+    </div>
+    <div class="fig-2 mt">
+      <figure><img src="../phase2-full/evidence/WO-06_kuma_dashboard_20261218.png" alt="Uptime Kuma 대시보드"><figcaption><b>캡처 6.</b> Uptime Kuma 7/7 온라인 모니터</figcaption></figure>
+      <figure><img src="../phase2-full/evidence/WO-06_kuma_alert_drill_20261218.png" alt="Uptime Kuma 알림 드릴"><figcaption><b>캡처 7.</b> 알림 드릴 — Down 경보 · Webhook 수신 확인</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- =============== 7. DR =============== -->
+  <section>
+    <h2><span class="no">07</span>DR-01 ~ DR-03 실측 RTO/RPO</h2>
+    <p>전 VM <code>*_M4_ready</code> 체크포인트를 만든 뒤 실제 장애를 주입하고, 장애 주입 시각(T0)부터 복구·이중 검증 완료(T_end)까지 걸린 시간을 로그 타임스탬프로 측정했습니다.</p>
+    <div class="dr">
+      <div class="box">
+        <div class="id">DR-01 · 파일·NTFS ACL</div>
+        <div class="small muted">CORP-BK-01 → CORP-FS-01 (CAD_Release)</div>
+        <div class="rto">11.8초</div>
+        <div class="small">목표 ≤ 30분 · RPO 48.1분 / 목표 24시간</div>
+        <div class="bar"><span style="width:0.66%"></span></div>
+        <div class="small muted">목표 RTO의 0.66% 사용</div>
+        <ol class="tl"><li>CAD_Release 파일 삭제 + ACE 훼손</li><li>Pull 스냅샷 robocopy + ACL 파일 스테이징</li><li>상위 폴더 기준 <code>icacls D:\Shares /restore</code></li><li>파일 해시·ACL 0건·prod01 Release 허용/Source 거부</li></ol>
+      </div>
+      <div class="box">
+        <div class="id">DR-02 · SQL QC_Trace_Lab</div>
+        <div class="small muted">CORP-BK-01 → CORP-DB-01 ↔ CORP-FS-01</div>
+        <div class="rto">9.3초</div>
+        <div class="small">목표 ≤ 45분 · RPO 56.2분 / 목표 24시간</div>
+        <div class="bar"><span style="width:0.34%"></span></div>
+        <div class="small muted">목표 RTO의 0.34% 사용</div>
+        <ol class="tl"><li><code>DROP TABLE dbo.InspectionLots</code> 주입</li><li>.bak 복사·SHA-256·VERIFYONLY</li><li>SINGLE_USER · REPLACE · RECOVERY 복원 (538 pages)</li><li>5/5행 일치 + FS-01에서 TCP 1433 조회</li></ol>
+      </div>
+      <div class="box">
+        <div class="id">DR-03 · 방화벽 오설정</div>
+        <div class="small muted">CORP-FW-01 ↔ CORP-PC-001 ↔ Kuma</div>
+        <div class="rto">149.2초</div>
+        <div class="small">목표 ≤ 15분 · <b>RPO 0</b> (config.xml SHA-256 일치)</div>
+        <div class="bar"><span style="width:16.6%"></span></div>
+        <div class="small muted">목표 RTO의 16.6% 사용</div>
+        <ol class="tl"><li>인터페이스 최상단 opt4→opt2 차단 규칙 주입</li><li>PC 장애 확인 + Live View 차단 로그·Kuma 경보 2건</li><li>직전 <code>config.xml</code> 원복 + 필터 재적재</li><li>PC SMB 445·HTTPS 443·CAD_Release 읽기 복구</li></ol>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th class="c">시나리오</th><th class="c">목표 RPO / RTO</th><th class="c">실측 RPO / RTO</th><th>이중 검증 결과</th></tr></thead>
+      <tbody>
+        <tr><td class="c"><b>DR-01</b></td><td class="c">24시간 / 30분</td><td class="c">48.1분 / <b>11.8초</b></td><td><code>check_share_acl.ps1</code> EXIT=0, prod01 Release 읽기·쓰기 차단·Source 거부 유지</td></tr>
+        <tr><td class="c"><b>DR-02</b></td><td class="c">24시간 / 45분</td><td class="c">56.2분 / <b>9.3초</b></td><td>복원 후 5/5행 일치, SRV 구역에서 TCP 1433 SQL 조회 성공</td></tr>
+        <tr><td class="c"><b>DR-03</b></td><td class="c">0 / 15분</td><td class="c"><b>0</b> / <b>149.2초</b></td><td>차단 로그·Kuma Webhook 2건 확인 → 원복 후 접속 정상화(True, True, True)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- =============== 8. 트러블슈팅 =============== -->
+  <section>
+    <h2><span class="no">08</span>실기 중 발견·해결한 트러블슈팅 6건</h2>
+    <div class="ts">
+      <div class="box"><h4>OPNsense 26.7 방화벽 스키마 · WireGuard 무응답</h4><p>구형 <code>&lt;filter&gt;&lt;rule&gt;</code> 대신 MVC 규칙 XML과 <code>opt1..opt8</code> 인터페이스명으로 전환하고, WAN에 UDP 51820 허용 규칙을 명시해 67/67을 달성했습니다.</p></div>
+      <div class="box"><h4>MGMT HTTPS 전용 정책과 Ubuntu 패키지 설치</h4><p>관리망에서 HTTP 80이 막혀 APT가 실패했습니다. 정책을 넓히지 않고 설치 미러와 <code>ubuntu.sources</code>를 HTTPS 미러로 바꿔 해결했습니다.</p></div>
+      <div class="box"><h4>BK-01 OpenSSH 키 손상 · WinPS 5.1 stderr 중단</h4><p>변수 이스케이프로 손상된 키를 ed25519로 재생성(ACL 제한)하고, SSH 호출부에서 경고 출력이 스크립트를 멈추지 않도록 <code>ErrorActionPreference</code>와 출력 필터를 보강했습니다.</p></div>
+      <div class="box"><h4>비관리자 계정의 WMI Access denied</h4><p>3대 서버의 WMI 네임스페이스 권한을 넓히는 대신 원격 프로브를 <code>.NET DriveInfo</code>로 바꿔, <code>Remote Management Users</code> 최소 권한만으로 5/5 서버 EXIT=0을 달성했습니다.</p></div>
+      <div class="box"><h4>RESTORE VERIFYONLY 최소 권한</h4><p>VERIFYONLY는 CREATE DATABASE 권한이 필요합니다. <code>USE master</code> 누락으로 난 권한 오류를 고치고, <code>db_backupoperator</code> + <code>GRANT CREATE ANY DATABASE</code> + 폴더 Modify로 자동화했습니다.</p></div>
+      <div class="box"><h4>SMB 세션 캐시와 CAD_Source 차단 검증</h4><p><code>net use</code>는 성공 코드 0을 반환했지만 실제 폴더 열람 단계에서 거부됨을 격리 세션 재검증으로 확인해, "세션 수립 = 접근 허용"이 아님을 증명했습니다.</p></div>
+    </div>
+  </section>
+
+  <!-- =============== 9. ops-portal =============== -->
+  <section>
+    <h2><span class="no">09</span>통합 운영 포털 <code>ops-portal</code> 구조</h2>
+    <p>운영자가 OPNsense·Kuma·PowerShell 창을 오가지 않도록, 실제 VM과 운영 스크립트를 제어하는 웹 콘솔 하나로 묶었습니다. 기존 전문 관리 UI(OPNsense, Uptime Kuma)는 대체하지 않고 새 창 딥링크로 유지합니다.</p>
+    <div class="arch">
+      <div class="box"><h4>프론트엔드</h4><p>무빌드 정적 SPA(<code>ops-portal/frontend/</code>, HTML·CSS·ES 모듈). Node 서버 없이 백엔드가 <code>/</code>에서 직접 서빙합니다. 화면 데이터는 모두 API 응답만 사용합니다.</p></div>
+      <div class="box"><h4>백엔드 (FastAPI · 27개 API)</h4><p>Hyper-V PowerShell Direct 브리지(<code>ops_bridge.ps1</code>)와 OPNsense·MGMT SSH로 실제 운영을 수행합니다. VM 이름은 허용 목록 8대만 받습니다.</p></div>
+      <div class="box"><h4>두 가지 동작 모드</h4><p><b>LIVE HYPER-V</b>: 호스트에서 실제 VM 제어. <b>EVIDENCE REPLAY</b>: 저장소의 실기 증적(JSON·로그)을 재생. 모든 응답의 <code>mode</code> 값으로 상단 배지가 바뀝니다.</p></div>
+    </div>
+    <table>
+      <thead><tr><th style="width:24%">메뉴</th><th style="width:38%">주요 기능</th><th>API</th></tr></thead>
+      <tbody>
+        <tr><td><b>1. 통합 관제 대시보드</b></td><td>8 VM 상태·Start/Stop, 8-VLAN 토폴로지(구역 클릭 시 출발·도착 규칙), 포트폴리오 연계, Kuma 7/7·Webhook, Live View 차단 로그, WireGuard, 67건 매트릭스 필터</td><td class="small"><code>GET /api/noc/overview · topology · firewall/matrix · firewall/live-blocks · wireguard · kuma/alerts</code>, <code>POST /api/noc/vms/{vm}/power</code></td></tr>
+        <tr><td><b>2. AD · 공유 권한 · 감사</b></td><td>디렉터리, 입사·전배·퇴사 프리뷰 → SoD 위반 차단 → DC-01 실행, 7공유 ACL 점검, HR_Finance 4663/4670</td><td class="small"><code>GET /api/ad/directory</code>, <code>POST /api/ad/lifecycle/plan · execute</code>, <code>GET /api/fs/acl/check · audit/hr-events</code></td></tr>
+        <tr><td><b>3. 헬프데스크 진단 · 복구</b></td><td>INC-2026-001 5단계 진단(0/10/20/30/40), 원인 A/B/C 주입, 최소 복구 + 세션 초기화 + 이중 검증, 실기 캡처 갤러리</td><td class="small"><code>POST /api/helpdesk/diagnose · inject-fault · remediate</code>, <code>GET /api/evidence/screenshots</code></td></tr>
+        <tr><td><b>4. 격리 Pull 백업 관리</b></td><td>BK-01 상태, 5서버 10볼륨 사용률 바(80/90%), 7공유 + icacls, SQL .bak·SHA-256·VERIFYONLY, 예약 작업 3종, 실시간 실행</td><td class="small"><code>GET /api/backup/status</code>, <code>POST /api/backup/disk-check/run · files/run · sql/run</code></td></tr>
+        <tr><td><b>5. DR 재해 복구 콘솔</b></td><td>DR-01~03 SLA 비교 카드, 4단계 타임라인, 원본 로그 검색, 실기/드라이런 재실행 + 실시간 RTO 타이머</td><td class="small"><code>GET /api/dr/scenarios</code>, <code>POST /api/dr/{id}/run</code></td></tr>
+      </tbody>
+    </table>
+    <h3>안전장치</h3>
+    <ul>
+      <li><b>확인 모달 + 확인 헤더:</b> VM 전원, AD 반영, 장애 주입·복구, 파일/SQL 백업, DR 실행은 대상·요청·영향을 모달로 보여준 뒤에만 <code>X-Confirm-Action: YES</code> 헤더를 붙여 보냅니다. 헤더가 없으면 서버가 HTTP 400으로 거부합니다.</li>
+      <li><b>SoD 서버 판정:</b> 계정 변경은 서버가 프리뷰에서 정책을 판정하며, 위반이면 실행 버튼이 열리지 않고 서버도 HTTP 422로 다시 막습니다.</li>
+      <li><b>비동기 작업 콘솔:</b> 백업·DR·AD 실행은 작업 ID를 받아 <code>GET /api/jobs/{id}/stream</code>(SSE)의 <code>log · done · error</code> 이벤트를 하단 콘솔에 실시간 출력합니다.</li>
+    </ul>
+  </section>
+
+  <!-- =============== 10. Phase 1 =============== -->
+  <section>
+    <h2><span class="no">10</span>Phase 1 헬프데스크 장애 INC-2026-001 · 실기 캡처</h2>
+    <p>생산팀 <code>prod01</code>이 <code>\\CORP-FS-01\CAD_Release</code>를 열지 못하는 장애입니다. 클라이언트 오류만으로는 SMB 공유 권한과 NTFS 권한 중 어디가 막혔는지 알 수 없어, 진단 스크립트는 4단계 실패를 "원인 C 후보"로만 판정하고 서버에서 둘을 분리 점검했습니다. 누락된 NTFS 읽기 권한 1건(<code>prod01:(OI)(CI)RX</code>)만 복구하고, <code>Everyone</code> 허용이나 상속 재활성화는 기밀 폴더 노출 위험으로 배제했습니다.</p>
+    <table>
+      <thead><tr><th>시나리오</th><th>분기</th><th class="c">ExitCode</th><th class="c">실측</th></tr></thead>
+      <tbody>
+        <tr><td>정상 베이스라인</td><td>1~4단계 통과</td><td class="c">0</td><td class="c">9,466ms</td></tr>
+        <tr><td>원인 A (DNS/hosts)</td><td>2단계 이름 해석 불일치</td><td class="c">10</td><td class="c">3,513ms</td></tr>
+        <tr><td>원인 B (방화벽 445)</td><td>3단계 TCP 445 차단</td><td class="c">20</td><td class="c">25,402ms</td></tr>
+        <tr><td>원인 C 후보 (권한)</td><td>4단계 UnauthorizedAccessException</td><td class="c">30</td><td class="c">4,103ms</td></tr>
+      </tbody>
+    </table>
+    <div class="fig-3">
+      <figure><img src="../phase1-mvp/evidence/scene1_access_denied_20261218.png" alt="장면 1 접근 거부"><figcaption><b>캡처 1.</b> 실패 재현 — prod01 CAD_Release 액세스 거부</figcaption></figure>
+      <figure><img src="../phase1-mvp/evidence/scene2_diagnose_and_fix_20261218.png" alt="장면 2 분리 점검과 최소 복구"><figcaption><b>캡처 2.</b> SMB/NTFS 분리 점검 → 누락 ACE 1건 복구 → 불일치 0건</figcaption></figure>
+      <figure><img src="../phase1-mvp/evidence/scene3_double_verify_20261218.png" alt="장면 3 이중 검증"><figcaption><b>캡처 3.</b> 세션 초기화 후 ExitCode 30 → 0, Release 허용·Source 거부 유지</figcaption></figure>
+    </div>
+    <p class="small">순수 조치 시간 <b>약 14.7초</b>(진단 4,034ms + 서버 점검·복구·재검증 6.5초 + 세션 초기화·재검증 4,185ms), 캡처 저장 대기를 포함한 전체 시연 <b>651.6초</b>.</p>
+  </section>
+
+  <section>
+    <h2><span class="no">11</span>CI · 보안 검증</h2>
+    <table>
+      <thead><tr><th style="width:30%">항목</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>PowerShell 정적 분석 · 단위 테스트</td><td>PSScriptAnalyzer <b>0건</b> · Pester <b>86/86 PASS</b> (Phase 1 31 + Phase 2 27 + Hyper-V 19 + Masking 9)</td></tr>
+        <tr><td>운영 포털 백엔드</td><td>FastAPI 단위 테스트 <b>11/11 PASS</b></td></tr>
+        <tr><td>문서 · 비밀 정보</td><td>markdownlint <b>0건</b> · <code>mask_check.ps1</code> <b>0건</b>(공인 IP·비밀번호 리터럴·개인키 탐지) · gitleaks <b>0건</b></td></tr>
+        <tr><td>CI</td><td>GitHub Actions 4개 작업(PowerShell Lint·Unit Tests, Markdown Lint, Masking Pattern Check, Secret Scan) 통과 후 병합</td></tr>
+      </tbody>
+    </table>
+    <div class="foot">corp-it-ops-lab · 상세 기술 설명서 · 모든 수치는 저장소의 <code>phase1-mvp/summary.md</code>, <code>phase2-full/summary.md</code>와 증적 로그를 기준으로 합니다.</div>
+  </section>
+
+</article>
+</body>
+</html>
