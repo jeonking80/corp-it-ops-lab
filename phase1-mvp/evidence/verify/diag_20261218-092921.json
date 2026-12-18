@@ -1,0 +1,66 @@
+﻿{
+    "Timestamp":  "2026-12-18T09:29:21.3475142+09:00",
+    "HostName":  "CORP-PC-001",
+    "UserName":  "prod01",
+    "ServerName":  "CORP-FS-01",
+    "ExpectedIP":  "10.10.30.20",
+    "ShareName":  "CAD_Release",
+    "UncPath":  "\\\\CORP-FS-01\\CAD_Release",
+    "TotalDurationMs":  9466,
+    "CauseCode":  "OK",
+    "Verdict":  "정상 (게이트웨이, 이름 해석, TCP 445, 공유폴더 열람 모두 성공)",
+    "NextAction":  "추가 조치 불필요. 필요 시 CAD_Source 접근 거부(이중 검증)를 함께 확인하세요.",
+    "ExitCode":  0,
+    "Steps":  [
+                  {
+                      "Step":  0,
+                      "Name":  "IPConfig",
+                      "Status":  "INFO",
+                      "DurationMs":  6969,
+                      "Detail":  [
+                                     {
+                                         "InterfaceAlias":  "이더넷",
+                                         "IPv4Address":  "10.10.30.101",
+                                         "Gateway":  "10.10.30.1",
+                                         "DnsServers":  "1.1.1.1"
+                                     }
+                                 ]
+                  },
+                  {
+                      "Step":  1,
+                      "Name":  "GatewayPing",
+                      "Status":  "OK",
+                      "Target":  "10.10.30.1",
+                      "DurationMs":  1093,
+                      "Detail":  "Gateway 10.10.30.1 responded."
+                  },
+                  {
+                      "Step":  2,
+                      "Name":  "NameResolution",
+                      "Status":  "OK",
+                      "Target":  "CORP-FS-01",
+                      "ExpectedIP":  "10.10.30.20",
+                      "ResolvedIPs":  [
+                                          "10.10.30.20"
+                                      ],
+                      "DurationMs":  64,
+                      "Detail":  "Resolved CORP-FS-01 -\u003e 10.10.30.20 (matches 10.10.30.20)."
+                  },
+                  {
+                      "Step":  3,
+                      "Name":  "Tcp445Check",
+                      "Status":  "OK",
+                      "Target":  "10.10.30.20:445",
+                      "DurationMs":  832,
+                      "Detail":  "TCP 445 to 10.10.30.20 succeeded."
+                  },
+                  {
+                      "Step":  4,
+                      "Name":  "ShareAccess",
+                      "Status":  "OK",
+                      "Target":  "\\\\CORP-FS-01\\CAD_Release",
+                      "DurationMs":  100,
+                      "Detail":  "Listed \\\\CORP-FS-01\\CAD_Release successfully (1 item(s))."
+                  }
+              ]
+}

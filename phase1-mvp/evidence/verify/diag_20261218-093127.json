@@ -1,0 +1,64 @@
+﻿{
+    "Timestamp":  "2026-12-18T09:31:27.0601369+09:00",
+    "HostName":  "CORP-PC-001",
+    "UserName":  "prod01",
+    "ServerName":  "CORP-FS-01",
+    "ExpectedIP":  "10.10.30.20",
+    "ShareName":  "CAD_Release",
+    "UncPath":  "\\\\CORP-FS-01\\CAD_Release",
+    "TotalDurationMs":  3513,
+    "CauseCode":  "CAUSE_A_DNS",
+    "Verdict":  "원인 A: DNS/이름 해석 오설정 (해석된 IP가 기대 IP와 불일치하거나 해석 실패)",
+    "NextAction":  "클라이언트 hosts 파일(C:\\Windows\\System32\\drivers\\etc\\hosts) 또는 DNS 레코드와 캐시를 확인하세요.",
+    "ExitCode":  10,
+    "Steps":  [
+                  {
+                      "Step":  0,
+                      "Name":  "IPConfig",
+                      "Status":  "INFO",
+                      "DurationMs":  2230,
+                      "Detail":  [
+                                     {
+                                         "InterfaceAlias":  "이더넷",
+                                         "IPv4Address":  "10.10.30.101",
+                                         "Gateway":  "10.10.30.1",
+                                         "DnsServers":  "1.1.1.1"
+                                     }
+                                 ]
+                  },
+                  {
+                      "Step":  1,
+                      "Name":  "GatewayPing",
+                      "Status":  "OK",
+                      "Target":  "10.10.30.1",
+                      "DurationMs":  1072,
+                      "Detail":  "Gateway 10.10.30.1 responded."
+                  },
+                  {
+                      "Step":  2,
+                      "Name":  "NameResolution",
+                      "Status":  "FAIL",
+                      "Target":  "CORP-FS-01",
+                      "ExpectedIP":  "10.10.30.20",
+                      "ResolvedIPs":  [
+                                          "10.10.30.99"
+                                      ],
+                      "DurationMs":  19,
+                      "Detail":  "Resolved CORP-FS-01 -\u003e \u002710.10.30.99\u0027 (expected 10.10.30.20)."
+                  },
+                  {
+                      "Step":  3,
+                      "Name":  "Tcp445Check",
+                      "Status":  "SKIPPED",
+                      "DurationMs":  0,
+                      "Detail":  "Skipped due to earlier failure."
+                  },
+                  {
+                      "Step":  4,
+                      "Name":  "ShareAccess",
+                      "Status":  "SKIPPED",
+                      "DurationMs":  0,
+                      "Detail":  "Skipped due to earlier failure."
+                  }
+              ]
+}
