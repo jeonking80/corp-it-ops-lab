@@ -121,15 +121,15 @@ function Get-WindowsVolumeSample {
     )
 
     $scriptBlock = {
-        Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType = 3' | ForEach-Object {
-            $sizeGb = [math]::Round(($_.Size / 1GB), 2)
-            $freeGb = [math]::Round(($_.FreeSpace / 1GB), 2)
-            $usedPct = if ($_.Size -gt 0) {
-                [math]::Round((($_.Size - $_.FreeSpace) / $_.Size) * 100.0, 2)
+        [System.IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } | ForEach-Object {
+            $sizeGb = [math]::Round(($_.TotalSize / 1GB), 2)
+            $freeGb = [math]::Round(($_.AvailableFreeSpace / 1GB), 2)
+            $usedPct = if ($_.TotalSize -gt 0) {
+                [math]::Round((($_.TotalSize - $_.AvailableFreeSpace) / $_.TotalSize) * 100.0, 2)
             }
             else { 0.0 }
             [PSCustomObject]@{
-                Volume      = $_.DeviceID
+                Volume      = $_.Name.TrimEnd('\')
                 SizeGB      = $sizeGb
                 FreeGB      = $freeGb
                 UsedPercent = $usedPct
@@ -193,7 +193,7 @@ function Get-LocalLinuxVolumeSample {
     $rawOutput = @()
     try {
         $ErrorActionPreference = 'Continue'
-        $rawOutput = @(& df -P -BG -x tmpfs -x devtmpfs 2>&1)
+        $rawOutput = @(& df -P -BG -x tmpfs -x devtmpfs -x efivarfs 2>&1)
     }
     finally {
         $ErrorActionPreference = $prevEap
@@ -228,7 +228,7 @@ function Get-LinuxVolumeSample {
     if (-not [string]::IsNullOrWhiteSpace($KeyPath)) {
         $sshArgs += @('-i', $KeyPath)
     }
-    $sshArgs += @("${User}@${Address}", 'df -P -BG -x tmpfs -x devtmpfs')
+    $sshArgs += @("${User}@${Address}", 'df -P -BG -x tmpfs -x devtmpfs -x efivarfs')
 
     $prevEap = $ErrorActionPreference
     $rawOutput = @()
