@@ -34,17 +34,19 @@
 
   h1 { font-size: 21pt; margin: 0; letter-spacing: -0.02em; line-height: 1.25; }
   h2 {
-    font-size: 13.5pt; margin: 0 0 3mm; padding-bottom: 1.6mm; border-bottom: 2px solid var(--ink);
+    font-size: 13.5pt; margin: 0 0 2.6mm; padding-bottom: 1.4mm; border-bottom: 2px solid var(--ink);
     display: flex; align-items: baseline; gap: 3mm; break-after: avoid;
   }
   h2 .no { color: var(--brand); font-variant-numeric: tabular-nums; }
-  h3 { font-size: 10.6pt; margin: 4mm 0 1.6mm; color: var(--ink); break-after: avoid; }
+  h3 { font-size: 10.4pt; margin: 3.2mm 0 1.4mm; color: var(--ink); break-after: avoid; }
   p { margin: 0 0 2mm; }
   ul { margin: 0 0 2mm; padding-left: 5mm; }
-  li { margin-bottom: 0.8mm; }
+  li { margin-bottom: 0.7mm; }
+  a { color: var(--brand); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
   code { font-family: "D2Coding", "Consolas", "Noto Sans Mono CJK KR", monospace; font-size: 8.4pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 1mm; word-break: normal; overflow-wrap: anywhere; }
   .page-break { break-before: page; }
-  section { margin-bottom: 6mm; }
+  section { margin-bottom: 4.8mm; }
   .muted { color: var(--muted); }
   .small { font-size: 8.4pt; }
 
@@ -60,8 +62,8 @@
   .kpi .l { font-size: 8pt; color: var(--ink-2); font-weight: 600; }
   .kpi .d { font-size: 7.6pt; color: var(--muted); }
 
-  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin: 1.5mm 0 3mm; break-inside: auto; }
-  th, td { border: 1px solid var(--line); padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 1.2mm 0 2.4mm; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 1.3mm 1.9mm; text-align: left; vertical-align: top; }
   th { background: #eaf0f7; font-weight: 700; color: var(--ink); }
   tr { break-inside: avoid; }
   td.c, th.c { text-align: center; }
@@ -83,9 +85,9 @@
   .fig-3 img { max-height: 58mm; object-fit: contain; object-position: top left; background: #fff; }
 
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
-  .box { border: 1px solid var(--line); border-radius: 6px; padding: 2.6mm 3mm; break-inside: avoid; }
-  .box h4 { margin: 0 0 1.2mm; font-size: 9.4pt; }
-  .box p, .box li { font-size: 8.4pt; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 2.3mm 2.8mm; break-inside: avoid; }
+  .box h4 { margin: 0 0 1.1mm; font-size: 9.3pt; }
+  .box p, .box li { font-size: 8.3pt; }
 
   .dr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 2mm 0 3mm; }
   .dr .box .id { font-weight: 900; color: var(--brand); font-size: 10pt; }
@@ -95,11 +97,11 @@
   ol.tl { margin: 1.5mm 0 0; padding-left: 4.5mm; font-size: 8pt; }
   ol.tl li { margin-bottom: 0.6mm; }
 
-  .ts { counter-reset: ts; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .ts { counter-reset: ts; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm; }
   .ts .box { position: relative; padding-left: 9mm; }
   .ts .box::before { counter-increment: ts; content: counter(ts); position: absolute; left: 2.6mm; top: 2.6mm; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--ink); color: #fff; font-size: 7.6pt; font-weight: 800; display: grid; place-items: center; }
 
-  .arch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; align-items: stretch; margin: 2mm 0 3mm; }
+  .arch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2.6mm; align-items: stretch; margin: 1.5mm 0 2.2mm; }
   .arch .box { background: var(--soft); }
   .arch .box h4 { color: var(--brand-2); }
   svg text { font-family: "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; }
@@ -115,7 +117,7 @@
     <h1>조선·보세창고 제조기업 사내 IT 운영 환경<br>가상화 홈랩 구축 · 운영 · 재해 복구 실측</h1>
     <div class="subtitle">OPNsense 8 VLAN 망 분리 · Active Directory RBAC · 비도메인 Pull 백업 · DR 3종 · 통합 운영 포털</div>
     <div class="meta">
-      <span>검증일 2026-12-18 (KST)</span><span>Windows 11 Pro · Hyper-V · Ryzen 7 5800X · RAM 48GB</span><span>저장소 <code>corp-it-ops-lab</code></span>
+      <span>1인 설계·구축·검증</span><span>검증일 2026-12-18 (KST)</span><span>Windows 11 Pro · Hyper-V · Ryzen 7 5800X · RAM 48GB</span><span><a href="https://github.com/jeonking80/corp-it-ops-lab">github.com/jeonking80/corp-it-ops-lab</a></span>
     </div>
   </header>
 
@@ -134,7 +136,7 @@
       <div class="kpi"><div class="l">Pester 단위 테스트</div><div class="v">86/86</div><div class="d">PSScriptAnalyzer 0건</div></div>
       <div class="kpi"><div class="l">DR-01 파일·ACL</div><div class="v">11.8초</div><div class="d">목표 30분 이내</div></div>
       <div class="kpi"><div class="l">DR-02 SQL DB</div><div class="v">9.3초</div><div class="d">목표 45분 이내</div></div>
-      <div class="kpi"><div class="l">DR-03 방화벽 오설정</div><div class="v">149.2초</div><div class="d">목표 15분 · RPO 0</div></div>
+      <div class="kpi"><div class="l">DR-03 방화벽 오설정</div><div class="v">2분 29초</div><div class="d">149.2초 / 15분 · RPO 0</div></div>
       <div class="kpi"><div class="l">INC-2026-001 순수 조치</div><div class="v">약 14.7초</div><div class="d">전체 시연 651.6초</div></div>
     </div>
     <div class="notice"><b>검증 환경 고지</b> — 실제 기업 상용망이 아닌 단일 PC 가상화 홈랩(Windows 11 Pro / Hyper-V)에서 검증한 결과입니다. 모든 설정·로그·캡처는 마스킹 검사(<code>tools/mask_check.ps1</code>)와 시크릿 스캔(gitleaks)을 통과한 비식별 증적만 저장소에 커밋했습니다.</div>
@@ -368,7 +370,7 @@
       <div class="box">
         <div class="id">DR-03 · 방화벽 오설정</div>
         <div class="small muted">CORP-FW-01 ↔ CORP-PC-001 ↔ Kuma</div>
-        <div class="rto">149.2초</div>
+        <div class="rto">2분 29초 <span class="small muted">(149.2초)</span></div>
         <div class="small">목표 ≤ 15분 · <b>RPO 0</b> (config.xml SHA-256 일치)</div>
         <div class="bar"><span style="width:16.6%"></span></div>
         <div class="small muted">목표 RTO의 16.6% 사용</div>
@@ -380,7 +382,7 @@
       <tbody>
         <tr><td class="c"><b>DR-01</b></td><td class="c">24시간 / 30분</td><td class="c">48.1분 / <b>11.8초</b></td><td><code>check_share_acl.ps1</code> EXIT=0, prod01 Release 읽기·쓰기 차단·Source 거부 유지</td></tr>
         <tr><td class="c"><b>DR-02</b></td><td class="c">24시간 / 45분</td><td class="c">56.2분 / <b>9.3초</b></td><td>복원 후 5/5행 일치, SRV 구역에서 TCP 1433 SQL 조회 성공</td></tr>
-        <tr><td class="c"><b>DR-03</b></td><td class="c">0 / 15분</td><td class="c"><b>0</b> / <b>149.2초</b></td><td>차단 로그·Kuma Webhook 2건 확인 → 원복 후 접속 정상화(True, True, True)</td></tr>
+        <tr><td class="c"><b>DR-03</b></td><td class="c">0 / 15분</td><td class="c"><b>0</b> / <b>2분 29초 (149.2초)</b></td><td>차단 로그·Kuma Webhook 2건 확인 → 원복 후 접속 정상화(True, True, True)</td></tr>
       </tbody>
     </table>
   </section>
@@ -419,14 +421,14 @@
     </table>
     <h3>안전장치</h3>
     <ul>
-      <li><b>확인 모달 + 확인 헤더:</b> VM 전원, AD 반영, 장애 주입·복구, 파일/SQL 백업, DR 실행은 대상·요청·영향을 모달로 보여준 뒤에만 <code>X-Confirm-Action: YES</code> 헤더를 붙여 보냅니다. 헤더가 없으면 서버가 HTTP 400으로 거부합니다.</li>
+      <li><b>확인 모달 + 승인 헤더:</b> VM 전원, AD 반영, 장애 주입·복구, 파일/SQL 백업, DR 실행은 대상·요청·영향을 모달로 검증한 뒤에만 <code>X-Confirm-Action: YES</code> 헤더를 붙여 전송하며, 누락 시 서버가 HTTP 400으로 거부합니다.</li>
       <li><b>SoD 서버 판정:</b> 계정 변경은 서버가 프리뷰에서 정책을 판정하며, 위반이면 실행 버튼이 열리지 않고 서버도 HTTP 422로 다시 막습니다.</li>
       <li><b>비동기 작업 콘솔:</b> 백업·DR·AD 실행은 작업 ID를 받아 <code>GET /api/jobs/{id}/stream</code>(SSE)의 <code>log · done · error</code> 이벤트를 하단 콘솔에 실시간 출력합니다.</li>
     </ul>
   </section>
 
   <!-- =============== 10. Phase 1 =============== -->
-  <section>
+  <section class="page-break">
     <h2><span class="no">10</span>Phase 1 헬프데스크 장애 INC-2026-001 · 실기 캡처</h2>
     <p>생산팀 <code>prod01</code>이 <code>\\CORP-FS-01\CAD_Release</code>를 열지 못하는 장애입니다. 클라이언트 오류만으로는 SMB 공유 권한과 NTFS 권한 중 어디가 막혔는지 알 수 없어, 진단 스크립트는 4단계 실패를 "원인 C 후보"로만 판정하고 서버에서 둘을 분리 점검했습니다. 누락된 NTFS 읽기 권한 1건(<code>prod01:(OI)(CI)RX</code>)만 복구하고, <code>Everyone</code> 허용이나 상속 재활성화는 기밀 폴더 노출 위험으로 배제했습니다.</p>
     <table>

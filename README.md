@@ -43,8 +43,17 @@
 ## 통합 사내 IT 운영 포털 (`ops-portal/`)
 
 - **아키텍처:** Windows 11 Hyper-V 호스트에서 FastAPI 제어 플레인([`ops-portal/backend/`](./ops-portal/backend/)) + PowerShell Direct 브리지([`ops_bridge.ps1`](./ops-portal/backend/ps_scripts/ops_bridge.ps1)) + SSH(`OPNsense`, `CORP-MGMT-DOCKER`)를 통해 OPNsense 방화벽 정책(`67/67`)을 유지한 채 8대 VM을 직접 제어·조회합니다.
+- **프론트엔드 UI:** 무빌드 정적 ES 모듈 SPA([`ops-portal/frontend/`](./ops-portal/frontend/))가 `http://127.0.0.1:8787/`에서 직접 서빙되며 5개 실시간 운영 메뉴(통합 관제 · AD/SoD/ACL · 헬프데스크 `INC-2026-001` · Pull 백업 · DR-01~03 콘솔)와 SSE 로그 스트림을 제공합니다.
 - **실행 런처 & API 명세:** [`start_backend.ps1`](./ops-portal/start_backend.ps1) · [`openapi.json`](./ops-portal/openapi.json) (`27`개 엔드포인트) · [Claude 프론트엔드/PDF 설계 명세 (`CLAUDE_FRONTEND_SPEC.md`)](./ops-portal/CLAUDE_FRONTEND_SPEC.md)
 - **오프라인 테스트:** `CORP_OPS_MODE=replay` 환경에서 커밋된 실제 증적 기반 단위 테스트(`test_api.py` 11/11) 실행
+
+---
+
+## 포트폴리오 제출용 산출물 (`deliverables/`)
+
+- [사람인 제출용 2장 개요서 PDF](./deliverables/corp-it-ops-lab-saramin-2page.pdf) ([HTML 원본](./deliverables/saramin_2page.html)) — 8-VLAN 토폴로지, 핵심 정량 KPI, 4개 기존 포트폴리오 연계, DR-01~03 실측, 대표 실기 캡처 3종
+- [상세 기술 설명서 PDF (7쪽)](./deliverables/corp-it-ops-lab-technical-guide.pdf) ([HTML 원본](./deliverables/technical_guide.html)) — 전체 아키텍처·방화벽 67/67·AD RBAC/SACL/SoD·Pull 백업·DR 타임라인·트러블슈팅 6건·`ops-portal`·실기 캡처 7종
+- [PDF 빌드 스크립트 (`build_pdfs.py`)](./deliverables/build_pdfs.py) — Playwright/Chromium 기반 A4 PDF 재생성 및 깨진 이미지·쪽수 검증
 
 ---
 
@@ -56,8 +65,15 @@ corp-it-ops-lab/
 ├── shipyard-it-ops-lab-plan_2.md          # 기획안 v3 최종 확정본 (설계 기준)
 ├── development-plan.md                    # 개발계획서 v1.1 (M0~M6, WBS, PR #1)
 ├── execution-plan.md                      # 실행 계획서 (확정 PC/Hyper-V 환경 기반)
-├── ops-portal/                            # 통합 IT 운영 포털 제어 플레인 & Claude UI 명세
+├── deliverables/                          # 제출용 A4 PDF 2종, HTML 원본, PDF 빌드 스크립트
+│   ├── corp-it-ops-lab-saramin-2page.pdf
+│   ├── corp-it-ops-lab-technical-guide.pdf
+│   ├── saramin_2page.html
+│   ├── technical_guide.html
+│   └── build_pdfs.py
+├── ops-portal/                            # 통합 IT 운영 포털 (FastAPI 제어 플레인 + 정적 SPA)
 │   ├── backend/                           # FastAPI API, SoD 엔진, Hyper-V PS Direct 브리지, API 테스트
+│   ├── frontend/                          # 무빌드 정적 ES 모듈 SPA (5개 실시간 운영 메뉴 · SSE 콘솔)
 │   ├── start_backend.ps1                  # 호스트 DPAPI 자격 증명 런처 (Live/Replay)
 │   ├── openapi.json                       # 27개 엔드포인트 확정 OpenAPI 3 스펙
 │   └── CLAUDE_FRONTEND_SPEC.md            # Claude 프론트엔드 5메뉴 & PDF 2종 구현 명세서
