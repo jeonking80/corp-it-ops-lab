@@ -284,6 +284,45 @@ class OpsPortalApiTests(unittest.TestCase):
         bad = self.client.get("/api/evidence/screenshots/does_not_exist.png")
         self.assertEqual(bad.status_code, 404)
 
+    def test_12_fractional_ram_and_wireguard_parser(self) -> None:
+        from app.executors import _parse_wg_show
+        from app.models import VmInfo
+
+        vm = VmInfo(
+            name="CORP-FS-01",
+            state="Running",
+            role="File Server",
+            vlan="VLAN 20",
+            ip="10.10.20.20",
+            vcpu=2,
+            ramGb=1.8,
+            domainJoined="Joined",
+            uptimeSec=120,
+            checkpoint="CORP-FS-01_M4_ready",
+        )
+        self.assertAlmostEqual(vm.ramGb, 1.8)
+
+        sample_wg = (
+            "interface: wg0\n"
+            "  listening port: 51820\n\n"
+            "peer: <SAMPLE_PUBKEY_1>\n"
+            "  endpoint: 192.168.150.10:35821\n"
+            "  allowed ips: 10.10.99.10/32\n"
+            "  latest handshake: 12 seconds ago\n\n"
+            "peer: <SAMPLE_PUBKEY_2>\n"
+            "  endpoint: 192.168.150.10:51297\n"
+            "  allowed ips: 10.10.99.2/32\n"
+            "  latest handshake: 4 seconds ago\n"
+        )
+        peers = _parse_wg_show(sample_wg)
+        self.assertEqual(len(peers), 2)
+        self.assertEqual(peers[0]["name"], "sales_vpn")
+        self.assertEqual(peers[0]["allowedIps"], "10.10.99.10/32")
+        self.assertEqual(peers[0]["endpoint"], "192.168.150.10:35821")
+        self.assertEqual(peers[0]["latestHandshake"], "12 seconds ago")
+        self.assertEqual(peers[1]["name"], "admin_vpn")
+        self.assertEqual(peers[1]["allowedIps"], "10.10.99.2/32")
+
 
 if __name__ == "__main__":
     unittest.main()

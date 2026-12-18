@@ -82,6 +82,47 @@ def _read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8-sig")
 
 
+def _parse_wg_show(raw_output: str) -> list[dict[str, Any]]:
+    peers: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    split_routes = ["10.10.99.1/32", "10.10.20.0/24", "10.10.25.0/24", "10.10.10.0/24"]
+
+    for raw_ln in raw_output.splitlines():
+        line = raw_ln.strip()
+        if not line:
+            continue
+        if line.startswith("peer:"):
+            if current is not None:
+                peers.append(current)
+            current = {
+                "name": f"peer-{len(peers) + 1}",
+                "allowedIps": "",
+                "endpoint": "-",
+                "latestHandshake": "-",
+                "splitTunnelRoutes": list(split_routes),
+            }
+            continue
+        if current is None or ":" not in line:
+            continue
+        key, val = line.split(":", 1)
+        k = key.strip().lower()
+        v = val.strip()
+        if k == "endpoint":
+            current["endpoint"] = v
+        elif k == "allowed ips":
+            current["allowedIps"] = v
+            if "10.10.99.10" in v:
+                current["name"] = "sales_vpn"
+            elif "10.10.99.2" in v:
+                current["name"] = "admin_vpn"
+        elif k == "latest handshake":
+            current["latestHandshake"] = v
+
+    if current is not None:
+        peers.append(current)
+    return peers
+
+
 class BaseOpsExecutor(ABC):
     mode: OpsMode
 
@@ -569,12 +610,19 @@ class LiveHyperVExecutor(EvidenceReplayExecutor):
             "-o",
             "BatchMode=yes",
             "-o",
+            "StrictHostKeyChecking=accept-new",
+            "-o",
             f"ConnectTimeout={min(timeout_sec, 10)}",
             f"{user}@{host}",
             remote_cmd,
         ]
-        res = subprocess.run(cmd, text=True, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout_sec)
-        return res.returncode, res.stdout, res.stderr
+        try:
+            res = subprocess.run(cmd, text=True, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout_sec)
+            return res.returncode, res.stdout, res.stderr
+        except subprocess.TimeoutExpired:
+            return 124, "", f"SSH timeout ({timeout_sec}s) to {user}@{host}"
+        except OSError as exc:
+            return 127, "", str(exc)
 
     def get_noc_overview(self) -> dict[str, Any]:
         vm_data = self._run_ps_bridge("GetVmInventory")
@@ -613,7 +661,7 @@ class LiveHyperVExecutor(EvidenceReplayExecutor):
         rc, out, err = self._run_ssh(
             OPNSENSE_USER,
             OPNSENSE_HOST,
-            "grep -e ',block,' /var/log/filter/latest.log | tail -n 40",
+            "(grep -h -e ',block,' /var/log/filter/latest.log 2>/dev/null || true) | tail -n 40",
         )
         if rc != 0:
             raise RuntimeError(f"OPNsense SSH live block query failed (ensure SSH key is authorized on {OPNSENSE_USER}@{OPNSENSE_HOST}): {err.strip()}")
@@ -624,10 +672,20 @@ class LiveHyperVExecutor(EvidenceReplayExecutor):
         rc, out, err = self._run_ssh(OPNSENSE_USER, OPNSENSE_HOST, "wg show wg0")
         if rc != 0:
             raise RuntimeError(f"OPNsense WireGuard SSH query failed: {err.strip()}")
-        return {"mode": self.mode, "interface": "wg0", "listeningPort": 51820, "rawOutput": out.strip(), "peers": []}
+        return {
+            "mode": self.mode,
+            "interface": "wg0",
+            "listeningPort": 51820,
+            "rawOutput": out.strip(),
+            "peers": _parse_wg_show(out),
+        }
 
     def get_kuma_alerts(self) -> dict[str, Any]:
-        rc, out, err = self._run_ssh(MGMT_USER, MGMT_HOST, "tail -n 50 /var/log/corp-webhook-alerts.jsonl")
+        rc, out, err = self._run_ssh(
+            MGMT_USER,
+            MGMT_HOST,
+            "test -f /var/log/corp-webhook-alerts.jsonl && tail -n 50 /var/log/corp-webhook-alerts.jsonl || true",
+        )
         if rc != 0:
             raise RuntimeError(f"MGMT Docker Webhook SSH query failed: {err.strip()}")
         alerts: list[dict[str, Any]] = []
