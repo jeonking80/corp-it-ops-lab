@@ -1,19 +1,21 @@
 # corp-it-ops-lab
 
-조선·보세창고 제조 기업의 사내 IT 운영 환경을 가상화 홈랩으로 재현한 **통합 IT 인프라·헬프데스크 운영 실습 포트폴리오**입니다.
+**사내 IT 인프라 구축 및 장애·재해 복구(DR) 운영 자동화** — 단일 PC(Windows 11 Pro / Hyper-V)에서 8개 VLAN 망 분리(OPNsense), AD/GPO/RBAC/SACL 권한 통제, 비도메인 Pull 백업, DR 3종 실측, 통합 웹 운영 포털까지 전 과정을 설계·검증한 포트폴리오입니다.
+
+- **시연 영상 바로 재생 (Web Player):** [https://jeonking80.github.io/corp-it-ops-lab/](https://jeonking80.github.io/corp-it-ops-lab/) *(5개 운영 시나리오 챕터 즉시 재생)*
 
 > **검증 환경 고지:** 본 저장소는 실제 기업 상용망이 아닌 **단일 PC 가상화 홈랩(Windows 11 Pro / Hyper-V)** 환경에서 설계·검증하는 포트폴리오 프로젝트입니다. 모든 증적은 민감정보(공인 IP, 키, 토큰, 비밀번호) 마스킹 점검을 거친 뒤 커밋합니다.
 
 ---
 
-## 기존 포트폴리오와의 연결
+## 핵심 업무 구역별 보안 통제
 
-| 프로젝트 | 영역 | `corp-it-ops-lab` 인프라 연결 |
-| :--- | :--- | :--- |
-| **TradeFlow AI** | 선박 부품 해외영업 자동화 (OCR/RAG/Mock ERP) | 사무망(`VLAN 30`) 배치, 대외 API 통제, 견적서 공유폴더 권한 분리 |
-| **WMS Lite** | 보세창고 운영관리 SaaS | 창고망(`VLAN 50`) 단말 분리, 내부 DNS·앱 경로 통제 |
-| **QC Trace** | .NET 8 + SQL Server 2022 LOT 검사·출하 이력 | DB 구역(`VLAN 25`) 분리, `sqlcmd` 백업·복원 DR 검증 |
-| **HMI-MES** | OPC UA 설비 감시·제어 | 현장 OT망(`VLAN 40`) 인터넷 차단, `SRV → YARD_OT:4840` 단방향 허용 |
+| 구역 | 대상 업무 · 단말 | 배치 VLAN | 핵심 통제 정책 |
+| :--- | :--- | :--- | :--- |
+| **본사 사무망 · 원격** | 사무 단말(`CORP-PC-001`) · 외근/관리자 VPN | `HQ_CORP` (`VLAN 30`) + `WG_VPN` (`VLAN 99`) | AD·GPO, 7공유 RBAC, 대외 HTTPS 443 허용, DB `1433` 직접 접근 차단 |
+| **보세창고 단말망** | 입출고·재고 단말 (`VLAN 50`) | `WH_BONDED` (도메인 비가입) | 내부 DNS `53`·SRV `443`·`WH_Bonded` 공유만 허용, 외부 인터넷·SMB 차단 |
+| **DB 전용망** | SQL Server 2022 (`CORP-DB-01` / `QC_Trace_Lab`) | `SRV_DB` (`VLAN 25`) | `SRV → SRV_DB:1433`만 허용, 사무망 직접 차단, Pull 백업 + DR-02 (`9.3초`) |
+| **현장 설비망 (OT)** | OPC UA `4840` 제어 구역 | `YARD_OT` (`VLAN 40`) | 인터넷 전면 차단, `SRV → YARD_OT:4840`·`MGMT → OT:22`만 허용 |
 
 ---
 
@@ -44,16 +46,17 @@
 
 - **아키텍처:** Windows 11 Hyper-V 호스트에서 FastAPI 제어 플레인([`ops-portal/backend/`](./ops-portal/backend/)) + PowerShell Direct 브리지([`ops_bridge.ps1`](./ops-portal/backend/ps_scripts/ops_bridge.ps1)) + SSH(`OPNsense`, `CORP-MGMT-DOCKER`)를 통해 OPNsense 방화벽 정책(`67/67`)을 유지한 채 8대 VM을 직접 제어·조회합니다.
 - **프론트엔드 UI:** 무빌드 정적 ES 모듈 SPA([`ops-portal/frontend/`](./ops-portal/frontend/))가 `http://127.0.0.1:8787/`에서 직접 서빙되며 5개 실시간 운영 메뉴(통합 관제 · AD/SoD/ACL · 헬프데스크 `INC-2026-001` · Pull 백업 · DR-01~03 콘솔)와 SSE 로그 스트림을 제공합니다.
-- **실행 런처 & API 명세:** [`start_backend.ps1`](./ops-portal/start_backend.ps1) · [`openapi.json`](./ops-portal/openapi.json) (`27`개 엔드포인트) · [Claude 프론트엔드/PDF 설계 명세 (`CLAUDE_FRONTEND_SPEC.md`)](./ops-portal/CLAUDE_FRONTEND_SPEC.md)
-- **오프라인 테스트:** `CORP_OPS_MODE=replay` 환경에서 커밋된 실제 증적 기반 단위 테스트(`test_api.py` 11/11) 실행
+- **실행 런처 & API 명세:** [`prepare_live_lab.ps1`](./ops-portal/prepare_live_lab.ps1) · [`start_backend.ps1`](./ops-portal/start_backend.ps1) · [`record_demo_video.py`](./ops-portal/record_demo_video.py) · [`openapi.json`](./ops-portal/openapi.json) (`27`개 엔드포인트) · [Claude 프론트엔드/PDF 설계 명세 (`CLAUDE_FRONTEND_SPEC.md`)](./ops-portal/CLAUDE_FRONTEND_SPEC.md)
+- **오프라인 테스트:** `CORP_OPS_MODE=replay` 환경에서 커밋된 실제 증적 기반 단위 테스트(`test_api.py` 12/12) 실행
 
 ---
 
-## 포트폴리오 제출용 산출물 (`deliverables/`)
+## 포트폴리오 제출용 산출물 (`deliverables/` · `docs/`)
 
-- [사람인 제출용 2장 개요서 PDF](./deliverables/corp-it-ops-lab-saramin-2page.pdf) ([HTML 원본](./deliverables/saramin_2page.html)) — 8-VLAN 토폴로지, 핵심 검증 KPI, 업무 구역별 보안 통제 정책, DR-01~03 복구 검증, 대표 실기 캡처 3종
-- [상세 기술 설명서 PDF (7쪽)](./deliverables/corp-it-ops-lab-technical-guide.pdf) ([HTML 원본](./deliverables/technical_guide.html)) — 전체 아키텍처·방화벽 67/67·AD RBAC/SACL/SoD·Pull 백업·DR 타임라인·트러블슈팅 6건·`ops-portal`·실기 캡처 7종
-- [PDF 빌드 스크립트 (`build_pdfs.py`)](./deliverables/build_pdfs.py) — Playwright/Chromium 기반 A4 PDF 재생성 및 깨진 이미지·쪽수 검증
+- **시연 영상 웹 플레이어 (즉시 재생):** [https://jeonking80.github.io/corp-it-ops-lab/](https://jeonking80.github.io/corp-it-ops-lab/) ([`docs/index.html`](./docs/index.html), [`corp-it-ops-lab-demo.mp4`](./docs/corp-it-ops-lab-demo.mp4) 1080p 5챕터 바로가기)
+- [사람인 제출용 2장 개요서 PDF](./deliverables/corp-it-ops-lab-saramin-2page.pdf) ([HTML 원본](./deliverables/saramin_2page.html)) — 시연 영상 클릭 링크 내장, 8-VLAN 토폴로지, 핵심 검증 KPI, 업무 구역별 보안 통제 정책, DR-01~03 복구 검증, 대표 실기 캡처 3종
+- [상세 기술 설명서 PDF (7쪽)](./deliverables/corp-it-ops-lab-technical-guide.pdf) ([HTML 원본](./deliverables/technical_guide.html)) — 시연 영상 클릭 링크 내장, 전체 아키텍처·방화벽 67/67·AD RBAC/SACL/SoD·Pull 백업·DR 타임라인·트러블슈팅 6건·`ops-portal`·실기 캡처 7종
+- [PDF 빌드 스크립트 (`build_pdfs.py`)](./deliverables/build_pdfs.py) — Playwright/Chromium 기반 A4 PDF 재생성 및 깨진 이미지·링크 URI·쪽수 검증
 
 ---
 

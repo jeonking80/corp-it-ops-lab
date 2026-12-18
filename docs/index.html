@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시연 영상 · 사내 IT 인프라 구축 및 장애·재해 복구(DR) 운영 자동화</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2338bdf8'/%3E%3Ctext x='16' y='21' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2304111c'%3EIT%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b1017;
+    --panel: #141c27;
+    --panel-2: #1a2431;
+    --line: #243142;
+    --text: #e4ebf3;
+    --text-2: #b4c0ce;
+    --muted: #8a99ad;
+    --accent: #38bdf8;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top center, #132033 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 36px; }
+  .header {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 18px;
+  }
+  .eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; }
+  h1 { margin: 4px 0 4px; font-size: clamp(20px, 2.5vw, 27px); letter-spacing: -0.02em; }
+  .sub { font-size: 13.5px; color: var(--text-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    text-decoration: none; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: #fff; }
+  .btn.primary { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe; }
+
+  .player-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  video {
+    display: block; width: 100%; max-height: 70vh; background: #05080d; outline: none;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 16px; background: var(--panel-2); border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--text-2);
+  }
+  .chapters {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px; margin-top: 14px;
+  }
+  .chap {
+    text-align: left; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px 13px; color: var(--text); cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .chap:hover { border-color: var(--accent); background: var(--panel-2); }
+  .chap.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+  .chap .t { font-size: 11.5px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .chap .name { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px; margin-top: 18px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi .v { font-size: 20px; font-weight: 800; color: var(--ok); }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+
+  .note {
+    margin-top: 18px; padding: 13px 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(20, 28, 39, 0.72);
+    font-size: 12.5px; color: var(--text-2);
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="header">
+    <div>
+      <div class="eyebrow">CORP-IT-OPS-LAB · 실기 검증 운영 포털 시연</div>
+      <h1>사내 IT 인프라 구축 및 장애·재해 복구(DR) 운영 자동화</h1>
+      <div class="sub">Hyper-V 8대 VM · OPNsense 8-VLAN 방화벽 · AD 직무 분리(SoD) · 격리 Pull 백업 · DR-01~03 통합 제어 콘솔</div>
+    </div>
+    <div class="links">
+      <a class="btn primary" href="https://github.com/jeonking80/corp-it-ops-lab" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>
+      <a class="btn" href="https://github.com/jeonking80/corp-it-ops-lab/blob/main/deliverables/corp-it-ops-lab-saramin-2page.pdf" target="_blank" rel="noopener noreferrer">사람인 2쪽 PDF ↗</a>
+      <a class="btn" href="https://github.com/jeonking80/corp-it-ops-lab/blob/main/deliverables/corp-it-ops-lab-technical-guide.pdf" target="_blank" rel="noopener noreferrer">상세 기술 설명서 (7쪽) ↗</a>
+    </div>
+  </header>
+
+  <section class="player-card">
+    <video id="demo-video" src="./corp-it-ops-lab-demo.mp4" poster="./poster.png" controls autoplay muted playsinline preload="metadata">
+      브라우저가 HTML5 MP4 재생을 지원하지 않습니다. <a href="./corp-it-ops-lab-demo.mp4">영상 파일 직접 다운로드</a>
+    </video>
+    <div class="toolbar">
+      <span>클릭 즉시 무음 자동 재생됩니다(오른쪽 아래 볼륨·전체 화면 조절 가능). 아래 챕터를 누르면 해당 장면으로 바로 이동합니다.</span>
+      <a class="btn" href="./corp-it-ops-lab-demo.mp4" download>MP4 내려받기 ⬇</a>
+    </div>
+  </section>
+
+  <section class="chapters" id="chapters" aria-label="시연 챕터 이동"></section>
+
+  <section class="kpis" aria-label="핵심 실측 지표">
+    <div class="kpi"><div class="l">OPNsense 방화벽 매트릭스</div><div class="v">67/67 PASS</div></div>
+    <div class="kpi"><div class="l">7개 공유폴더 ACL 불일치</div><div class="v">0건 (5/5 RBAC)</div></div>
+    <div class="kpi"><div class="l">DR-01 파일·ACL 복구 RTO</div><div class="v">11.8초</div></div>
+    <div class="kpi"><div class="l">DR-02 SQL DB 복구 RTO</div><div class="v">9.3초</div></div>
+    <div class="kpi"><div class="l">DR-03 방화벽 오설정 RTO</div><div class="v">2분 29초 (RPO 0)</div></div>
+  </section>
+
+  <div class="note">
+    <strong>시연 모드 안내:</strong> 본 영상은 실제 Hyper-V 홈랩에서 수집해 저장소에 커밋한 실측 증적(JSON·로그·캡처)을 <code>ops-portal</code> 백엔드(<code>EVIDENCE REPLAY</code>)로 구동해 전 메뉴 워크플로를 녹화한 1080p 시연본입니다. Hyper-V 호스트 PC에서는 동일한 포털과 <code>ops-portal/record_demo_video.py --url http://127.0.0.1:8787</code> 스크립트로 8대 VM을 실시간 제어(<code>LIVE HYPER-V</code>)하며 그대로 녹화·재현할 수 있습니다.
+  </div>
+</main>
+
+<script>
+(() => {
+  const FALLBACK = [
+    { id: 'noc', title: '01. 통합 관제 (VM · 8-VLAN · Kuma · OPNsense)', startSec: 0 },
+    { id: 'ad', title: '02. AD 계정 SoD · 7공유 ACL · HR 감사', startSec: 19 },
+    { id: 'helpdesk', title: '03. 헬프데스크 INC-2026-001 진단·재현·최소 복구', startSec: 38 },
+    { id: 'backup', title: '04. 비도메인 격리 Pull 백업 · 디스크 점검 (SSE)', startSec: 55 },
+    { id: 'dr', title: '05. DR-01~03 재해 복구 · RTO/RPO 실측 콘솔', startSec: 64 },
+  ];
+
+  const video = document.getElementById('demo-video');
+  const box = document.getElementById('chapters');
+  let items = FALLBACK;
+
+  function fmt(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function renderChapters() {
+    box.innerHTML = items.map((c, idx) => `
+      <button type="button" class="chap" data-idx="${idx}" data-sec="${c.startSec}">
+        <div class="t">${fmt(c.startSec)}</div>
+        <div class="name">${c.title}</div>
+      </button>
+    `).join('');
+    box.querySelectorAll('.chap').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        video.currentTime = Number(btn.dataset.sec || 0);
+        video.play().catch(() => {});
+        syncActive();
+      });
+    });
+    syncActive();
+  }
+
+  function syncActive() {
+    const now = video.currentTime || 0;
+    let activeIdx = 0;
+    for (let i = 0; i < items.length; i += 1) {
+      if (now >= Number(items[i].startSec)) activeIdx = i;
+    }
+    box.querySelectorAll('.chap').forEach((el, idx) => {
+      el.classList.toggle('active', idx === activeIdx);
+    });
+  }
+
+  video.addEventListener('timeupdate', syncActive);
+  fetch('./chapters.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && Array.isArray(data.chapters) && data.chapters.length) {
+        items = data.chapters;
+      }
+      renderChapters();
+    })
+    .catch(() => renderChapters());
+})();
+</script>
+</body>
+</html>

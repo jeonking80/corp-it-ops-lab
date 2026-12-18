@@ -5,10 +5,12 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+import zlib
 
 from playwright.sync_api import sync_playwright
 
 DELIVERABLES_DIR = pathlib.Path(__file__).resolve().parent
+DEMO_PLAYER_URL = "https://jeonking80.github.io/corp-it-ops-lab/"
 TARGETS = [
     {
         "html": DELIVERABLES_DIR / "saramin_2page.html",
@@ -28,6 +30,20 @@ TARGETS = [
 def count_pdf_pages(pdf_path: pathlib.Path) -> int:
     data = pdf_path.read_bytes()
     return len(re.findall(rb"/Type\s*/Page\b", data))
+
+
+def verify_pdf_uri(pdf_path: pathlib.Path, target_url: str) -> bool:
+    raw = pdf_path.read_bytes()
+    needle = target_url.encode("utf-8")
+    if needle in raw:
+        return True
+    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw, flags=re.DOTALL):
+        try:
+            if needle in zlib.decompress(m.group(1)):
+                return True
+        except zlib.error:
+            pass
+    return False
 
 
 def build_all() -> int:
@@ -78,15 +94,20 @@ def build_all() -> int:
                 page.close()
 
                 pages = count_pdf_pages(pdf_path)
+                uri_ok = verify_pdf_uri(pdf_path, DEMO_PLAYER_URL)
                 size_kb = pdf_path.stat().st_size / 1024.0
                 print(
                     f"[OK] {pdf_path.name}: pages={pages} imgs={len(images)} "
-                    f"broken=0 size={size_kb:.1f}KB"
+                    f"broken=0 uri_ok={uri_ok} size={size_kb:.1f}KB"
                 )
                 if pages < item["min_pages"] or pages > item["max_pages"]:
                     raise RuntimeError(
                         f"Page count out of bounds for {pdf_path.name}: "
                         f"got {pages}, expected [{item['min_pages']}..{item['max_pages']}]"
+                    )
+                if not uri_ok:
+                    raise RuntimeError(
+                        f"Missing clickable URI link {DEMO_PLAYER_URL} in {pdf_path.name}"
                     )
         finally:
             browser.close()

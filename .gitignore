@@ -26,8 +26,9 @@ config.xml
 *.ova
 *.ovf
 
-# Raw screen recordings (keep only masked screenshots / short clips when needed)
+# Raw screen recordings (keep only masked screenshots / published GitHub Pages demo clip)
 *.mp4
+!docs/corp-it-ops-lab-demo.mp4
 *.mkv
 *.mov
 *.avi

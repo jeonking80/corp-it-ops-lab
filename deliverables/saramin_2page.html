@@ -46,7 +46,15 @@
   .nowrap { white-space: nowrap; }
 
   .head { border-bottom: 2.5px solid var(--brand); padding-bottom: 2.4mm; }
+  .eyebrow-row { display: flex; justify-content: space-between; align-items: center; gap: 3mm; margin-bottom: 0.4mm; }
   .eyebrow { font-size: 7.8pt; font-weight: 700; color: var(--brand); letter-spacing: 0.06em; }
+  .demo-btn {
+    display: inline-flex; align-items: center; gap: 1mm;
+    padding: 0.55mm 2.5mm; border-radius: 99px;
+    background: var(--brand); color: #fff !important; font-size: 7.3pt; font-weight: 700;
+    letter-spacing: 0; text-decoration: none; white-space: nowrap;
+  }
+  .demo-btn:hover { background: #09498c; text-decoration: none; }
   .sub { font-size: 9.6pt; color: var(--ink-2); margin-top: 0.9mm; }
   .tags { display: flex; flex-wrap: wrap; gap: 1.2mm; margin-top: 1.6mm; }
   .tag { font-size: 7.2pt; padding: 0.25mm 1.9mm; border-radius: 99px; background: #eaf0f7; color: var(--brand); font-weight: 700; }
@@ -90,7 +98,10 @@
 <!-- ======================== PAGE 1 ======================== -->
 <section class="page first">
   <header class="head">
-    <div class="eyebrow">IT 인프라 운영 포트폴리오 · CORP-IT-OPS-LAB · 1인 설계·구축·검증 (2026-12-18)</div>
+    <div class="eyebrow-row">
+      <div class="eyebrow">IT 인프라 운영 포트폴리오 · CORP-IT-OPS-LAB · 1인 설계·구축·검증 (2026-12-18)</div>
+      <a class="demo-btn" href="https://jeonking80.github.io/corp-it-ops-lab/">▶ 시연 영상 바로 재생 ↗</a>
+    </div>
     <h1>사내 IT 인프라 구축 및 장애·재해 복구(DR) 운영 자동화</h1>
     <div class="sub">Hyper-V 기반 8개 망 분리(OPNsense) · AD 권한 통제 · 격리 백업 · 통합 운영 포털</div>
     <div class="tags">
@@ -272,11 +283,11 @@
   </div>
 
   <div class="box">
-    <h3>저장소 · 문서 · 데모</h3>
+    <h3>저장소 · 문서 · 시연 영상</h3>
     <ul>
-      <li><b>GitHub 저장소:</b> <a href="https://github.com/jeonking80/corp-it-ops-lab">https://github.com/jeonking80/corp-it-ops-lab</a> — 자동화 스크립트, 방화벽 설정 생성기, 실기 증적 로그, GitHub Actions CI 4종 통과</li>
-      <li><b>상세 문서 · 시연:</b> 상세 기술 설명서(<code>deliverables/corp-it-ops-lab-technical-guide.pdf</code>, 7쪽), <code>phase1-mvp/summary.md</code>, <code>phase2-full/summary.md</code> 및 실기 포털 시연 영상 제공</li>
-      <li><b>포털 체험(증적 재생):</b> <code>ops-portal/backend</code>에서 <code>CORP_OPS_MODE=replay uvicorn app.main:app --port 8787</code> 실행 후 <code>http://127.0.0.1:8787/</code> 접속 (Hyper-V 호스트에서는 실기 제어 모드 지원)</li>
+      <li><b>시연 영상 (클릭 즉시 재생):</b> <a href="https://jeonking80.github.io/corp-it-ops-lab/">https://jeonking80.github.io/corp-it-ops-lab/</a> — 통합 관제·AD SoD·헬프데스크·Pull 백업·DR 5개 시나리오 웹 플레이어</li>
+      <li><b>GitHub 저장소 · CI:</b> <a href="https://github.com/jeonking80/corp-it-ops-lab">https://github.com/jeonking80/corp-it-ops-lab</a> — 자동화 스크립트, 방화벽 설정 생성기, 실기 증적, Actions 4종 통과</li>
+      <li><b>상세 문서 · 로컬 체험:</b> 상세 기술 설명서(<code>deliverables/corp-it-ops-lab-technical-guide.pdf</code>, 7쪽) 및 <code>CORP_OPS_MODE=replay</code>로 포털 로컬 실행 가능</li>
     </ul>
   </div>
 
