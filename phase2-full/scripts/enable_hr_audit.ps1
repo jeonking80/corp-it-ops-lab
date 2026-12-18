@@ -3,7 +3,7 @@
     HR_Finance 기밀 폴더 NTFS SACL 및 Windows 파일 시스템 감사 정책 활성화 스크립트
 
 .DESCRIPTION
-    CORP-FS-01에서 File System 감사 하위 범주(GUID {0CCE921D-69AE-11D9-BED3-505050505030})를 활성화하고,
+    CORP-FS-01에서 File System 감사 하위 범주(GUID {0CCE921D-69AE-11D9-BED3-505054503030})를 활성화하고,
     D:\Shares\HR_Finance 폴더에 ReadData, ChangePermissions, TakeOwnership, Delete 감사 규칙(SACL)을
     멱등하게 설정하여 이벤트 ID 4663 / 4670이 기록되도록 구성합니다.
 
@@ -38,11 +38,19 @@ function Enable-FileSystemAuditSubcategory {
     param()
 
     # GUID for "Audit File System" subcategory (locale-independent: works on Korean and English Windows Server)
-    $fileSystemSubcategoryGuid = '{0CCE921D-69AE-11D9-BED3-505050505030}'
+    $fileSystemSubcategoryGuid = '{0CCE921D-69AE-11D9-BED3-505054503030}'
     if ($PSCmdlet.ShouldProcess($fileSystemSubcategoryGuid, 'Enable File System Success and Failure auditing via auditpol')) {
-        $output = & auditpol.exe /set /subcategory:"$fileSystemSubcategoryGuid" /success:enable /failure:enable 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            throw "auditpol failed (exit=$LASTEXITCODE): $($output -join ' ')"
+        $prevErrorAction = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $output = & auditpol.exe /set "/subcategory:$fileSystemSubcategoryGuid" /success:enable /failure:enable 2>&1
+            $exitCode = $LASTEXITCODE
+        }
+        finally {
+            $ErrorActionPreference = $prevErrorAction
+        }
+        if ($exitCode -ne 0) {
+            throw "auditpol failed (exit=$exitCode): $($output -join ' ')"
         }
         return ($output -join ' ').Trim()
     }
