@@ -54,7 +54,7 @@ param(
     [string]$HostsPath = '',
 
     [Parameter()]
-    [string]$ExpectedAclPath = (Join-Path -Path $PSScriptRoot -ChildPath '..\expected_acl.json'),
+    [string]$ExpectedAclPath = '',
 
     [Parameter()]
     [string]$FirewallRuleName = 'CORP-LAB-Block-SMB-445',
@@ -228,6 +228,9 @@ if ($MyInvocation.InvocationName -ne '.') {
         }
 
         if ($Target -eq 'All' -or $Target -eq 'Server') {
+            if ([string]::IsNullOrWhiteSpace($ExpectedAclPath)) {
+                $ExpectedAclPath = Join-Path -Path $PSScriptRoot -ChildPath '..\expected_acl.json'
+            }
             Reset-ServerLabState `
                 -ExpectedAclPath $ExpectedAclPath `
                 -FirewallRuleName $FirewallRuleName

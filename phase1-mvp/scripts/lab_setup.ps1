@@ -41,7 +41,7 @@ param(
     [switch]$ClientOnly,
 
     [Parameter()]
-    [string]$ExpectedAclPath = (Join-Path -Path $PSScriptRoot -ChildPath '..\expected_acl.json'),
+    [string]$ExpectedAclPath = '',
 
     [Parameter()]
     [SecureString]$ProdPassword,
@@ -219,6 +219,9 @@ if ($MyInvocation.InvocationName -ne '.') {
             exit 0
         }
 
+        if ([string]::IsNullOrWhiteSpace($ExpectedAclPath)) {
+            $ExpectedAclPath = Join-Path -Path $PSScriptRoot -ChildPath '..\expected_acl.json'
+        }
         if (-not (Test-Path -LiteralPath $ExpectedAclPath)) {
             throw "Expected ACL specification not found: $ExpectedAclPath"
         }

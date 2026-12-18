@@ -28,7 +28,7 @@
 [CmdletBinding()]
 param(
     [Parameter()]
-    [string]$ExpectedAclPath = (Join-Path -Path $PSScriptRoot -ChildPath '..\expected_acl.json'),
+    [string]$ExpectedAclPath = '',
 
     [Parameter()]
     [string]$LogDir = ''
@@ -578,6 +578,9 @@ function Invoke-ShareAclAudit {
 
 if ($MyInvocation.InvocationName -ne '.') {
     try {
+        if ([string]::IsNullOrWhiteSpace($ExpectedAclPath)) {
+            $ExpectedAclPath = Join-Path -Path $PSScriptRoot -ChildPath '..\expected_acl.json'
+        }
         $audit = Invoke-ShareAclAudit -ExpectedAclPath $ExpectedAclPath -LogDir $LogDir
         if ($audit.MismatchCount -gt 0) {
             exit 2
