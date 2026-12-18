@@ -54,7 +54,7 @@
 ## 포트폴리오 제출용 산출물 (`deliverables/` · `docs/`)
 
 - **시연 영상 웹 플레이어 (즉시 재생):** [https://jeonking80.github.io/corp-it-ops-lab/](https://jeonking80.github.io/corp-it-ops-lab/) ([`docs/index.html`](./docs/index.html), [`corp-it-ops-lab-demo.mp4`](./docs/corp-it-ops-lab-demo.mp4) 1080p 5챕터 바로가기)
-- [사람인 제출용 2장 개요서 PDF](./deliverables/corp-it-ops-lab-saramin-2page.pdf) ([HTML 원본](./deliverables/saramin_2page.html)) — 시연 영상 클릭 링크 내장, 8-VLAN 토폴로지, 핵심 검증 KPI, 업무 구역별 보안 통제 정책, DR-01~03 복구 검증, 대표 실기 캡처 3종
+- [프로젝트 요약서 PDF (2쪽)](./deliverables/corp-it-ops-lab-summary-2page.pdf) ([HTML 원본](./deliverables/summary_2page.html)) — 시연 영상 클릭 링크 내장, 8-VLAN 토폴로지, 핵심 검증 KPI, 업무 구역별 보안 통제 정책, DR-01~03 복구 검증, 대표 실기 캡처 3종
 - [상세 기술 설명서 PDF (7쪽)](./deliverables/corp-it-ops-lab-technical-guide.pdf) ([HTML 원본](./deliverables/technical_guide.html)) — 시연 영상 클릭 링크 내장, 전체 아키텍처·방화벽 67/67·AD RBAC/SACL/SoD·Pull 백업·DR 타임라인·트러블슈팅 6건·`ops-portal`·실기 캡처 7종
 - [PDF 빌드 스크립트 (`build_pdfs.py`)](./deliverables/build_pdfs.py) — Playwright/Chromium 기반 A4 PDF 재생성 및 깨진 이미지·링크 URI·쪽수 검증
 
@@ -69,9 +69,9 @@ corp-it-ops-lab/
 ├── development-plan.md                    # 개발계획서 v1.1 (M0~M6, WBS, PR #1)
 ├── execution-plan.md                      # 실행 계획서 (확정 PC/Hyper-V 환경 기반)
 ├── deliverables/                          # 제출용 A4 PDF 2종, HTML 원본, PDF 빌드 스크립트
-│   ├── corp-it-ops-lab-saramin-2page.pdf
+│   ├── corp-it-ops-lab-summary-2page.pdf
 │   ├── corp-it-ops-lab-technical-guide.pdf
-│   ├── saramin_2page.html
+│   ├── summary_2page.html
 │   ├── technical_guide.html
 │   └── build_pdfs.py
 ├── ops-portal/                            # 통합 IT 운영 포털 (FastAPI 제어 플레인 + 정적 SPA)

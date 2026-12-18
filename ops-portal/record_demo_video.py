@@ -259,7 +259,7 @@ def run_recording(
                 page.wait_for_timeout(1600)
 
                 # ---------------- SCENE 3: 헬프데스크 INC-2026-001 ----------------
-                chapters.append({"id": "helpdesk", "title": "03. 헬프데스크 INC-2026-001 진단·재현·최소 복구", "startSec": max(1, int(round(time.monotonic() - vid_start)))})
+                chapters.append({"id": "helpdesk", "title": "03. 도면 공유 장애 복구 · 원본 차단 이중 검증", "startSec": max(1, int(round(time.monotonic() - vid_start)))})
                 demo_click(page, 'a[data-route="helpdesk"]', 300)
                 page.locator("#dg-form").wait_for(state="visible", timeout=15000)
                 set_caption(page, "03 헬프데스크 진단", "Step 1: CORP-PC-001 5단계 진단 실행 → 정상(ExitCode 0)")

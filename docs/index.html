@@ -97,7 +97,6 @@
     </div>
     <div class="links">
       <a class="btn primary" href="https://github.com/jeonking80/corp-it-ops-lab" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>
-      <a class="btn" href="https://github.com/jeonking80/corp-it-ops-lab/blob/main/deliverables/corp-it-ops-lab-saramin-2page.pdf" target="_blank" rel="noopener noreferrer">사람인 2쪽 PDF ↗</a>
       <a class="btn" href="https://github.com/jeonking80/corp-it-ops-lab/blob/main/deliverables/corp-it-ops-lab-technical-guide.pdf" target="_blank" rel="noopener noreferrer">상세 기술 설명서 (7쪽) ↗</a>
     </div>
   </header>
@@ -107,7 +106,7 @@
       브라우저가 HTML5 MP4 재생을 지원하지 않습니다. <a href="./corp-it-ops-lab-demo.mp4">영상 파일 직접 다운로드</a>
     </video>
     <div class="toolbar">
-      <span>클릭 즉시 무음 자동 재생됩니다(오른쪽 아래 볼륨·전체 화면 조절 가능). 아래 챕터를 누르면 해당 장면으로 바로 이동합니다.</span>
+      <span>자동 재생됩니다(전체 화면 지원). 아래 챕터를 누르면 해당 장면으로 바로 이동합니다.</span>
       <a class="btn" href="./corp-it-ops-lab-demo.mp4" download>MP4 내려받기 ⬇</a>
     </div>
   </section>
@@ -123,7 +122,7 @@
   </section>
 
   <div class="note">
-    <strong>시연 모드 안내:</strong> 본 영상은 실제 Hyper-V 홈랩에서 수집해 저장소에 커밋한 실측 증적(JSON·로그·캡처)을 <code>ops-portal</code> 백엔드(<code>EVIDENCE REPLAY</code>)로 구동해 전 메뉴 워크플로를 녹화한 1080p 시연본입니다. Hyper-V 호스트 PC에서는 동일한 포털과 <code>ops-portal/record_demo_video.py --url http://127.0.0.1:8787</code> 스크립트로 8대 VM을 실시간 제어(<code>LIVE HYPER-V</code>)하며 그대로 녹화·재현할 수 있습니다.
+    <strong>환경 안내:</strong> 본 영상은 단일 PC(Windows 11 Pro · Hyper-V) 8대 VM 홈랩에서 검증·수집한 실기 증적(JSON·로그·캡처)을 <code>ops-portal</code> 웹 콘솔(<code>EVIDENCE REPLAY</code>)로 재현한 1080p 시연본이며, Hyper-V 호스트 PC에서는 동일한 포털로 8대 VM을 실시간 제어(<code>LIVE HYPER-V</code>)합니다.
   </div>
 </main>
 
@@ -132,7 +131,7 @@
   const FALLBACK = [
     { id: 'noc', title: '01. 통합 관제 (VM · 8-VLAN · Kuma · OPNsense)', startSec: 0 },
     { id: 'ad', title: '02. AD 계정 SoD · 7공유 ACL · HR 감사', startSec: 19 },
-    { id: 'helpdesk', title: '03. 헬프데스크 INC-2026-001 진단·재현·최소 복구', startSec: 38 },
+    { id: 'helpdesk', title: '03. 도면 공유 장애 복구 · 원본 차단 이중 검증', startSec: 38 },
     { id: 'backup', title: '04. 비도메인 격리 Pull 백업 · 디스크 점검 (SSE)', startSec: 55 },
     { id: 'dr', title: '05. DR-01~03 재해 복구 · RTO/RPO 실측 콘솔', startSec: 64 },
   ];

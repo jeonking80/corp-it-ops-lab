@@ -45,7 +45,7 @@ Antigravity가 Chrome Headless / Playwright로 즉시 A4 PDF 변환할 수 있�
 
 1. **`deliverables/technical_guide.html` (상세 기술 설명서 · 약 6~8쪽):**
    - 프로젝트 개요, 기존 포트폴리오 4종(`TradeFlow AI`, `WMS Lite`, `QC Trace`, `HMI-MES`) 인프라 연계, Hyper-V 8 VLAN / 8 VM 토폴로지, 방화벽 67/67 검증, AD/7공유 RBAC/SACL/`onboard_user.ps1` SoD, Uptime Kuma 7/7 + 비도메인 `CORP-BK-01` Pull 백업, DR-01~03 실측 타임라인, 트러블슈팅 6건, `ops-portal` 운영 콘솔 구조, 실기 캡처 7장 수록 (`../phase1-mvp/evidence/...`, `../phase2-full/evidence/...`)
-2. **`deliverables/saramin_2page.html` (사람인 업로드용 2장 개요서 · 정확히 A4 2페이지):**
+2. **`deliverables/summary_2page.html` (프로젝트 요약서 · 정확히 A4 2페이지):**
    - **Page 1:** 프로젝트 핵심 요약 · 4개 포트폴리오 연계 구조 · 8-VLAN 토폴로지 도식 · 핵심 정량 KPI 카드(`67/67`, `0 불일치`, `7/7`, `DR 11.8s / 9.3s / 149.2s`, `Pester 86/86`)
    - **Page 2:** 핵심 운영·보안 구현(최소 권한, SoD, 비도메인 Pull 백업, 통합 운영 포털) · DR-01~03 실측 표 · 트러블슈팅 핵심 · 대표 실기 캡처 2~3장 · 저장소/데모 안내 (`page-break-after: always`로 **정확히 2장** 엄수)
 
