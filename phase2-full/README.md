@@ -69,3 +69,13 @@ OPNsense 방화벽과 VLAN 8개(`MGMT`, `SRV`, `SRV_DB`, `HQ_CORP`, `YARD_OT`, `
   - [DR-02 SQL Server `QC_Trace_Lab` DB 복원 로그 (`dr02_20261218.log`)](./evidence/dr02_20261218.log)
   - [DR-03 OPNsense `HQ_CORP ↔ SRV` 방화벽 복원 로그 (`dr03_20261218.log`)](./evidence/dr03_20261218.log)
   - [Uptime Kuma Webhook 알림 JSON (`kuma_webhook_alerts_20261218.json`)](./evidence/monitoring/kuma_webhook_alerts_20261218.json)
+
+## M6 (`P2-17` ~ `P2-18` — 선택 확장 & 최종 패키징) 완료 현황
+
+- **추가 구현 및 감사 결과:**
+  - **AD 라이프사이클·SoD 자동화 (`P2-17`):** [`onboard_user.ps1`](./scripts/onboard_user.ps1) (`Onboard` / `Transfer` / `Offboard`) 구현 — 부서별 `G_*` 매핑, 특권 그룹 및 `G_IT`↔`G_Admin` 동시 보유 차단, 전배 시 기존 그룹 회수, 퇴사 시 `CorpDisabled` OU 이동·보호 계정 보호 + Pester 단위 테스트 7건 포함 전체 **86/86 PASS**
+  - **최종 패키징 & 보안 감사 (`P2-18`):** [Phase 2 종합 아키텍처·실측 요약서 (`summary.md`)](./summary.md) 작성 완료, 전 저장소 `PSScriptAnalyzer` **0건** · `markdownlint-cli` **0건** · `tools/mask_check.ps1` **0건** · `gitleaks` **0건** · 마크다운 링크 정합성 최종 통과
+- **핵심 산출물 바로가기:**
+  - [Phase 2 종합 요약서 (`summary.md`)](./summary.md)
+  - [AD 입·퇴사/전배 SoD 자동화 (`onboard_user.ps1`)](./scripts/onboard_user.ps1)
+  - [Phase 2 Pester 단위 테스트 (`phase2_scripts.Tests.ps1`)](./tests/phase2_scripts.Tests.ps1)

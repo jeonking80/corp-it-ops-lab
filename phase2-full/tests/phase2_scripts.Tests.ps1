@@ -10,6 +10,7 @@ BeforeAll {
     . (Join-Path $script:RepoRoot 'phase2-full/scripts/disk_check_pull.ps1')
     . (Join-Path $script:RepoRoot 'phase2-full/scripts/backup_pull.ps1')
     . (Join-Path $script:RepoRoot 'phase2-full/scripts/backup_mssql.ps1')
+    . (Join-Path $script:RepoRoot 'phase2-full/scripts/onboard_user.ps1')
     . (Join-Path $PSScriptRoot 'test_connectivity.ps1')
     . (Join-Path $script:RepoRoot 'tools/mask_check.ps1')
 }
@@ -370,5 +371,121 @@ Describe 'Phase 2 Config Example Templates Mask Check' {
         $result = Invoke-MaskCheck -TargetPath $script:ConfigsDir
         $result.ScannedFiles | Should -BeGreaterOrEqual 4
         $result.Findings.Count | Should -Be 0
+    }
+}
+
+Describe 'AD User Lifecycle and SoD Automation (onboard_user.ps1)' {
+    It 'maps all 6 departments to G_* groups and derives expected shares from expected_acl.json' {
+        $expected = @{
+            'IT'     = 'G_IT'
+            'Sales'  = 'G_Sales'
+            'Design' = 'G_Design'
+            'Prod'   = 'G_Prod'
+            'WH'     = 'G_WH'
+            'Admin'  = 'G_Admin'
+        }
+        foreach ($dept in $expected.Keys) {
+            $map = Get-DepartmentRbacMapping -DepartmentName $dept -AclSpecPath $script:AclSpecPath
+            $map.SecurityGroup | Should -Be $expected[$dept]
+        }
+
+        $prodMap = Get-DepartmentRbacMapping -DepartmentName 'Prod' -AclSpecPath $script:AclSpecPath
+        @($prodMap.AllowedShares | ForEach-Object { $_.ShareName }) | Should -Contain 'CAD_Release'
+        $prodMap.DeniedShares | Should -Contain 'CAD_Source'
+
+        $itMap = Get-DepartmentRbacMapping -DepartmentName 'IT' -AclSpecPath $script:AclSpecPath
+        $itMap.DeniedShares | Should -Contain 'HR_Finance'
+
+        $adminMap = Get-DepartmentRbacMapping -DepartmentName 'Admin' -AclSpecPath $script:AclSpecPath
+        $hrShare = $adminMap.AllowedShares | Where-Object { $_.ShareName -eq 'HR_Finance' }
+        $hrShare.ShareAccess | Should -Be 'Full'
+        $hrShare.NtfsRights | Should -Be 'FullControl'
+    }
+
+    It 'rejects privileged group escalation via Test-SodGroupCompliance and New-UserLifecyclePlan' {
+        foreach ($privGroup in @('Domain Admins', 'Enterprise Admins', 'Administrators')) {
+            $sod = Test-SodGroupCompliance -Groups @('G_IT', $privGroup)
+            $sod.Compliant | Should -BeFalse
+            ($sod.Violations -join ' ') | Should -Match 'privileged group'
+
+            {
+                New-UserLifecyclePlan `
+                    -Action 'Onboard' `
+                    -SamAccountName 'it_new01' `
+                    -Department 'IT' `
+                    -AdditionalGroups @($privGroup) `
+                    -AclSpecPath $script:AclSpecPath
+            } | Should -Throw '*privileged group*'
+        }
+    }
+
+    It 'enforces G_IT and G_Admin mutual exclusion for HR_Finance SoD' {
+        $sod = Test-SodGroupCompliance -Groups @('G_IT', 'G_Admin')
+        $sod.Compliant | Should -BeFalse
+
+        {
+            New-UserLifecyclePlan `
+                -Action 'Onboard' `
+                -SamAccountName 'it_new02' `
+                -Department 'IT' `
+                -AdditionalGroups @('G_Admin') `
+                -AclSpecPath $script:AclSpecPath
+        } | Should -Throw '*mutually exclusive*'
+
+        {
+            New-UserLifecyclePlan `
+                -Action 'Onboard' `
+                -SamAccountName 'admin02' `
+                -Department 'Admin' `
+                -AdditionalGroups @('G_IT') `
+                -AclSpecPath $script:AclSpecPath
+        } | Should -Throw '*mutually exclusive*'
+    }
+
+    It 'prevents privilege creep on Transfer by removing prior department G_* group' {
+        $plan = New-UserLifecyclePlan `
+            -Action 'Transfer' `
+            -SamAccountName 'prod01' `
+            -Department 'Design' `
+            -CurrentGroups @('G_Prod', 'Domain Users') `
+            -AclSpecPath $script:AclSpecPath
+
+        $plan.DepartmentGroup | Should -Be 'G_Design'
+        $plan.GroupsToRemove | Should -Contain 'G_Prod'
+        $plan.GroupsToAdd | Should -Contain 'G_Design'
+        $plan.EffectiveGroups | Should -Not -Contain 'G_Prod'
+        @($plan.AllowedShares | ForEach-Object { $_.ShareName }) | Should -Contain 'CAD_Source'
+    }
+
+    It 'plans full revocation and CorpDisabled OU move on Offboard' {
+        $plan = New-UserLifecyclePlan `
+            -Action 'Offboard' `
+            -SamAccountName 'sales01' `
+            -CurrentGroups @('G_Sales', 'Remote Management Users', 'Domain Users') `
+            -AclSpecPath $script:AclSpecPath
+
+        $plan.AccountEnabled | Should -BeFalse
+        $plan.TargetOuDn | Should -Be 'OU=CorpDisabled,OU=CorpOps,DC=corp,DC=internal'
+        $plan.GroupsToRemove | Should -Contain 'G_Sales'
+        $plan.GroupsToRemove | Should -Contain 'Remote Management Users'
+        $plan.GroupsToRemove | Should -Not -Contain 'Domain Users'
+    }
+
+    It 'blocks offboarding of protected system and service accounts' {
+        foreach ($acct in @('Administrator', 'krbtgt', 'svc_backup')) {
+            {
+                New-UserLifecyclePlan -Action 'Offboard' -SamAccountName $acct
+            } | Should -Throw '*protected*'
+        }
+    }
+
+    It 'rejects invalid SamAccountName formats and converts DNS domains to DN' {
+        ConvertTo-DomainDistinguishedName -DnsDomainName 'corp.internal' | Should -Be 'DC=corp,DC=internal'
+        {
+            New-UserLifecyclePlan -Action 'Onboard' -SamAccountName 'ab' -Department 'Prod'
+        } | Should -Throw '*Invalid SamAccountName*'
+        {
+            New-UserLifecyclePlan -Action 'Onboard' -SamAccountName 'bad$name' -Department 'Prod'
+        } | Should -Throw '*Invalid SamAccountName*'
     }
 }
