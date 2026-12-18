@@ -1,0 +1,4492 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opnsense>
+  <theme>opnsense</theme>
+  <system>
+    <optimization>normal</optimization>
+    <hostname>CORP-FW-01</hostname>
+    <domain>corp.internal</domain>
+    <dnsallowoverride>1</dnsallowoverride>
+    <dnsallowoverride_exclude />
+    <group uuid="5f608dd9-6ef6-410a-a8d5-fb2ebd3d79fe">
+      <gid>1999</gid>
+      <name>admins</name>
+      <scope>system</scope>
+      <description>System Administrators</description>
+      <priv>page-all</priv>
+      <member>0</member>
+      <source_networks />
+    </group>
+    <user uuid="d6b8075d-13e0-4894-8c45-7daf7ef5fcd7">
+      <uid>0</uid>
+      <name>root</name>
+      <disabled>0</disabled>
+      <scope>system</scope>
+      <expires />
+      <authorizedkeys />
+      <otp_seed />
+      <shell />
+      <password>&lt;REDACTED&gt;</password>
+      <pwd_changed_at>1797558535.6645</pwd_changed_at>
+      <landing_page />
+      <comment />
+      <email />
+      <apikeys />
+      <priv />
+      <language />
+      <descr>System Administrator</descr>
+      <dashboard />
+    </user>
+    <timezone>Asia/Seoul</timezone>
+    <timeservers>0.opnsense.pool.ntp.org 1.opnsense.pool.ntp.org 2.opnsense.pool.ntp.org 3.opnsense.pool.ntp.org</timeservers>
+    <webgui>
+      <protocol>https</protocol>
+      <ssl-certref>6b248ff069a26</ssl-certref>
+      <port />
+      <ssl-ciphers />
+      <interfaces />
+      <compression />
+    </webgui>
+    <disablenatreflection>yes</disablenatreflection>
+    <usevirtualterminal>1</usevirtualterminal>
+    <disableconsolemenu>1</disableconsolemenu>
+    <powerd_ac_mode>hadp</powerd_ac_mode>
+    <powerd_battery_mode>hadp</powerd_battery_mode>
+    <powerd_normal_mode>hadp</powerd_normal_mode>
+    <bogons>
+      <interval>monthly</interval>
+    </bogons>
+    <pf_share_forward>1</pf_share_forward>
+    <lb_use_sticky>1</lb_use_sticky>
+    <ssh>
+      <group>admins</group>
+      <noauto>1</noauto>
+      <interfaces />
+      <kex />
+      <ciphers />
+      <macs />
+      <keys />
+      <keysig />
+      <rekeylimit />
+      <enabled>enabled</enabled>
+      <passwordauth>1</passwordauth>
+      <permitrootlogin>1</permitrootlogin>
+    </ssh>
+    <firmware version="1.0.1" persisted_at="1797558244.36" description="Firmware settings">
+      <mirror />
+      <flavour />
+      <plugins />
+      <type />
+      <subscription />
+      <reboot>0</reboot>
+      <aux>0</aux>
+    </firmware>
+    <dnsserver>1.1.1.1</dnsserver>
+    <serialspeed>115200</serialspeed>
+    <primaryconsole>video</primaryconsole>
+  </system>
+  <interfaces>
+    <wan>
+      <if>hn0</if>
+      <descr />
+      <enable>1</enable>
+      <spoofmac />
+      <blockbogons>1</blockbogons>
+      <ipaddr>192.168.150.2</ipaddr>
+      <subnet>24</subnet>
+      <gateway>WAN_GW</gateway>
+    </wan>
+    <lan>
+      <enable>1</enable>
+      <if>hn1</if>
+      <ipaddr>192.168.1.1</ipaddr>
+      <subnet>24</subnet>
+      <ipaddrv6>idassoc6</ipaddrv6>
+      <subnetv6>64</subnetv6>
+      <media />
+      <mediaopt />
+      <track6-interface>wan</track6-interface>
+      <track6-prefix-id>0</track6-prefix-id>
+    </lan>
+    <lo0>
+      <internal_dynamic>1</internal_dynamic>
+      <descr>Loopback</descr>
+      <enable>1</enable>
+      <if>lo0</if>
+      <ipaddr>127.0.0.1</ipaddr>
+      <ipaddrv6>::1</ipaddrv6>
+      <subnet>8</subnet>
+      <subnetv6>128</subnetv6>
+      <type>none</type>
+      <virtual>1</virtual>
+    </lo0>
+    <opt1>
+      <if>vlan0.10</if>
+      <descr>MGMT</descr>
+      <enable>1</enable>
+      <ipaddr>10.10.10.1</ipaddr>
+      <subnet>24</subnet>
+    </opt1>
+    <opt2>
+      <if>vlan0.20</if>
+      <descr>SRV</descr>
+      <enable>1</enable>
+      <ipaddr>10.10.20.1</ipaddr>
+      <subnet>24</subnet>
+    </opt2>
+    <opt3>
+      <if>vlan0.25</if>
+      <descr>SRV_DB</descr>
+      <enable>1</enable>
+      <ipaddr>10.10.25.1</ipaddr>
+      <subnet>24</subnet>
+    </opt3>
+    <opt4>
+      <if>vlan0.30</if>
+      <descr>HQ_CORP</descr>
+      <enable>1</enable>
+      <ipaddr>10.10.30.1</ipaddr>
+      <subnet>24</subnet>
+    </opt4>
+    <opt5>
+      <if>vlan0.40</if>
+      <descr>YARD_OT</descr>
+      <enable>1</enable>
+      <ipaddr>10.10.40.1</ipaddr>
+      <subnet>24</subnet>
+    </opt5>
+    <opt6>
+      <if>vlan0.50</if>
+      <descr>WH_BONDED</descr>
+      <enable>1</enable>
+      <ipaddr>10.10.50.1</ipaddr>
+      <subnet>24</subnet>
+    </opt6>
+    <opt7>
+      <if>vlan0.60</if>
+      <descr>GUEST_WIFI</descr>
+      <enable>1</enable>
+      <ipaddr>10.10.60.1</ipaddr>
+      <subnet>24</subnet>
+    </opt7>
+    <opt8>
+      <if>wg0</if>
+      <descr>WG_VPN</descr>
+      <enable>1</enable>
+    </opt8>
+  </interfaces>
+  <dnsmasq version="1.0.9" persisted_at="1797558244.85" description="Dnsmasq DNS and DHCP">
+    <enable>1</enable>
+    <regdhcp>0</regdhcp>
+    <regdhcpstatic>0</regdhcpstatic>
+    <dhcpfirst>0</dhcpfirst>
+    <strict_order>0</strict_order>
+    <domain_needed>0</domain_needed>
+    <no_private_reverse>0</no_private_reverse>
+    <no_resolv>0</no_resolv>
+    <log_queries>0</log_queries>
+    <no_hosts>0</no_hosts>
+    <strictbind>0</strictbind>
+    <dnssec>0</dnssec>
+    <regdhcpdomain />
+    <interface>lan,opt4,opt5,opt6,opt7</interface>
+    <port>53053</port>
+    <dns_forward_max />
+    <cache_size />
+    <local_ttl />
+    <add_mac />
+    <add_subnet>0</add_subnet>
+    <strip_subnet>0</strip_subnet>
+    <dhcp>
+      <no_interface />
+      <fqdn>1</fqdn>
+      <domain />
+      <local>1</local>
+      <lease_max />
+      <authoritative>0</authoritative>
+      <default_fw_rules>1</default_fw_rules>
+      <reply_delay />
+      <enable_ra>1</enable_ra>
+      <host_ping>1</host_ping>
+      <nosync>0</nosync>
+      <log_dhcp>0</log_dhcp>
+      <log_quiet>0</log_quiet>
+    </dhcp>
+    <no_ident>1</no_ident>
+    <dhcp_ranges uuid="fc49d11c-0768-4017-830c-67bd70e223de">
+      <interface>lan</interface>
+      <set_tag />
+      <start_addr>192.168.1.100</start_addr>
+      <end_addr>192.168.1.199</end_addr>
+      <subnet_mask />
+      <constructor />
+      <mode />
+      <prefix_len />
+      <lease_time />
+      <domain_type>range</domain_type>
+      <domain />
+      <nosync>0</nosync>
+      <ra_mode />
+      <ra_priority />
+      <ra_mtu />
+      <ra_interval />
+      <ra_router_lifetime />
+      <description />
+    </dhcp_ranges>
+    <dhcp_ranges uuid="8a100bc2-8d6c-48b2-8480-8b0a1b1090c9">
+      <interface>lan</interface>
+      <set_tag />
+      <start_addr>::1000</start_addr>
+      <end_addr>::2000</end_addr>
+      <subnet_mask />
+      <constructor>lan</constructor>
+      <mode />
+      <prefix_len />
+      <lease_time />
+      <domain_type>range</domain_type>
+      <domain />
+      <nosync>0</nosync>
+      <ra_mode>slaac</ra_mode>
+      <ra_priority />
+      <ra_mtu />
+      <ra_interval />
+      <ra_router_lifetime />
+      <description />
+    </dhcp_ranges>
+    <dhcp_ranges uuid="cc3b9faf-239b-49b5-87a2-9229af97bf38">
+      <interface>opt4</interface>
+      <set_tag />
+      <start_addr>10.10.30.100</start_addr>
+      <end_addr>10.10.30.220</end_addr>
+      <subnet_mask />
+      <constructor />
+      <mode />
+      <prefix_len />
+      <lease_time />
+      <domain_type>range</domain_type>
+      <domain />
+      <nosync>0</nosync>
+      <ra_mode />
+      <ra_priority />
+      <ra_mtu />
+      <ra_interval />
+      <ra_router_lifetime />
+      <description>HQ_CORP DHCP</description>
+    </dhcp_ranges>
+    <dhcp_options uuid="62d9d295-8f86-4126-b4b7-ac2d9de324ae">
+      <type>set</type>
+      <option>6</option>
+      <option6 />
+      <interface>opt4</interface>
+      <tag />
+      <force>0</force>
+      <value>10.10.20.10</value>
+      <description>HQ_CORP DHCP DNS option 6</description>
+    </dhcp_options>
+    <dhcp_ranges uuid="fcfd7225-5d33-41a2-b279-8952b39ff060">
+      <interface>opt5</interface>
+      <set_tag />
+      <start_addr>10.10.40.100</start_addr>
+      <end_addr>10.10.40.150</end_addr>
+      <subnet_mask />
+      <constructor />
+      <mode />
+      <prefix_len />
+      <lease_time />
+      <domain_type>range</domain_type>
+      <domain />
+      <nosync>0</nosync>
+      <ra_mode />
+      <ra_priority />
+      <ra_mtu />
+      <ra_interval />
+      <ra_router_lifetime />
+      <description>YARD_OT DHCP</description>
+    </dhcp_ranges>
+    <dhcp_options uuid="66fe2043-8b14-4368-a3d1-d753b9601d59">
+      <type>set</type>
+      <option>6</option>
+      <option6 />
+      <interface>opt5</interface>
+      <tag />
+      <force>0</force>
+      <value>10.10.20.10</value>
+      <description>YARD_OT DHCP DNS option 6</description>
+    </dhcp_options>
+    <dhcp_ranges uuid="ddea8196-7b0f-488a-925a-c27af5b87ada">
+      <interface>opt6</interface>
+      <set_tag />
+      <start_addr>10.10.50.100</start_addr>
+      <end_addr>10.10.50.180</end_addr>
+      <subnet_mask />
+      <constructor />
+      <mode />
+      <prefix_len />
+      <lease_time />
+      <domain_type>range</domain_type>
+      <domain />
+      <nosync>0</nosync>
+      <ra_mode />
+      <ra_priority />
+      <ra_mtu />
+      <ra_interval />
+      <ra_router_lifetime />
+      <description>WH_BONDED DHCP</description>
+    </dhcp_ranges>
+    <dhcp_options uuid="b7c696ad-17eb-4603-b81e-ae3b92ad4833">
+      <type>set</type>
+      <option>6</option>
+      <option6 />
+      <interface>opt6</interface>
+      <tag />
+      <force>0</force>
+      <value>10.10.20.10</value>
+      <description>WH_BONDED DHCP DNS option 6</description>
+    </dhcp_options>
+    <dhcp_ranges uuid="7833ed9c-64eb-4b77-ae0e-1a665595a6a8">
+      <interface>opt7</interface>
+      <set_tag />
+      <start_addr>10.10.60.50</start_addr>
+      <end_addr>10.10.60.240</end_addr>
+      <subnet_mask />
+      <constructor />
+      <mode />
+      <prefix_len />
+      <lease_time />
+      <domain_type>range</domain_type>
+      <domain />
+      <nosync>0</nosync>
+      <ra_mode />
+      <ra_priority />
+      <ra_mtu />
+      <ra_interval />
+      <ra_router_lifetime />
+      <description>GUEST_WIFI DHCP</description>
+    </dhcp_ranges>
+    <dhcp_options uuid="5766e86e-11aa-4e7b-9c4f-506d8fff462b">
+      <type>set</type>
+      <option>6</option>
+      <option6 />
+      <interface>opt7</interface>
+      <tag />
+      <force>0</force>
+      <value>1.1.1.1</value>
+      <description>GUEST_WIFI DHCP DNS option 6</description>
+    </dhcp_options>
+  </dnsmasq>
+  <nat>
+    <outbound>
+      <mode>automatic</mode>
+    </outbound>
+  </nat>
+  <filter>
+  </filter>
+  <ntpd>
+    <prefer>0.opnsense.pool.ntp.org</prefer>
+    <ispool>0.opnsense.pool.ntp.org 1.opnsense.pool.ntp.org 2.opnsense.pool.ntp.org 3.opnsense.pool.ntp.org</ispool>
+  </ntpd>
+  <OPNsense>
+    <Firewall>
+      <Filter version="1.0.5" persisted_at="1797558244.97" description="Firewall rules (new)">
+        <general />
+        <rules>
+          <rule uuid="0b636245-ba62-4515-bfd8-9ec6611adbcc">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy />
+            <sequence>1</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>lan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>lan</source_net>
+            <source_not>0</source_not>
+            <source_port />
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <tcpflags_any>0</tcpflags_any>
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>Default allow LAN to any rule</description>
+          </rule>
+          <rule uuid="ee68cb12-a103-41eb-bff0-e33fd926312b">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy />
+            <sequence>11</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>lan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet6</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>lan</source_net>
+            <source_not>0</source_not>
+            <source_port />
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <tcpflags_any>0</tcpflags_any>
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>Default allow LAN IPv6 to any rule</description>
+          </rule>
+          <rule uuid="fd81283c-6f7b-4455-a42b-fe9717605389">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>wan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>wanip</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>51820</destination_port>
+            <disablereplyto>1</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WAN allow WireGuard UDP 51820</description>
+          </rule>
+          <rule uuid="9046b485-b57b-43f9-b2e9-fbdccd8555d0">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>wan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>1</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WAN default deny all inbound</description>
+          </rule>
+          <rule uuid="59d5e905-4298-47fc-805e-583a5011c1c8">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>opt1</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.10.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT allow ICMP to gateway</description>
+          </rule>
+          <rule uuid="46e9bfcb-79fb-43a5-82f9-5ffe086615a4">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt1</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>53</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT allow DNS to DC</description>
+          </rule>
+          <rule uuid="37b954fc-a4c7-42bd-b570-1678669c3a8c">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt1</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>PORTS_LDAP_SMB</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT allow LDAP/SMB to DC</description>
+          </rule>
+          <rule uuid="1458496d-ef31-4a1b-bf1e-fd5157360304">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.10.15</source_net>
+            <source_not>0</source_not>
+            <destination_net>MGMT_PULL_TARGETS</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>PORTS_SSH_WINRM</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT Kuma Pull SSH/WinRM</description>
+          </rule>
+          <rule uuid="43a7b08f-a2e3-4939-bff8-427ab4fea75e">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>10.10.10.15</source_net>
+            <source_not>0</source_not>
+            <destination_net>MGMT_PULL_TARGETS</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT Kuma ICMP ping targets</description>
+          </rule>
+          <rule uuid="06d72606-7802-4c15-86a2-6c926c91be9e">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>150</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.10.20</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>5985</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT BK-01 WinRM to DC</description>
+          </rule>
+          <rule uuid="7b5b5e88-561e-441d-bc67-966e3c247be9">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>160</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.10.20</source_net>
+            <source_not>0</source_not>
+            <destination_net>BK_PULL_TARGETS</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>PORTS_SMB_WINRM</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT BK-01 Pull backup SMB/WinRM</description>
+          </rule>
+          <rule uuid="62534a50-7641-4970-a07b-2815fe61131e">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>170</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt1</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port>443</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT allow HTTPS outbound</description>
+          </rule>
+          <rule uuid="0c5881ea-6263-4e20-ab9d-cce47cc4344b">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>180</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] MGMT default deny</description>
+          </rule>
+          <rule uuid="a1608ad8-ebe8-43dd-9519-17f8d57bc268">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>opt2</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV allow ICMP to gateway</description>
+          </rule>
+          <rule uuid="4ff07e7b-9d7b-4f57-b718-4b9ca2dad183">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.20.10</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port>53</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV DC external DNS forward</description>
+          </rule>
+          <rule uuid="cd9c680e-012a-477c-a7fc-4cd06840d966">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.20.10</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port>123</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV DC external NTP sync</description>
+          </rule>
+          <rule uuid="0fe06394-3b5e-4533-94e5-9004a54c29a5">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt2</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.25.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>1433</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV allow MSSQL 1433 to DB-01</description>
+          </rule>
+          <rule uuid="2526f503-6162-4d0f-8243-3c29bd9f1694">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt2</source_net>
+            <source_not>0</source_not>
+            <destination_net>opt5</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>4840</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV allow OPC UA 4840 to YARD_OT</description>
+          </rule>
+          <rule uuid="d8995f8f-6e8b-4b54-a5e8-b43f1d5185a3">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>150</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt2</source_net>
+            <source_not>0</source_not>
+            <destination_net>opt1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV deny access to MGMT</description>
+          </rule>
+          <rule uuid="2dae3ee3-1407-4317-a4fa-99d94f6e9ec6">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>160</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt2</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port>PORTS_HTTP_HTTPS</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV allow HTTP/HTTPS outbound</description>
+          </rule>
+          <rule uuid="dce6e34b-6c94-4efe-a343-e4846196b59e">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>170</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt2</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV default deny</description>
+          </rule>
+          <rule uuid="5d862c74-a3e6-4a91-b170-dd3a06b75bca">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt3</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>opt3</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.25.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV_DB allow ICMP to gateway</description>
+          </rule>
+          <rule uuid="851ada5f-1372-4bf6-a596-8bbd7f93cf3b">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt3</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.25.10</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>AD_REQUIRED_PORTS</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV_DB allow AD ports to DC</description>
+          </rule>
+          <rule uuid="61fbe6fc-799d-4bbc-a2fd-972fcd0000bd">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt3</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt3</source_net>
+            <source_not>0</source_not>
+            <destination_net>SRV_DB_DENY_ZONES</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV_DB deny other internal zones</description>
+          </rule>
+          <rule uuid="a60211b9-0530-4bef-ba4f-d3b9026e5db7">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt3</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt3</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port>443</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV_DB allow HTTPS patches</description>
+          </rule>
+          <rule uuid="bef06f94-5e0a-4485-b1ee-5e5374945d5f">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt3</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] SRV_DB default deny</description>
+          </rule>
+          <rule uuid="8e541489-a656-4828-b792-a0993b3da33d">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt4</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>opt4</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.30.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] HQ_CORP allow ICMP to gateway</description>
+          </rule>
+          <rule uuid="a8a35be8-c805-4d45-845a-5e9f6dea8368">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt4</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt4</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>AD_REQUIRED_PORTS</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] HQ_CORP allow AD ports to DC</description>
+          </rule>
+          <rule uuid="3e64e274-5f13-4b8c-88e8-01e04ea202e1">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt4</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt4</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.20</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>445</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] HQ_CORP allow SMB to FS-01</description>
+          </rule>
+          <rule uuid="ea323681-c01d-4370-adad-2855e78dd201">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt4</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt4</source_net>
+            <source_not>0</source_not>
+            <destination_net>opt2</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>443</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] HQ_CORP allow HTTPS to SRV apps</description>
+          </rule>
+          <rule uuid="acd996a6-7c41-447f-9bdf-72fda5e3a05a">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt4</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt4</source_net>
+            <source_not>0</source_not>
+            <destination_net>HQ_DENY_ZONES</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] HQ_CORP deny DB/OT/WH</description>
+          </rule>
+          <rule uuid="56bd5b15-8fb6-4936-a681-f02a8a2de71d">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>150</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt4</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt4</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port>PORTS_HTTP_HTTPS</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] HQ_CORP allow HTTP/HTTPS outbound</description>
+          </rule>
+          <rule uuid="dfcbf782-438e-4bb6-99fe-4ff522aef217">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>160</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt4</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] HQ_CORP default deny</description>
+          </rule>
+          <rule uuid="b48c48f9-72b8-493d-a6fb-d95b85a7e42d">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt5</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>opt5</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.40.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] YARD_OT allow ICMP to gateway</description>
+          </rule>
+          <rule uuid="a51c9e33-6569-492f-bfad-c2cc21d7ee03">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt5</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt5</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>AD_REQUIRED_PORTS</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] YARD_OT allow AD ports to DC</description>
+          </rule>
+          <rule uuid="b91646c1-3859-4279-98f8-52fefdd08f86">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt5</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt5</source_net>
+            <source_not>0</source_not>
+            <destination_net>opt2</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>443</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] YARD_OT allow HTTPS to SRV QC app</description>
+          </rule>
+          <rule uuid="fdabf809-8216-457a-a1d7-ff09dd21c599">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt5</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt5</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] YARD_OT deny internet outbound</description>
+          </rule>
+          <rule uuid="526bcb15-fcea-4994-80ec-06a347df6680">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt5</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] YARD_OT default deny</description>
+          </rule>
+          <rule uuid="6accaf71-b1c9-4357-a987-8aa7305f24e4">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt6</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>opt6</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.50.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WH_BONDED allow ICMP to gateway</description>
+          </rule>
+          <rule uuid="c8111d9c-118a-46c9-8329-9186483e19b0">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt6</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt6</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>53</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WH_BONDED allow internal DNS to DC</description>
+          </rule>
+          <rule uuid="0cac2210-5567-4882-b0dc-db0c12a6cf1c">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt6</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt6</source_net>
+            <source_not>0</source_not>
+            <destination_net>opt2</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>443</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WH_BONDED allow HTTPS to SRV WMS</description>
+          </rule>
+          <rule uuid="0497be60-70cb-49cf-8cd5-92ca2fe0eb20">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt6</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt6</source_net>
+            <source_not>0</source_not>
+            <destination_net>WH_DENY_ZONES</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WH_BONDED deny DB/HQ/OT</description>
+          </rule>
+          <rule uuid="54eca94a-2d70-4304-827f-785d854a94a6">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt6</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WH_BONDED default deny</description>
+          </rule>
+          <rule uuid="6c36efb9-fe12-4d52-8fdf-42885b3bd81d">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt7</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>opt7</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.60.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] GUEST_WIFI allow ICMP to gateway</description>
+          </rule>
+          <rule uuid="952824ec-ba6b-446f-9158-bc45df70e3d4">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt7</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt7</source_net>
+            <source_not>0</source_not>
+            <destination_net>1.1.1.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>53</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] GUEST_WIFI allow external DNS 1.1.1.1</description>
+          </rule>
+          <rule uuid="5d8018e9-24eb-4127-8ac5-abf6a49082d8">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt7</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt7</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] GUEST_WIFI deny all RFC1918 internal nets</description>
+          </rule>
+          <rule uuid="88cee052-400a-403f-8104-26d052161a16">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt7</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>opt7</source_net>
+            <source_not>0</source_not>
+            <destination_net>RFC1918</destination_net>
+            <destination_not>1</destination_not>
+            <destination_port>PORTS_HTTP_HTTPS</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] GUEST_WIFI allow HTTP/HTTPS outbound</description>
+          </rule>
+          <rule uuid="3fb2763a-c7ad-4c1e-a09a-2225f3049138">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt7</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] GUEST_WIFI default deny</description>
+          </rule>
+          <rule uuid="427a9c60-c1ea-48d8-82fa-9e325c46072a">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>ICMP</protocol>
+            <icmptype>echoreq</icmptype>
+            <icmp6type />
+            <source_net>10.10.99.0/24</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.99.1</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN allow ICMP to tunnel gateway</description>
+          </rule>
+          <rule uuid="3481723d-aaef-4b31-809d-860289207a08">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>110</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.99.10</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>53</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN sales_vpn internal DNS</description>
+          </rule>
+          <rule uuid="d0c44865-8859-4527-acab-ebbcbc65c2ee">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>120</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.99.10</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>PORTS_SALES_AUTH</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN sales_vpn Kerberos/LDAPS</description>
+          </rule>
+          <rule uuid="d607a03f-c872-43a5-a7a7-b7a4c6825c18">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>130</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.99.10</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.20</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>445</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN sales_vpn SMB to FS-01</description>
+          </rule>
+          <rule uuid="65e2650d-d357-4be5-b727-e4333dd4c20a">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>140</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.99.10</source_net>
+            <source_not>0</source_not>
+            <destination_net>opt2</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>443</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN sales_vpn HTTPS to SRV apps</description>
+          </rule>
+          <rule uuid="9e20d0e1-b4e7-43af-b0f0-802278605b63">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>150</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP/UDP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.99.2</source_net>
+            <source_not>0</source_not>
+            <destination_net>10.10.20.10</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>53</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN admin_vpn internal DNS</description>
+          </rule>
+          <rule uuid="c4cb0fd2-f65c-4a7a-97a4-55d4bf885de2">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>160</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>10.10.99.2</source_net>
+            <source_not>0</source_not>
+            <destination_net>ADMIN_VPN_TARGETS</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port>PORTS_ADMIN_MGMT</destination_port>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN admin_vpn remote management</description>
+          </rule>
+          <rule uuid="25821fd2-45a7-46b1-856a-2e4a05262d5f">
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <sequence>170</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt8</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <icmptype />
+            <icmp6type />
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <destination_port />
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <tcpflags_any>0</tcpflags_any>
+            <state-policy />
+            <source_port />
+            <divert-to />
+            <gateway />
+            <replyto />
+            <statetimeout />
+            <udp-first />
+            <udp-multiple />
+            <udp-single />
+            <max-src-nodes />
+            <max-src-states />
+            <max-src-conn />
+            <max />
+            <max-src-conn-rate />
+            <max-src-conn-rates />
+            <overload />
+            <adaptivestart />
+            <adaptiveend />
+            <prio />
+            <set-prio />
+            <set-prio-low />
+            <tag />
+            <tagged />
+            <tcpflags1 />
+            <tcpflags2 />
+            <categories />
+            <sched />
+            <tos />
+            <shaper1 />
+            <shaper2 />
+            <description>[CORP-LAB] WG_VPN default deny</description>
+          </rule>
+        </rules>
+        <snatrules />
+        <npt />
+        <onetoone />
+      </Filter>
+      <Lvtemplate version="0.0.1" persisted_at="1797558244.67" description="Firewall Live View filter templates">
+        <templates />
+      </Lvtemplate>
+      <Alias version="1.0.1" persisted_at="1797558244.86" description="Firewall aliases">
+        <geoip>
+          <url />
+        </geoip>
+        <aliases>
+          <alias uuid="0e66f8a6-af30-43a6-afa9-e2ddc52b80ae">
+            <enabled>1</enabled>
+            <name>RFC1918</name>
+            <type>network</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>10.0.0.0/8
+172.16.0.0/12
+192.168.0.0/16</content>
+            <categories />
+            <description>Private IPv4 RFC1918 ranges</description>
+          </alias>
+          <alias uuid="dfec110d-1a2f-4cf1-91c9-1af4a9348ec1">
+            <enabled>1</enabled>
+            <name>MGMT_PULL_TARGETS</name>
+            <type>network</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>10.10.20.0/24
+10.10.25.0/24
+10.10.30.0/24
+10.10.40.0/24
+10.10.50.0/24</content>
+            <categories />
+            <description>Internal VLANs polled by MGMT monitoring</description>
+          </alias>
+          <alias uuid="ee3e9b00-1587-4692-a417-c89d858fc44f">
+            <enabled>1</enabled>
+            <name>BK_PULL_TARGETS</name>
+            <type>host</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>10.10.20.20
+10.10.25.10</content>
+            <categories />
+            <description>Backup Pull targets (CORP-FS-01, CORP-DB-01)</description>
+          </alias>
+          <alias uuid="6e97e286-a498-4ff2-ae7f-57648a1ecbc3">
+            <enabled>1</enabled>
+            <name>SRV_DB_DENY_ZONES</name>
+            <type>network</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>10.10.10.0/24
+10.10.30.0/24
+10.10.40.0/24
+10.10.50.0/24
+10.10.60.0/24</content>
+            <categories />
+            <description>Zones blocked from SRV_DB</description>
+          </alias>
+          <alias uuid="209da0bb-2107-4665-9265-374e83da21cd">
+            <enabled>1</enabled>
+            <name>HQ_DENY_ZONES</name>
+            <type>network</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>10.10.25.0/24
+10.10.40.0/24
+10.10.50.0/24</content>
+            <categories />
+            <description>DB/OT/WH zones blocked from HQ_CORP</description>
+          </alias>
+          <alias uuid="5e11f016-da03-4d91-853d-4adb5d5e661e">
+            <enabled>1</enabled>
+            <name>WH_DENY_ZONES</name>
+            <type>network</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>10.10.25.0/24
+10.10.30.0/24
+10.10.40.0/24</content>
+            <categories />
+            <description>DB/HQ/OT zones blocked from WH_BONDED</description>
+          </alias>
+          <alias uuid="17940090-dbed-431d-8fc0-b7e6d34ceadf">
+            <enabled>1</enabled>
+            <name>ADMIN_VPN_TARGETS</name>
+            <type>network</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>10.10.10.0/24
+10.10.20.0/24
+10.10.25.0/24</content>
+            <categories />
+            <description>Admin VPN target subnets</description>
+          </alias>
+          <alias uuid="0361d225-710f-4a37-9400-ec97ac527f53">
+            <enabled>1</enabled>
+            <name>AD_REQUIRED_PORTS</name>
+            <type>port</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>53
+88
+123
+135
+389
+445
+464
+636
+3268
+49152:65535</content>
+            <categories />
+            <description>Active Directory required TCP/UDP ports</description>
+          </alias>
+          <alias uuid="140c4ccf-4679-4dd5-bedb-12453c2cdbd6">
+            <enabled>1</enabled>
+            <name>PORTS_HTTP_HTTPS</name>
+            <type>port</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>80
+443</content>
+            <categories />
+            <description>Standard HTTP/HTTPS web ports</description>
+          </alias>
+          <alias uuid="ed4ffe08-e297-4d86-b47d-a58cbf178407">
+            <enabled>1</enabled>
+            <name>PORTS_LDAP_SMB</name>
+            <type>port</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>389
+445</content>
+            <categories />
+            <description>DC LDAP and SMB health-check ports</description>
+          </alias>
+          <alias uuid="9c1f6013-2e7a-4b1b-8485-d112176583a8">
+            <enabled>1</enabled>
+            <name>PORTS_SSH_WINRM</name>
+            <type>port</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>22
+5985</content>
+            <categories />
+            <description>MGMT Pull monitoring SSH and WinRM ports</description>
+          </alias>
+          <alias uuid="c37cd768-ba2d-4871-8ef6-d2c76819ed3d">
+            <enabled>1</enabled>
+            <name>PORTS_SMB_WINRM</name>
+            <type>port</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>445
+5985</content>
+            <categories />
+            <description>CORP-BK-01 Pull backup SMB and WinRM ports</description>
+          </alias>
+          <alias uuid="15341826-a2ce-4bab-9f3d-8b58d9d0772c">
+            <enabled>1</enabled>
+            <name>PORTS_SALES_AUTH</name>
+            <type>port</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>88
+636</content>
+            <categories />
+            <description>Sales VPN Kerberos and LDAPS ports</description>
+          </alias>
+          <alias uuid="9b015f21-1966-4d2d-8870-87337373cef2">
+            <enabled>1</enabled>
+            <name>PORTS_ADMIN_MGMT</name>
+            <type>port</type>
+            <path_expression />
+            <proto />
+            <interface />
+            <counters>0</counters>
+            <updatefreq />
+            <content>22
+443
+3389
+5985
+8006</content>
+            <categories />
+            <description>Admin VPN management ports</description>
+          </alias>
+        </aliases>
+      </Alias>
+      <Category version="1.0.0" persisted_at="1797558244.86" description="Firewall categories">
+        <categories />
+      </Category>
+    </Firewall>
+    <wireguard>
+      <client version="1.0.0" persisted_at="1797558244.23" description="WireGuard peer configuration">
+        <clients>
+          <client uuid="d71c76cf-3270-47eb-a015-847264c48c39">
+            <enabled>1</enabled>
+            <name>sales_vpn</name>
+            <pubkey>&lt;REDACTED&gt;</pubkey>
+            <psk>&lt;REDACTED&gt;</psk>
+            <tunneladdress>10.10.99.10/32</tunneladdress>
+            <serveraddress />
+            <serverport />
+            <keepalive>25</keepalive>
+          </client>
+          <client uuid="c8940b59-0639-4d03-b25b-ac8b4fbd8e3c">
+            <enabled>1</enabled>
+            <name>admin_vpn</name>
+            <pubkey>&lt;REDACTED&gt;</pubkey>
+            <psk>&lt;REDACTED&gt;</psk>
+            <tunneladdress>10.10.99.2/32</tunneladdress>
+            <serveraddress />
+            <serverport />
+            <keepalive>25</keepalive>
+          </client>
+        </clients>
+      </client>
+      <general version="0.0.1" persisted_at="1797558244.23" description="WireGuard configuration">
+        <enabled>1</enabled>
+      </general>
+      <server version="1.0.1" persisted_at="1797558244.23" description="WireGuard instance configuration">
+        <servers>
+          <server uuid="ac845dee-7be8-487f-88d9-47b6e30b81fc">
+            <enabled>1</enabled>
+            <name>CORP_WG</name>
+            <instance>0</instance>
+            <pubkey>&lt;REDACTED&gt;</pubkey>
+            <privkey>&lt;REDACTED&gt;</privkey>
+            <port>51820</port>
+            <mtu />
+            <dns />
+            <tunneladdress>10.10.99.1/24</tunneladdress>
+            <disableroutes>0</disableroutes>
+            <gateway />
+            <carp_depend_on />
+            <peers>d71c76cf-3270-47eb-a015-847264c48c39,c8940b59-0639-4d03-b25b-ac8b4fbd8e3c</peers>
+          </server>
+        </servers>
+      </server>
+    </wireguard>
+    <IPsec version="1.0.5" persisted_at="1797558244.24" description="IPsec settings">
+      <general>
+        <enabled />
+        <preferred_oldsa>0</preferred_oldsa>
+        <disablevpnrules>0</disablevpnrules>
+        <passthrough_networks />
+        <user_source />
+        <local_group />
+      </general>
+      <charon>
+        <max_ikev1_exchanges />
+        <threads>16</threads>
+        <ikesa_table_size>32</ikesa_table_size>
+        <ikesa_table_segments>4</ikesa_table_segments>
+        <init_limit_half_open>1000</init_limit_half_open>
+        <ignore_acquire_ts>1</ignore_acquire_ts>
+        <install_routes>0</install_routes>
+        <cisco_unity>0</cisco_unity>
+        <make_before_break>0</make_before_break>
+        <retransmit_tries />
+        <retransmit_timeout />
+        <retransmit_base />
+        <retransmit_jitter />
+        <retransmit_limit />
+        <reqid_base />
+        <syslog>
+          <daemon>
+            <ike_name>1</ike_name>
+            <log_level>0</log_level>
+            <app>1</app>
+            <asn>1</asn>
+            <cfg>1</cfg>
+            <chd>1</chd>
+            <dmn>1</dmn>
+            <enc>1</enc>
+            <esp>1</esp>
+            <ike>1</ike>
+            <imc>1</imc>
+            <imv>1</imv>
+            <job>1</job>
+            <knl>1</knl>
+            <lib>1</lib>
+            <mgr>1</mgr>
+            <net>1</net>
+            <pts>1</pts>
+            <tls>1</tls>
+            <tnc>1</tnc>
+          </daemon>
+        </syslog>
+        <plugins>
+          <attr>
+            <subnet />
+            <split-include />
+            <x_28674 />
+            <x_28675 />
+            <x_28672 />
+            <x_28673>0</x_28673>
+            <x_28679 />
+            <dns />
+            <nbns />
+          </attr>
+          <eap-radius>
+            <servers />
+            <accounting>0</accounting>
+            <class_group>0</class_group>
+          </eap-radius>
+          <xauth-pam>
+            <pam_service>ipsec</pam_service>
+            <session>0</session>
+            <trim_email>1</trim_email>
+          </xauth-pam>
+        </plugins>
+      </charon>
+      <keyPairs />
+      <preSharedKeys />
+    </IPsec>
+    <Swanctl version="1.0.0" persisted_at="1797558244.27" description="IPsec connections">
+      <Connections />
+      <locals />
+      <remotes />
+      <children />
+      <Pools />
+      <VTIs />
+      <SPDs />
+    </Swanctl>
+    <OpenVPNExport version="0.0.1" persisted_at="1797558244.66" description="OpenVPN export presets">
+      <servers />
+    </OpenVPNExport>
+    <OpenVPN version="1.0.1" persisted_at="1797558244.66" description="OpenVPN">
+      <Overwrites />
+      <Instances />
+      <StaticKeys />
+    </OpenVPN>
+    <captiveportal version="1.0.5" persisted_at="1797558244.66" description="Captive portal application model">
+      <zones />
+      <templates />
+    </captiveportal>
+    <cron version="1.0.4" persisted_at="1797558244.66" description="Cron settings">
+      <jobs />
+    </cron>
+    <DHCRelay version="1.0.1" persisted_at="1797558244.66" description="DHCRelay configuration" />
+    <Netflow version="1.0.1" persisted_at="1797558244.67" description="NetFlow configuration">
+      <capture>
+        <interfaces />
+        <egress_only />
+        <version>v9</version>
+        <targets />
+      </capture>
+      <collect>
+        <enable>0</enable>
+      </collect>
+      <activeTimeout>1800</activeTimeout>
+      <inactiveTimeout>15</inactiveTimeout>
+    </Netflow>
+    <SystemHealth version="1.0.0" persisted_at="1797558244.72" description="RRD graphing backend configuration">
+      <enabled>1</enabled>
+    </SystemHealth>
+    <Hostwatch version="1.0.0" persisted_at="1797558244.98" description="Host discovery">
+      <general>
+        <enabled>1</enabled>
+        <promisc>0</promisc>
+        <verbose>0</verbose>
+        <skip_nets />
+        <expire4_interval />
+        <expire6_interval />
+        <interface />
+      </general>
+    </Hostwatch>
+    <IDS version="1.1.2" persisted_at="1797558245.09" description="Intrusion detection">
+      <rules />
+      <policies />
+      <userDefinedRules />
+      <files />
+      <fileTags />
+      <general>
+        <enabled>0</enabled>
+        <mode>pcap</mode>
+        <divert_listeners>1</divert_listeners>
+        <promisc>0</promisc>
+        <interfaces>wan</interfaces>
+        <homenet>192.168.0.0/16,10.0.0.0/8,172.16.0.0/12</homenet>
+        <defaultPacketSize />
+        <UpdateCron />
+        <AlertLogrotate>W0D23</AlertLogrotate>
+        <AlertSaveLogs>4</AlertSaveLogs>
+        <MPMAlgo />
+        <detect>
+          <Profile />
+          <toclient_groups />
+          <toserver_groups />
+        </detect>
+        <syslog>0</syslog>
+        <syslog_eve>0</syslog_eve>
+        <LogPayload>0</LogPayload>
+        <verbosity />
+        <eveLog>
+          <http>
+            <enable>0</enable>
+            <extended>0</extended>
+            <dumpAllHeaders />
+          </http>
+          <tls>
+            <enable>0</enable>
+            <extended>0</extended>
+            <sessionResumption>0</sessionResumption>
+            <custom />
+          </tls>
+        </eveLog>
+      </general>
+    </IDS>
+    <Interfaces>
+      <loopbacks version="1.0.0" persisted_at="1797558245.12" description="Loopback configuration" />
+      <neighbors version="1.0.0" persisted_at="1797558245.13" description="Neighbor configuration" />
+      <settings version="1.0.0" persisted_at="1797561335.54" description="Global interface settings">
+        <disablechecksumoffloading>1</disablechecksumoffloading>
+        <disablesegmentationoffloading>1</disablesegmentationoffloading>
+        <disablelargereceiveoffloading>1</disablelargereceiveoffloading>
+        <disablevlanhwfilter>1</disablevlanhwfilter>
+        <disableipv6>0</disableipv6>
+        <dhcp6_norelease>0</dhcp6_norelease>
+        <dhcp6_debug>0</dhcp6_debug>
+        <dhcp6_duid />
+        <dhcp6_ratimeout>10</dhcp6_ratimeout>
+      </settings>
+      <vxlans version="1.0.2" persisted_at="1797558245.23" description="VXLAN configuration" />
+    </Interfaces>
+    <Kea>
+      <ctrl_agent version="0.0.1" persisted_at="1797558245.24" description="Kea Control Agent configuration">
+        <general>
+          <enabled>0</enabled>
+          <http_host>127.0.0.1</http_host>
+          <http_port>8000</http_port>
+        </general>
+      </ctrl_agent>
+      <ddns version="1.0.0" persisted_at="1797558245.24" description="Kea Dynamic DNS configuration">
+        <general>
+          <enabled>0</enabled>
+          <manual_config>0</manual_config>
+          <server_ip>127.0.0.1</server_ip>
+          <server_port>53001</server_port>
+        </general>
+      </ddns>
+      <dhcp4 version="1.0.5" persisted_at="1797558245.27" description="Kea DHCPv4 configuration">
+        <general>
+          <enabled>0</enabled>
+          <manual_config>0</manual_config>
+          <interfaces />
+          <service_sockets_max_retries />
+          <service_sockets_retry_wait_time />
+          <valid_lifetime>4000</valid_lifetime>
+          <decline_probation_period />
+          <fwrules>1</fwrules>
+          <dhcp_socket_type>raw</dhcp_socket_type>
+          <compatibility />
+        </general>
+        <lexpire>
+          <hold_reclaimed_time />
+          <reclaim_timer_wait_time />
+          <flush_reclaimed_timer_wait_time />
+          <max_reclaim_time />
+          <max_reclaim_leases />
+          <unwarned_reclaim_cycles />
+        </lexpire>
+        <ha>
+          <enabled>0</enabled>
+          <this_server_name />
+          <max_unacked_clients>2</max_unacked_clients>
+        </ha>
+        <subnets />
+        <reservations />
+        <options />
+        <ha_peers />
+      </dhcp4>
+      <dhcp6 version="1.0.2" persisted_at="1797558245.32" description="Kea DHCPv6 configuration">
+        <general>
+          <enabled>0</enabled>
+          <manual_config>0</manual_config>
+          <interfaces />
+          <service_sockets_max_retries />
+          <service_sockets_retry_wait_time />
+          <valid_lifetime>4000</valid_lifetime>
+          <decline_probation_period />
+          <mac_sources>ipv6-link-local</mac_sources>
+          <fwrules>1</fwrules>
+        </general>
+        <lexpire>
+          <hold_reclaimed_time />
+          <reclaim_timer_wait_time />
+          <flush_reclaimed_timer_wait_time />
+          <max_reclaim_time />
+          <max_reclaim_leases />
+          <unwarned_reclaim_cycles />
+        </lexpire>
+        <ha>
+          <enabled>0</enabled>
+          <this_server_name />
+          <max_unacked_clients>2</max_unacked_clients>
+        </ha>
+        <subnets />
+        <reservations />
+        <options />
+        <pd_pools />
+        <ha_peers />
+      </dhcp6>
+    </Kea>
+    <monit version="1.0.14" persisted_at="1797558245.32" description="Monit settings">
+      <general>
+        <enabled>0</enabled>
+        <interval>120</interval>
+        <startdelay>120</startdelay>
+        <mailserver>127.0.0.1</mailserver>
+        <port>25</port>
+        <username />
+        <password />
+        <ssl>0</ssl>
+        <sslversion>auto</sslversion>
+        <sslverify>1</sslverify>
+        <logfile />
+        <statefile />
+        <eventqueuePath />
+        <eventqueueSlots />
+        <httpdEnabled>0</httpdEnabled>
+        <httpdUsername>root</httpdUsername>
+        <httpdPassword />
+        <httpdPort>2812</httpdPort>
+        <httpdAllow />
+        <mmonitUrl />
+        <mmonitTimeout>5</mmonitTimeout>
+        <mmonitRegisterCredentials>1</mmonitRegisterCredentials>
+      </general>
+      <alert uuid="1f549674-0ac4-417c-8081-482bc2490560">
+        <enabled>0</enabled>
+        <recipient>root@localhost.local</recipient>
+        <noton>0</noton>
+        <events />
+        <format />
+        <reminder />
+        <description />
+      </alert>
+      <service uuid="510e39e0-591f-41bf-ba83-33b0b32f9c9f">
+        <enabled>1</enabled>
+        <name>$HOST</name>
+        <description />
+        <type>system</type>
+        <pidfile />
+        <match />
+        <path />
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address />
+        <interface />
+        <start />
+        <stop />
+        <tests>11d3b017-32b5-4ae3-a88d-7c8c2f36ab59,df1f8bce-d17e-419a-8a0a-d0d53c8840eb,6bb3f742-5ca1-4c5e-95ad-d7bec1425db2,3db22e93-fdac-4097-b667-bddacd1b15f7</tests>
+        <depends />
+        <polltime />
+      </service>
+      <service uuid="83f9ef76-b48c-44f3-9990-a777583d58f9">
+        <enabled>1</enabled>
+        <name>RootFs</name>
+        <description />
+        <type>filesystem</type>
+        <pidfile />
+        <match />
+        <path>/</path>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address />
+        <interface />
+        <start />
+        <stop />
+        <tests>145361b8-2ba1-4095-9837-7f24d2d5a0e3</tests>
+        <depends />
+        <polltime />
+      </service>
+      <service uuid="8bfe6c6f-7c85-4072-816a-86b648ae37fd">
+        <enabled>0</enabled>
+        <name>carp_status_change</name>
+        <description />
+        <type>custom</type>
+        <pidfile />
+        <match />
+        <path>/usr/local/opnsense/scripts/monit/carp_status.php</path>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address />
+        <interface />
+        <start />
+        <stop />
+        <tests>1c162392-11a4-448d-85db-180bc96fb50b</tests>
+        <depends />
+        <polltime />
+      </service>
+      <service uuid="4d8b11d2-77d9-498d-bf8b-d588c75bcb79">
+        <enabled>0</enabled>
+        <name>gateway_alert</name>
+        <description />
+        <type>custom</type>
+        <pidfile />
+        <match />
+        <path>/usr/local/opnsense/scripts/monit/gateway_alert.php</path>
+        <timeout>300</timeout>
+        <starttimeout>30</starttimeout>
+        <address />
+        <interface />
+        <start />
+        <stop />
+        <tests>2d03e376-72b7-4bc3-9f00-5c621c7be916</tests>
+        <depends />
+        <polltime />
+      </service>
+      <test uuid="32853c56-2cfc-4d4e-81a7-7e3c76d994c8">
+        <name>Ping</name>
+        <type>NetworkPing</type>
+        <condition>failed ping</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="7e41e3d4-9d01-464a-8b1b-f381e1449737">
+        <name>NetworkLink</name>
+        <type>NetworkInterface</type>
+        <condition>failed link</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="913b15da-4da6-4b36-a9df-d8aeece182f7">
+        <name>NetworkSaturation</name>
+        <type>NetworkInterface</type>
+        <condition>saturation is greater than 75%</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="11d3b017-32b5-4ae3-a88d-7c8c2f36ab59">
+        <name>MemoryUsage</name>
+        <type>SystemResource</type>
+        <condition>memory usage is greater than 75%</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="df1f8bce-d17e-419a-8a0a-d0d53c8840eb">
+        <name>CPUUsage</name>
+        <type>SystemResource</type>
+        <condition>cpu usage is greater than 75%</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="6bb3f742-5ca1-4c5e-95ad-d7bec1425db2">
+        <name>LoadAvg1</name>
+        <type>SystemResource</type>
+        <condition>loadavg (1min) is greater than 4</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="3db22e93-fdac-4097-b667-bddacd1b15f7">
+        <name>LoadAvg5</name>
+        <type>SystemResource</type>
+        <condition>loadavg (5min) is greater than 3</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="ff2c56df-4be3-4ca9-b9d3-74e6b6e88824">
+        <name>LoadAvg15</name>
+        <type>SystemResource</type>
+        <condition>loadavg (15min) is greater than 2</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="145361b8-2ba1-4095-9837-7f24d2d5a0e3">
+        <name>SpaceUsage</name>
+        <type>SpaceUsage</type>
+        <condition>space usage is greater than 75%</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="1c162392-11a4-448d-85db-180bc96fb50b">
+        <name>ChangedStatus</name>
+        <type>ProgramStatus</type>
+        <condition>changed status</condition>
+        <action>alert</action>
+        <path />
+      </test>
+      <test uuid="2d03e376-72b7-4bc3-9f00-5c621c7be916">
+        <name>NonZeroStatus</name>
+        <type>ProgramStatus</type>
+        <condition>status != 0</condition>
+        <action>alert</action>
+        <path />
+      </test>
+    </monit>
+    <radvd version="1.0.1" persisted_at="1797558245.33" description="Radvd configuration" />
+    <Gateways version="1.0.0" persisted_at="1797559804.13" description="Gateways configuration">
+      <gateway_item uuid="4a85d05f-8cf5-45c5-9296-7e5a19f67909">
+        <disabled>0</disabled>
+        <name>WAN_GW</name>
+        <descr>Interface WAN Gateway</descr>
+        <interface>wan</interface>
+        <ipprotocol>inet</ipprotocol>
+        <gateway>192.168.150.1</gateway>
+        <defaultgw>1</defaultgw>
+        <fargw>0</fargw>
+        <monitor_disable>1</monitor_disable>
+        <monitor_noroute>0</monitor_noroute>
+        <monitor_killstates>0</monitor_killstates>
+        <monitor_killstates_priority>0</monitor_killstates_priority>
+        <monitor />
+        <force_down>0</force_down>
+        <nosync>0</nosync>
+        <priority>255</priority>
+        <weight>1</weight>
+        <latencylow />
+        <latencyhigh />
+        <losslow />
+        <losshigh />
+        <interval />
+        <time_period />
+        <loss_interval />
+        <data_length />
+      </gateway_item>
+    </Gateways>
+    <Syslog version="1.0.2" persisted_at="1797558245.36" description="System logging settings">
+      <general>
+        <enabled>1</enabled>
+        <loglocal>1</loglocal>
+        <maxpreserve>31</maxpreserve>
+        <maxfilesize />
+      </general>
+      <destinations />
+    </Syslog>
+    <TrafficShaper version="1.0.3" persisted_at="1797558245.36" description="Traffic shaper">
+      <pipes />
+      <queues />
+      <rules />
+    </TrafficShaper>
+    <trust>
+      <general version="1.0.1" persisted_at="1797558245.55" description="Trust general settings">
+        <store_intermediate_certs>0</store_intermediate_certs>
+        <install_crls>0</install_crls>
+        <fetch_crls>0</fetch_crls>
+        <enable_legacy_sect>1</enable_legacy_sect>
+        <enable_config_constraints>0</enable_config_constraints>
+        <CipherString />
+        <Ciphersuites />
+        <SignatureAlgorithms />
+        <groups />
+        <MinProtocol />
+        <MinProtocol_DTLS />
+      </general>
+    </trust>
+    <unboundplus version="1.0.15" persisted_at="1797558245.65" description="Unbound configuration">
+      <general>
+        <enabled>1</enabled>
+        <port>53</port>
+        <stats>0</stats>
+        <active_interface />
+        <dnssec>0</dnssec>
+        <dns64>0</dns64>
+        <dns64prefix />
+        <noarecords>0</noarecords>
+        <regdhcp>0</regdhcp>
+        <regdhcpdomain />
+        <regdhcpstatic>0</regdhcpstatic>
+        <noreglladdr6>0</noreglladdr6>
+        <noregrecords>0</noregrecords>
+        <txtsupport>0</txtsupport>
+        <cacheflush>0</cacheflush>
+        <safesearch>0</safesearch>
+        <local_zone_type>transparent</local_zone_type>
+        <outgoing_interface />
+        <enable_wpad>0</enable_wpad>
+      </general>
+      <advanced>
+        <hideidentity>0</hideidentity>
+        <hideversion>0</hideversion>
+        <prefetch>0</prefetch>
+        <prefetchkey>0</prefetchkey>
+        <dnssecstripped>0</dnssecstripped>
+        <belownxdomain>1</belownxdomain>
+        <aggressivensec>1</aggressivensec>
+        <serveexpired>0</serveexpired>
+        <serveexpiredreplyttl />
+        <serveexpiredttl />
+        <serveexpiredttlreset>0</serveexpiredttlreset>
+        <serveexpiredclienttimeout />
+        <qnameminstrict>0</qnameminstrict>
+        <extendedstatistics>0</extendedstatistics>
+        <logqueries>0</logqueries>
+        <logreplies>0</logreplies>
+        <logtagqueryreply>0</logtagqueryreply>
+        <logservfail>0</logservfail>
+        <loglocalactions>0</loglocalactions>
+        <logverbosity>1</logverbosity>
+        <valloglevel>0</valloglevel>
+        <privatedomain />
+        <privateaddress>0.0.0.0/8,10.0.0.0/8,100.64.0.0/10,169.254.0.0/16,172.16.0.0/12,192.0.2.0/24,192.168.0.0/16,&lt;REDACTED_PUBLIC_IP&gt;/15,198.51.100.0/24,203.0.113.0/24,233.252.0.0/24,::1/128,2001:db8::/32,fc00::/8,fd00::/8,fe80::/10</privateaddress>
+        <insecuredomain />
+        <msgcachesize />
+        <rrsetcachesize />
+        <outgoingnumtcp />
+        <incomingnumtcp />
+        <numqueriesperthread />
+        <outgoingrange />
+        <jostletimeout />
+        <discardtimeout />
+        <cachemaxttl />
+        <cachemaxnegativettl />
+        <cacheminttl />
+        <infrahostttl />
+        <infrakeepprobing>0</infrakeepprobing>
+        <infracachenumhosts />
+        <unwantedreplythreshold />
+      </advanced>
+      <acls>
+        <default_action>allow</default_action>
+      </acls>
+      <dnsbl />
+      <forwarding>
+        <enabled>0</enabled>
+      </forwarding>
+      <dots />
+      <hosts />
+      <aliases />
+    </unboundplus>
+  </OPNsense>
+  <revision>
+    <username>root@192.168.1.2</username>
+    <description>/system_advanced_admin.php made changes</description>
+    <time>1797561419.19</time>
+  </revision>
+  <hasync version="1.0.2" persisted_at="1797558244.40" description="HA sync">
+    <disablepreempt>0</disablepreempt>
+    <disconnectppps>0</disconnectppps>
+    <pfsyncinterface />
+    <pfsyncpeerip />
+    <pfsyncversion>1400</pfsyncversion>
+    <pfsyncdefer>0</pfsyncdefer>
+    <synchronizetoip />
+    <verifypeer>0</verifypeer>
+    <username />
+    <password />
+    <syncitems />
+  </hasync>
+  <sysctl version="1.0.2" persisted_at="1797558244.65" description="System Tunables" />
+  <openvpn />
+  <ifgroups version="1.0.0" persisted_at="1797558244.97" description="Firewall interface groups" />
+  <bridges version="1.0.0" persisted_at="1797558245.09" description="Bridge devices" />
+  <gifs version="1.0.0" persisted_at="1797558245.09" description="GIF devices" />
+  <gres version="1.0.0" persisted_at="1797558245.09" description="GRE devices" />
+  <laggs version="1.0.0" persisted_at="1797558245.12" description="LAGG devices" />
+  <virtualip version="1.0.1" persisted_at="1797558245.20" description="Virtual IP configuration" />
+  <vlans version="1.0.0" persisted_at="1797558245.23" description="VLAN configuration">
+    <vlan uuid="6ffa77ce-2d89-465c-aa9d-4cb58c981d9f">
+      <if>hn1</if>
+      <tag>10</tag>
+      <pcp>0</pcp>
+      <proto />
+      <descr>MGMT</descr>
+      <vlanif>vlan0.10</vlanif>
+    </vlan>
+    <vlan uuid="9c26fa44-7165-4a3d-8e17-bf3a0cdb3c34">
+      <if>hn1</if>
+      <tag>20</tag>
+      <pcp>0</pcp>
+      <proto />
+      <descr>SRV</descr>
+      <vlanif>vlan0.20</vlanif>
+    </vlan>
+    <vlan uuid="c7643a10-cac9-4697-ba66-04844cd646d0">
+      <if>hn1</if>
+      <tag>25</tag>
+      <pcp>0</pcp>
+      <proto />
+      <descr>SRV_DB</descr>
+      <vlanif>vlan0.25</vlanif>
+    </vlan>
+    <vlan uuid="c092962d-c106-4392-8892-7f69531a5ea3">
+      <if>hn1</if>
+      <tag>30</tag>
+      <pcp>0</pcp>
+      <proto />
+      <descr>HQ_CORP</descr>
+      <vlanif>vlan0.30</vlanif>
+    </vlan>
+    <vlan uuid="4051775c-d6e2-48b9-b3c7-fc920cce8e5c">
+      <if>hn1</if>
+      <tag>40</tag>
+      <pcp>0</pcp>
+      <proto />
+      <descr>YARD_OT</descr>
+      <vlanif>vlan0.40</vlanif>
+    </vlan>
+    <vlan uuid="8770eb3c-8ea3-425a-b70f-4fc855ade77e">
+      <if>hn1</if>
+      <tag>50</tag>
+      <pcp>0</pcp>
+      <proto />
+      <descr>WH_BONDED</descr>
+      <vlanif>vlan0.50</vlanif>
+    </vlan>
+    <vlan uuid="7fb3b57e-ef8a-4add-a3cc-be207f38cf52">
+      <if>hn1</if>
+      <tag>60</tag>
+      <pcp>0</pcp>
+      <proto />
+      <descr>GUEST_WIFI</descr>
+      <vlanif>vlan0.60</vlanif>
+    </vlan>
+  </vlans>
+  <staticroutes version="1.0.1" persisted_at="1797558245.33" description="Static routes" />
+  <cert uuid="cd728b30-3d31-4ef5-afc5-29ae53bc62cd">
+    <refid>6b248ff069a26</refid>
+    <descr>Web GUI TLS certificate</descr>
+    <caref />
+    <crt>&lt;REDACTED&gt;</crt>
+    <csr />
+    <prv>&lt;REDACTED&gt;</prv>
+  </cert>
+  <ppps>
+    <ppp />
+  </ppps>
+  <syslog />
+</opnsense>

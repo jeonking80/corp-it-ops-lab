@@ -1,0 +1,52 @@
+﻿{
+    "timestamp":  "2026-12-18T12:07:37.9936487+09:00",
+    "hostName":  "JWS_AMD",
+    "sourceVlan":  "WAN",
+    "sourceHost":  "external-peer",
+    "stage":  "M2_BASE",
+    "totalCases":  3,
+    "passed":  3,
+    "failed":  0,
+    "csvPath":  "E:\\corp-it-ops-lab\\phase2-full\\evidence\\fw_matrix\\fw_result_WAN_M2_BASE_20261218-120731.csv",
+    "results":  [
+                    {
+                        "case_id":  "FW-01",
+                        "src_vlan":  "WAN",
+                        "src_host":  "external-peer",
+                        "dst":  "192.168.150.2",
+                        "proto":  "TCP",
+                        "port":  "443",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 192.168.150.2:443 dropped or timed out",
+                        "stage":  "M2_BASE"
+                    },
+                    {
+                        "case_id":  "FW-02",
+                        "src_vlan":  "WAN",
+                        "src_host":  "external-peer",
+                        "dst":  "192.168.150.2",
+                        "proto":  "TCP",
+                        "port":  "22",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 192.168.150.2:22 dropped or timed out",
+                        "stage":  "M2_BASE"
+                    },
+                    {
+                        "case_id":  "FW-03",
+                        "src_vlan":  "WAN",
+                        "src_host":  "external-peer",
+                        "dst":  "192.168.150.2",
+                        "proto":  "TCP",
+                        "port":  "3389",
+                        "expected":  "DENY",
+                        "actual":  "DENY",
+                        "status":  "PASS",
+                        "evidence":  "PASS: TCP 192.168.150.2:3389 dropped or timed out",
+                        "stage":  "M2_BASE"
+                    }
+                ]
+}
