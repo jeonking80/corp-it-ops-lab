@@ -378,14 +378,20 @@ ip neigh flush dev eth0 2>/dev/null || true
 ip link set eth0 up
 ip addr add $WanTestClientIp dev eth0
 ip route replace default via $WanGatewayIp dev eth0
+sleep 2
+ping -c 1 -W 1 $WanGatewayIp >/dev/null 2>&1 || true
 grep -v -i '^DNS[[:space:]]*=' /tmp/wg/sales_vpn.conf | sed 's|^AllowedIPs[[:space:]]*=.*|AllowedIPs = 10.10.99.1/32, 10.10.20.0/24, 10.10.25.0/24, 10.10.10.0/24|' > /tmp/wg/wg0.conf
 chmod 600 /tmp/wg/wg0.conf
 wg-quick up /tmp/wg/wg0.conf
-if ping -c 2 -W 2 10.10.99.1 >/dev/null 2>&1; then
-  echo 'SALES_GW_PING=True'
-else
-  echo 'SALES_GW_PING=False'
-fi
+SALES_PING=False
+for i in 1 2 3 4 5 6; do
+  if ping -c 1 -W 2 10.10.99.1 >/dev/null 2>&1; then
+    SALES_PING=True
+    break
+  fi
+  sleep 1
+done
+echo "SALES_GW_PING=`${SALES_PING}"
 wg show wg0 | grep -v -i key
 rc=0
 bash /tmp/lab/test_connectivity.sh --vlan WG_VPN --src-host 10.10.99.10 --stage M2_BASE --evidence-dir /tmp/lab/evidence || rc=`$?
@@ -421,11 +427,15 @@ wg-quick down /tmp/wg/wg0.conf >/dev/null 2>&1 || true
 grep -v -i '^DNS[[:space:]]*=' /tmp/wg/admin_vpn.conf | sed 's|^\(AllowedIPs[[:space:]]*=.*\)|\1, 10.10.99.1/32|' > /tmp/wg/wg0.conf
 chmod 600 /tmp/wg/wg0.conf
 wg-quick up /tmp/wg/wg0.conf
-if ping -c 2 -W 2 10.10.99.1 >/dev/null 2>&1; then
-  echo 'ADMIN_GW_PING=True'
-else
-  echo 'ADMIN_GW_PING=False'
-fi
+ADMIN_PING=False
+for i in 1 2 3 4 5 6; do
+  if ping -c 1 -W 2 10.10.99.1 >/dev/null 2>&1; then
+    ADMIN_PING=True
+    break
+  fi
+  sleep 1
+done
+echo "ADMIN_GW_PING=`${ADMIN_PING}"
 wg show wg0 | grep -v -i key
 echo '=== ADMIN_WG_ROUTES ==='
 ip route show dev wg0
