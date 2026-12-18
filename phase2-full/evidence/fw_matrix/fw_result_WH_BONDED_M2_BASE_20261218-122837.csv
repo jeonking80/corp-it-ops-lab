@@ -1,0 +1,4 @@
+case_id,src_vlan,src_host,dst,proto,port,expected,actual,evidence,stage
+FW-46,WH_BONDED,10.10.50.100,10.10.20.20,TCP,445,DENY,DENY,"PASS: TCP 10.10.20.20:445 dropped or timed out",M2_BASE
+FW-47,WH_BONDED,10.10.50.100,10.10.25.10,TCP,1433,DENY,DENY,"PASS: TCP 10.10.25.10:1433 dropped or timed out",M2_BASE
+FW-66,WH_BONDED,10.10.50.100,10.10.50.1,ICMP,0,ALLOW,ALLOW,"PASS: ICMP echo reply received from 10.10.50.1",M2_BASE

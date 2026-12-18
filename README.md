@@ -28,6 +28,8 @@
 ### Phase 2 Full Lab (`phase2-full/`) — 단일 사업장 3구역 세그멘테이션 & DR
 
 - **목표:** OPNsense 기반 VLAN 8개(관리·서버·DB·사무·OT·창고·게스트·WireGuard VPN) 방화벽 매트릭스 100% 검증, AD(`corp.internal`)·공유폴더 7개·`HR_Finance` SACL 감사, Pull 모니터링·백업, DR-01~03 RTO/RPO 실측
+- **M2 (`WO-04`) 실기 검증 완료:** OPNsense 26.7 VLAN 8개·규칙 54개·Dnsmasq DHCP Option 6(`4/4`)·WireGuard Split Tunnel(`2/2`) 및 `M2_BASE` 방화벽 매트릭스 **`39/39 PASS`** (`mask_check.ps1` `0건`)
+- **M2 증적 바로가기:** [`config.masked.xml`](./phase2-full/configs/opnsense/config.masked.xml) · [`M2_BASE` 요약 JSON](./phase2-full/evidence/fw_matrix/m2_base_summary_20261218-124856.json) · [OPNsense Live View 차단 캡처](./phase2-full/evidence/WO-04_opnsense_liveview_20261218.png) · [WireGuard 상태 캡처](./phase2-full/evidence/WO-04_wireguard_status_20261218.png)
 
 ---
 

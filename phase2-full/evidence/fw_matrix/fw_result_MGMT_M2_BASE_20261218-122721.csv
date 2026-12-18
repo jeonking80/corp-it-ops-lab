@@ -1,0 +1,3 @@
+case_id,src_vlan,src_host,dst,proto,port,expected,actual,evidence,stage
+FW-15,MGMT,10.10.10.20,1.1.1.1,TCP,443,ALLOW,ALLOW,"PASS: TCP 1.1.1.1:443 connected",M2_BASE
+FW-61,MGMT,10.10.10.20,10.10.10.1,ICMP,0,ALLOW,ALLOW,"PASS: ICMP echo reply received from 10.10.10.1",M2_BASE

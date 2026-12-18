@@ -1,0 +1,3 @@
+case_id,src_vlan,src_host,dst,proto,port,expected,actual,evidence,stage
+FW-16,SRV,10.10.20.10,1.1.1.1,UDP,53,ALLOW,ALLOW,"PASS: UDP 1.1.1.1:53 protocol reply received",M2_BASE
+FW-17,SRV,10.10.20.10,time.cloudflare.com,UDP,123,ALLOW,ALLOW,"PASS: UDP time.cloudflare.com:123 protocol reply received",M2_BASE

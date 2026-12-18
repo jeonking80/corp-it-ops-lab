@@ -1,0 +1,2 @@
+case_id,src_vlan,src_host,dst,proto,port,expected,actual,evidence,stage
+FW-60,MGMT,10.10.10.15,10.10.10.1,ICMP,0,ALLOW,ALLOW,"PASS: ICMP echo reply received from 10.10.10.1",M2_BASE

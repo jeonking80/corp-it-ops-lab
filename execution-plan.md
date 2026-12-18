@@ -104,4 +104,5 @@
 | **#8** | **Hyper-V 호스트 자동화** | `tools/hyperv_common.ps1`, Phase 1·2 Hyper-V 스위치/VM/vTPM/VLAN 일괄 프로비저닝 스크립트·관리 CLI·Pester 테스트, `WO-01`/`WO-04` 보완 | MERGED (`main`) |
 | **#9** | **M1 (실기 마감)** | Phase 1 Hyper-V 실기 증적 16종(`WO-01~03` + `P1-08`)·`INC-2026-001` 실측 보고서·`README.md` 3클릭 연결·PS 5.1 `-File` `$PSScriptRoot` 패치 | MERGED (`main`) |
 | **#10** | **M1 (`P1-10` 마감)** | Phase 1 면접용 2페이지 요약서([`summary.md`](./phase1-mvp/summary.md))·`README.md` 1클릭 연결·`INC-2026-001` 실측 합계 정합성 보완 | MERGED (`main`) |
-| **#11~** | **M2 ~ M6** | 로컬 Hyper-V Phase 2(`WO-04~06`) 실측 증적·방화벽 매트릭스·DR RTO 로그·`config.masked.xml` 및 최종 패키징 PR | 착수 대기 (로컬 PC) |
+| **#11** | **M2 (WO-04 실기 마감)** | OPNsense 26.7 자동화(`configure_opnsense.py`, `run_m2_base_verify.ps1`), `M2_BASE` 39/39·DHCP 4/4·WireGuard 2/2 실측 증적, `config.masked.xml` 및 OPNsense 캡처 2종 | MERGED (`main`) |
+| **#12~** | **M3 ~ M6** | 로컬 Hyper-V Phase 2(`WO-05` AD/파일서버/DB/SACL/OPC UA, `WO-06` 모니터링·Pull 백업·DR RTO 실측) 및 최종 패키징 PR | 착수 대기 (로컬 PC) |

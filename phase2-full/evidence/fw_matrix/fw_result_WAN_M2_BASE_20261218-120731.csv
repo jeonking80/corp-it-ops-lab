@@ -1,0 +1,4 @@
+﻿"case_id","src_vlan","src_host","dst","proto","port","expected","actual","evidence","stage"
+"FW-01","WAN","external-peer","192.168.150.2","TCP","443","DENY","DENY","PASS: TCP 192.168.150.2:443 dropped or timed out","M2_BASE"
+"FW-02","WAN","external-peer","192.168.150.2","TCP","22","DENY","DENY","PASS: TCP 192.168.150.2:22 dropped or timed out","M2_BASE"
+"FW-03","WAN","external-peer","192.168.150.2","TCP","3389","DENY","DENY","PASS: TCP 192.168.150.2:3389 dropped or timed out","M2_BASE"
