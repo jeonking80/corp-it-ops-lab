@@ -593,6 +593,16 @@ Describe 'Direct script entrypoint execution and exit codes' {
         @(Get-ChildItem -LiteralPath $script:TestTempDir -Filter 'acl_check_*.json').Count | Should -Be 1
     }
 
+    It 'check_share_acl.ps1 resolves default ExpectedAclPath via $PSScriptRoot when invoked with -File without -ExpectedAclPath' {
+        $output = & $script:PwshExe -NoProfile -File $script:CheckAclScript `
+            -LogDir $script:TestTempDir 2>&1
+        $exitCode = $LASTEXITCODE
+
+        $exitCode | Should -Be 2
+        ($output -join "`n") | Should -Match '=== Share: CAD_Release'
+        ($output -join "`n") | Should -Not -Match 'empty string'
+    }
+
     It 'reset_lab.ps1 refuses direct execution without explicit -Target' {
         $output = & $script:PwshExe -NoProfile -File $script:ResetLabScript 2>&1
         $exitCode = $LASTEXITCODE

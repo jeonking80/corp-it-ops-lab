@@ -1,0 +1,65 @@
+﻿{
+    "Timestamp":  "2026-12-18T09:33:01.2394468+09:00",
+    "HostName":  "CORP-PC-001",
+    "UserName":  "prod01",
+    "ServerName":  "CORP-FS-01",
+    "ExpectedIP":  "10.10.30.20",
+    "ShareName":  "CAD_Release",
+    "UncPath":  "\\\\CORP-FS-01\\CAD_Release",
+    "TotalDurationMs":  25402,
+    "CauseCode":  "CAUSE_B_TCP445",
+    "Verdict":  "원인 B: TCP 445 차단 (방화벽 또는 SMB 서비스 수신 불가)",
+    "NextAction":  "파일서버 인바운드 방화벽 규칙(TCP 445)과 Server(LanmanServer) 서비스 상태를 확인하세요.",
+    "ExitCode":  20,
+    "Steps":  [
+                  {
+                      "Step":  0,
+                      "Name":  "IPConfig",
+                      "Status":  "INFO",
+                      "DurationMs":  2254,
+                      "Detail":  [
+                                     {
+                                         "InterfaceAlias":  "이더넷",
+                                         "IPv4Address":  "10.10.30.101",
+                                         "Gateway":  "10.10.30.1",
+                                         "DnsServers":  "1.1.1.1"
+                                     }
+                                 ]
+                  },
+                  {
+                      "Step":  1,
+                      "Name":  "GatewayPing",
+                      "Status":  "OK",
+                      "Target":  "10.10.30.1",
+                      "DurationMs":  1057,
+                      "Detail":  "Gateway 10.10.30.1 responded."
+                  },
+                  {
+                      "Step":  2,
+                      "Name":  "NameResolution",
+                      "Status":  "OK",
+                      "Target":  "CORP-FS-01",
+                      "ExpectedIP":  "10.10.30.20",
+                      "ResolvedIPs":  [
+                                          "10.10.30.20"
+                                      ],
+                      "DurationMs":  20,
+                      "Detail":  "Resolved CORP-FS-01 -\u003e 10.10.30.20 (matches 10.10.30.20)."
+                  },
+                  {
+                      "Step":  3,
+                      "Name":  "Tcp445Check",
+                      "Status":  "FAIL",
+                      "Target":  "10.10.30.20:445",
+                      "DurationMs":  21901,
+                      "Detail":  "TCP 445 to 10.10.30.20 failed."
+                  },
+                  {
+                      "Step":  4,
+                      "Name":  "ShareAccess",
+                      "Status":  "SKIPPED",
+                      "DurationMs":  0,
+                      "Detail":  "Skipped due to earlier failure."
+                  }
+              ]
+}

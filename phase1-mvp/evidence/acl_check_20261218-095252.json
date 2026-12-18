@@ -1,0 +1,121 @@
+﻿{
+    "Timestamp":  "2026-12-18T09:52:52.5810394+09:00",
+    "HostName":  "CORP-FS-01",
+    "MismatchCount":  0,
+    "Mismatches":  [
+
+                   ],
+    "Shares":  [
+                   {
+                       "ShareName":  "CAD_Release",
+                       "ExpectedPath":  "D:\\Shares\\CAD_Release",
+                       "ActualPath":  "D:\\Shares\\CAD_Release",
+                       "Path":  "D:\\Shares\\CAD_Release",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP-FS-01\\design01",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP-FS-01\\prod01",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP-FS-01\\prod01",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP-FS-01\\design01",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   },
+                   {
+                       "ShareName":  "CAD_Source",
+                       "ExpectedPath":  "D:\\Shares\\CAD_Source",
+                       "ActualPath":  "D:\\Shares\\CAD_Source",
+                       "Path":  "D:\\Shares\\CAD_Source",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP-FS-01\\design01",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP-FS-01\\design01",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   }
+               ]
+}

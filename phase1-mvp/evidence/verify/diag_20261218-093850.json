@@ -1,0 +1,66 @@
+﻿{
+    "Timestamp":  "2026-12-18T09:38:50.8469043+09:00",
+    "HostName":  "CORP-PC-001",
+    "UserName":  "prod01",
+    "ServerName":  "CORP-FS-01",
+    "ExpectedIP":  "10.10.30.20",
+    "ShareName":  "CAD_Release",
+    "UncPath":  "\\\\CORP-FS-01\\CAD_Release",
+    "TotalDurationMs":  4103,
+    "CauseCode":  "CAUSE_C_PERMISSION_CANDIDATE",
+    "Verdict":  "원인 C 후보: 권한 거부 — 서버에서 SMB 공유 권한과 NTFS 파일 권한을 분리 점검 필요",
+    "NextAction":  "CORP-FS-01에서 check_share_acl.ps1을 실행해 공유 권한과 NTFS 권한을 각각 확인한 뒤 누락된 최소 권한만 복구하고, 클라이언트에서 net use * /delete /y 후 재검증하세요.",
+    "ExitCode":  30,
+    "Steps":  [
+                  {
+                      "Step":  0,
+                      "Name":  "IPConfig",
+                      "Status":  "INFO",
+                      "DurationMs":  2060,
+                      "Detail":  [
+                                     {
+                                         "InterfaceAlias":  "이더넷",
+                                         "IPv4Address":  "10.10.30.101",
+                                         "Gateway":  "10.10.30.1",
+                                         "DnsServers":  "1.1.1.1"
+                                     }
+                                 ]
+                  },
+                  {
+                      "Step":  1,
+                      "Name":  "GatewayPing",
+                      "Status":  "OK",
+                      "Target":  "10.10.30.1",
+                      "DurationMs":  1080,
+                      "Detail":  "Gateway 10.10.30.1 responded."
+                  },
+                  {
+                      "Step":  2,
+                      "Name":  "NameResolution",
+                      "Status":  "OK",
+                      "Target":  "CORP-FS-01",
+                      "ExpectedIP":  "10.10.30.20",
+                      "ResolvedIPs":  [
+                                          "10.10.30.20"
+                                      ],
+                      "DurationMs":  20,
+                      "Detail":  "Resolved CORP-FS-01 -\u003e 10.10.30.20 (matches 10.10.30.20)."
+                  },
+                  {
+                      "Step":  3,
+                      "Name":  "Tcp445Check",
+                      "Status":  "OK",
+                      "Target":  "10.10.30.20:445",
+                      "DurationMs":  746,
+                      "Detail":  "TCP 445 to 10.10.30.20 succeeded."
+                  },
+                  {
+                      "Step":  4,
+                      "Name":  "ShareAccess",
+                      "Status":  "FAIL",
+                      "Target":  "\\\\CORP-FS-01\\CAD_Release",
+                      "DurationMs":  35,
+                      "Detail":  "System.UnauthorizedAccessException: \u0027\\\\CORP-FS-01\\CAD_Release\u0027 경로에 대한 액세스가 거부되었습니다."
+                  }
+              ]
+}
