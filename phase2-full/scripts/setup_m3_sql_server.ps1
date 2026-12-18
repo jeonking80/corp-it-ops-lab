@@ -396,16 +396,21 @@ END
 "@
         Invoke-SqlNonQuery -Connection $conn -SqlText $sqlSchemaAndSeed
 
-        $sqlBackupPerms = @"
+        $conn.ChangeDatabase('master')
+        $sqlBackupLogin = @"
 IF SUSER_ID(N'$svcQuoted') IS NULL
     CREATE LOGIN [$svcBracket] FROM WINDOWS;
 GRANT CREATE ANY DATABASE TO [$svcBracket];
-USE [$dbBracket];
+"@
+        Invoke-SqlNonQuery -Connection $conn -SqlText $sqlBackupLogin
+
+        $conn.ChangeDatabase($TargetDatabase)
+        $sqlBackupDbRole = @"
 IF USER_ID(N'$svcQuoted') IS NULL
     CREATE USER [$svcBracket] FOR LOGIN [$svcBracket];
 ALTER ROLE [db_backupoperator] ADD MEMBER [$svcBracket];
 "@
-        Invoke-SqlNonQuery -Connection $conn -SqlText $sqlBackupPerms
+        Invoke-SqlNonQuery -Connection $conn -SqlText $sqlBackupDbRole
 
         $verifyCmd = $conn.CreateCommand()
         $verifyCmd.CommandTimeout = 30
