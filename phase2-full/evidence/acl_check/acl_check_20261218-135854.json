@@ -1,0 +1,626 @@
+﻿{
+    "Timestamp":  "2026-12-18T13:58:54.1620865+09:00",
+    "HostName":  "CORP-FS-01",
+    "MismatchCount":  0,
+    "Mismatches":  [
+
+                   ],
+    "Shares":  [
+                   {
+                       "ShareName":  "Common_Notice",
+                       "ExpectedPath":  "D:\\Shares\\Common_Notice",
+                       "ActualPath":  "D:\\Shares\\Common_Notice",
+                       "Path":  "D:\\Shares\\Common_Notice",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_IT",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Admin",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\svc_backup",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Sales",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Design",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Prod",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_WH",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_IT",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Sales",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Design",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Prod",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_WH",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Admin",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\svc_backup",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   },
+                   {
+                       "ShareName":  "Sales_Quotes",
+                       "ExpectedPath":  "D:\\Shares\\Sales_Quotes",
+                       "ActualPath":  "D:\\Shares\\Sales_Quotes",
+                       "Path":  "D:\\Shares\\Sales_Quotes",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Sales",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\svc_backup",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Design",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Admin",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Sales",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Design",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Admin",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\svc_backup",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   },
+                   {
+                       "ShareName":  "CAD_Source",
+                       "ExpectedPath":  "D:\\Shares\\CAD_Source",
+                       "ActualPath":  "D:\\Shares\\CAD_Source",
+                       "Path":  "D:\\Shares\\CAD_Source",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Design",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\svc_backup",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Design",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\svc_backup",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   },
+                   {
+                       "ShareName":  "CAD_Release",
+                       "ExpectedPath":  "D:\\Shares\\CAD_Release",
+                       "ActualPath":  "D:\\Shares\\CAD_Release",
+                       "Path":  "D:\\Shares\\CAD_Release",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Design",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\svc_backup",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Sales",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Prod",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Sales",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Design",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Prod",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\svc_backup",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   },
+                   {
+                       "ShareName":  "QC_Reports",
+                       "ExpectedPath":  "D:\\Shares\\QC_Reports",
+                       "ActualPath":  "D:\\Shares\\QC_Reports",
+                       "Path":  "D:\\Shares\\QC_Reports",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Prod",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\svc_backup",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Sales",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Design",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_WH",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Sales",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Design",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Prod",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_WH",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\svc_backup",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   },
+                   {
+                       "ShareName":  "WH_Bonded",
+                       "ExpectedPath":  "D:\\Shares\\WH_Bonded",
+                       "ActualPath":  "D:\\Shares\\WH_Bonded",
+                       "Path":  "D:\\Shares\\WH_Bonded",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_WH",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Change"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\svc_backup",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Sales",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Admin",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Sales",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_WH",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "Modify, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Admin",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\svc_backup",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   },
+                   {
+                       "ShareName":  "HR_Finance",
+                       "ExpectedPath":  "D:\\Shares\\HR_Finance",
+                       "ActualPath":  "D:\\Shares\\HR_Finance",
+                       "Path":  "D:\\Shares\\HR_Finance",
+                       "InheritanceEnabled":  false,
+                       "SharePermissions":  [
+                                                {
+                                                    "AccountName":  "BUILTIN\\Administrators",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\G_Admin",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Full"
+                                                },
+                                                {
+                                                    "AccountName":  "CORP\\svc_backup",
+                                                    "AccessControlType":  "Allow",
+                                                    "AccessRight":  "Read"
+                                                }
+                                            ],
+                       "NtfsPermissions":  [
+                                               {
+                                                   "IdentityReference":  "NT AUTHORITY\\SYSTEM",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "BUILTIN\\Administrators",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\G_Admin",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "FullControl",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               },
+                                               {
+                                                   "IdentityReference":  "CORP\\svc_backup",
+                                                   "AccessControlType":  "Allow",
+                                                   "FileSystemRights":  "ReadAndExecute, Synchronize",
+                                                   "IsInherited":  false,
+                                                   "InheritanceFlags":  "ContainerInherit, ObjectInherit",
+                                                   "PropagationFlags":  "None"
+                                               }
+                                           ],
+                       "MismatchCount":  0,
+                       "Mismatches":  [
+
+                                      ]
+                   }
+               ]
+}

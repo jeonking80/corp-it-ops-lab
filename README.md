@@ -30,6 +30,8 @@
 - **목표:** OPNsense 기반 VLAN 8개(관리·서버·DB·사무·OT·창고·게스트·WireGuard VPN) 방화벽 매트릭스 100% 검증, AD(`corp.internal`)·공유폴더 7개·`HR_Finance` SACL 감사, Pull 모니터링·백업, DR-01~03 RTO/RPO 실측
 - **M2 (`WO-04`) 실기 검증 완료:** OPNsense 26.7 VLAN 8개·규칙 54개·Dnsmasq DHCP Option 6(`4/4`)·WireGuard Split Tunnel(`2/2`) 및 `M2_BASE` 방화벽 매트릭스 **`39/39 PASS`** (`mask_check.ps1` `0건`)
 - **M2 증적 바로가기:** [`config.masked.xml`](./phase2-full/configs/opnsense/config.masked.xml) · [`M2_BASE` 요약 JSON](./phase2-full/evidence/fw_matrix/m2_base_summary_20261218-124856.json) · [OPNsense Live View 차단 캡처](./phase2-full/evidence/WO-04_opnsense_liveview_20261218.png) · [WireGuard 상태 캡처](./phase2-full/evidence/WO-04_wireguard_status_20261218.png)
+- **M3 (`WO-05`) 실기 검증 완료:** `CORP-DC-01` AD(`corp.internal`)·DNS/NTP, `FS-01`/`DB-01`/`PC-001` 도메인 조인 및 GPO(`CORP-Baseline-Workstation`), 7개 공유 폴더 RBAC 불일치 `0건`, `HR_Finance` SoD 차단·SACL 보안 이벤트(`4663`/`4670`), SQL Server 2022 `QC_Trace_Lab`, OPC UA `4840` 단방향 경로 및 `-Stage ALL` 방화벽 매트릭스 **`66/66 PASS`** (`0 FAIL`, `0 REFUSED`; `FW-09` 1건은 M4 `CORP-MGMT-DOCKER` 배치 직후 확인)
+- **M3 증적 바로가기:** [`M3_ALL` 요약 JSON](./phase2-full/evidence/fw_matrix/m3_all_summary_20261218-145646.json) · [7개 공유 ACL 점검](./phase2-full/evidence/acl_check/acl_check_20261218-135854.json) · [PC GPO/RBAC 실접근 검증](./phase2-full/evidence/ad_verify/pc_gpo_rbac_20261218-140117.json) · [`HR_Finance` SACL 이벤트(`4663`/`4670`)](./phase2-full/evidence/hr_audit/hr_security_events_20261218-140130.json) · [SQL Server 2022 점검](./phase2-full/evidence/sql_setup/sql_setup_20261217-213331.json) · [OPC UA `4840` 검증 로그](./phase2-full/evidence/opcua_check_20261218-145515.log)
 
 ---
 

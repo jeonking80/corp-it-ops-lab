@@ -1,0 +1,43 @@
+﻿{
+    "timestamp":  "2026-12-17T21:23:25.0593705-08:00",
+    "computerName":  "CORP-DB-01",
+    "dataDir":  "D:\\SQLData",
+    "backupDir":  "D:\\SQLBackups",
+    "engine":  [
+                   "[OK] SQL Server service MSSQLSERVER is already installed (Status=Running).",
+                   {
+                       "installedNow":  false,
+                       "setupExePath":  "",
+                       "setupExitCode":  0,
+                       "serviceStatus":  "Running"
+                   }
+               ],
+    "prerequisites":  [
+                          "[OK] CORP\\svc_backup already in Remote Management Users",
+                          "[OK] Firewall rule exists: CORP-LAB-MSSQL-1433-In",
+                          "[OK] Applied NTFS Modify permissions on D:\\SQLBackups",
+                          "[OK] SMB share exists: \\\\CORP-DB-01\\SQLBackups",
+                          {
+                              "remoteManagementUsers":  true,
+                              "firewallRule1433":  "CORP-LAB-MSSQL-1433-In",
+                              "smbShare":  "SQLBackups",
+                              "backupDirectory":  "D:\\SQLBackups"
+                          }
+                      ],
+    "database":  [
+                     "[OK] Database \u0027QC_Trace_Lab\u0027 initialized (InspectionLots rows=5) and \u0027CORP\\svc_backup\u0027 granted backup permissions.",
+                     {
+                         "databaseName":  "QC_Trace_Lab",
+                         "lotCount":  5,
+                         "sqlVersion":  "Microsoft SQL Server 2022 (RTM) - 16.0.1000.6 (X64) "
+                     }
+                 ],
+    "sqlcmd":  [
+                   "[OK] Verified sqlcmd.exe at \u0027C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\SQLCMD.EXE\u0027 (query result=            -----------           5).",
+                   {
+                       "sqlcmdPath":  "C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\SQLCMD.EXE",
+                       "querySucceeded":  true
+                   }
+               ],
+    "tcp1433Listening":  true
+}

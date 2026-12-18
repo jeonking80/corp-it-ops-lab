@@ -1,0 +1,45 @@
+﻿{
+    "timestamp":  "2026-12-18T14:01:19.2653646+09:00",
+    "host":  "CORP-PC-001",
+    "domain":  "corp.internal",
+    "dnsFs":  "10.10.20.20",
+    "gpoBaselineVersion":  "M3-1.0",
+    "gpoInGpresult":  true,
+    "rbacTests":  [
+                      {
+                          "user":  "CORP\\prod01",
+                          "share":  "\\\\CORP-FS-01\\CAD_Release",
+                          "expected":  "ALLOW",
+                          "actual":  "ALLOW",
+                          "pass":  true
+                      },
+                      {
+                          "user":  "CORP\\prod01",
+                          "share":  "\\\\CORP-FS-01\\CAD_Source",
+                          "expected":  "DENY",
+                          "actual":  "DENY",
+                          "pass":  true
+                      },
+                      {
+                          "user":  "CORP\\it_daily",
+                          "share":  "\\\\CORP-FS-01\\Common_Notice",
+                          "expected":  "ALLOW",
+                          "actual":  "ALLOW",
+                          "pass":  true
+                      },
+                      {
+                          "user":  "CORP\\it_daily",
+                          "share":  "\\\\CORP-FS-01\\HR_Finance",
+                          "expected":  "DENY",
+                          "actual":  "DENY",
+                          "pass":  true
+                      },
+                      {
+                          "user":  "CORP\\admin01",
+                          "share":  "\\\\CORP-FS-01\\HR_Finance",
+                          "expected":  "ALLOW",
+                          "actual":  "ALLOW",
+                          "pass":  true
+                      }
+                  ]
+}

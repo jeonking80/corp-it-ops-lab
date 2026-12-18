@@ -1,0 +1,6 @@
+﻿"case_id","src_vlan","src_host","dst","proto","port","expected","actual","evidence","stage"
+"FW-20","SRV","10.10.20.20","10.10.10.20","TCP","445","DENY","DENY","PASS: TCP 10.10.10.20:445 dropped or timed out","M2_BASE"
+"FW-21","SRV","10.10.20.20","10.10.10.15","TCP","3001","DENY","DENY","PASS: TCP 10.10.10.15:3001 dropped or timed out","M2_BASE"
+"FW-22","SRV","10.10.20.20","10.10.10.20","ICMP","0","DENY","DENY","PASS: ICMP Echo to 10.10.10.20: status=TimedOut","M2_BASE"
+"FW-23","SRV","10.10.20.20","1.1.1.1","TCP","443","ALLOW","ALLOW","PASS: TCP 1.1.1.1:443 connected","M2_BASE"
+"FW-62","SRV","10.10.20.20","10.10.20.1","ICMP","0","ALLOW","ALLOW","PASS: ICMP Echo to 10.10.20.1: status=Success","M2_BASE"

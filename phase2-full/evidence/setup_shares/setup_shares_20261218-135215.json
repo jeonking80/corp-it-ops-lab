@@ -1,0 +1,44 @@
+﻿{
+    "timestamp":  "2026-12-18T13:52:15.0916781+09:00",
+    "serverName":  "CORP-FS-01",
+    "domain":  "CORP",
+    "specPath":  "C:\\Lab\\phase2-full\\expected_acl.json",
+    "shareCount":  7,
+    "shares":  [
+                   {
+                       "shareName":  "Common_Notice",
+                       "path":  "D:\\Shares\\Common_Notice",
+                       "status":  "APPLIED"
+                   },
+                   {
+                       "shareName":  "Sales_Quotes",
+                       "path":  "D:\\Shares\\Sales_Quotes",
+                       "status":  "APPLIED"
+                   },
+                   {
+                       "shareName":  "CAD_Source",
+                       "path":  "D:\\Shares\\CAD_Source",
+                       "status":  "APPLIED"
+                   },
+                   {
+                       "shareName":  "CAD_Release",
+                       "path":  "D:\\Shares\\CAD_Release",
+                       "status":  "APPLIED"
+                   },
+                   {
+                       "shareName":  "QC_Reports",
+                       "path":  "D:\\Shares\\QC_Reports",
+                       "status":  "APPLIED"
+                   },
+                   {
+                       "shareName":  "WH_Bonded",
+                       "path":  "D:\\Shares\\WH_Bonded",
+                       "status":  "APPLIED"
+                   },
+                   {
+                       "shareName":  "HR_Finance",
+                       "path":  "D:\\Shares\\HR_Finance",
+                       "status":  "APPLIED"
+                   }
+               ]
+}
