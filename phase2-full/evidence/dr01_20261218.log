@@ -1,0 +1,48 @@
+﻿=== DR-01: File Server Data & NTFS ACL Loss Recovery ===
+Target RPO: 24h | Target RTO: <= 30 min
+--- [BASELINE] Before Fault Injection ---
+Files: hull_block_A101_rev3_RELEASE.pdf.txt:8297453A08EBFA258A22A12A9F9BF1569478DFBE5C27D82EF18E8465736DB690
+D:\Shares\CAD_Release NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                      BUILTIN\Administrators:(OI)(CI)(F)
+                      CORP\G_Sales:(OI)(CI)(RX)
+                      CORP\G_Design:(OI)(CI)(M)
+                      CORP\G_Prod:(OI)(CI)(RX)
+                      CORP\svc_backup:(OI)(CI)(RX)
+
+D:\Shares\CAD_Release\hull_block_A101_rev3_RELEASE.pdf.txt NT AUTHORITY\SYSTEM:(I)(F)
+                                                           BUILTIN\Administrators:(I)(F)
+                                                           CORP\G_Sales:(I)(RX)
+                                                           CORP\G_Design:(I)(M)
+                                                           CORP\G_Prod:(I)(RX)
+                                                           CORP\svc_backup:(I)(RX)
+
+Successfully processed 2 files; Failed processing 0 files
+
+T0 (Fault Injection Start): 2026-12-18T20:06:28.8315039+09:00
+[FAULT VERIFIED] prod01 read CAD_Release file = False (Expected=False)
+[RESTORE FILES] Snapshot=20261218-021659 BackupTS=2026-12-18T02:18:23.6533535-08:00 RobocopyExit=1
+[RESTORE ACL] icacls /restore Exit=0 Output: processed file: D:\Shares\CAD_Release
+processed file: D:\Shares\CAD_Release\hull_block_A101_rev3_RELEASE.pdf.txt
+Successfully processed 2 files; Failed processing 0 files
+--- [AFTER RESTORE] ---
+Files: hull_block_A101_rev3_RELEASE.pdf.txt:8297453A08EBFA258A22A12A9F9BF1569478DFBE5C27D82EF18E8465736DB690
+D:\Shares\CAD_Release NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                      BUILTIN\Administrators:(OI)(CI)(F)
+                      CORP\G_Sales:(OI)(CI)(RX)
+                      CORP\G_Design:(OI)(CI)(M)
+                      CORP\G_Prod:(OI)(CI)(RX)
+                      CORP\svc_backup:(OI)(CI)(RX)
+
+D:\Shares\CAD_Release\hull_block_A101_rev3_RELEASE.pdf.txt NT AUTHORITY\SYSTEM:(I)(F)
+                                                           BUILTIN\Administrators:(I)(F)
+                                                           CORP\G_Sales:(I)(RX)
+                                                           CORP\G_Design:(I)(M)
+                                                           CORP\G_Prod:(I)(RX)
+                                                           CORP\svc_backup:(I)(RX)
+
+Successfully processed 2 files; Failed processing 0 files
+[VERIFY] FilesHashExactMatch=True AclExactMatch=True CheckShareAclExit=0
+[VERIFY PC] prod01 ReadRelease=True WriteReleaseBlocked=True SourceBlocked=True
+T_end (Verification Complete): 2026-12-18T20:06:40.6381216+09:00
+Measured RTO: 11.8s (0.2 min) | Target RTO: <= 30 min
+[RE-VERIFY PC] prod01 -> \\CORP-FS-01\CAD_Source (Active prod01 SMB Session): SessionSourceBlocked=True (Access Denied)
