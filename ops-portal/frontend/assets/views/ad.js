@@ -18,7 +18,7 @@ const SOD_PRESETS = [
   {
     label: 'G_IT + G_Admin 동시 보유',
     hint: 'HR_Finance 격리 위반',
-    form: { action: 'Transfer', samAccountName: 'it_daily', displayName: '', department: 'Admin', additionalGroups: ['G_IT'], currentGroups: ['G_IT'] },
+    form: { action: 'Transfer', samAccountName: 'it_daily', displayName: 'IT Daily Support', department: 'Admin', additionalGroups: ['G_IT'], currentGroups: ['G_IT'] },
   },
   {
     label: '보호 계정 퇴사 처리',
@@ -138,7 +138,8 @@ export async function render(view) {
       </table></div>`;
     $all('[data-user]', view).forEach((b) => b.addEventListener('click', () => {
       const u = users.find((x) => x.samAccountName === b.dataset.user);
-      fillForm({ action: b.dataset.act, samAccountName: u.samAccountName, displayName: '', department: b.dataset.act === 'Transfer' ? '' : '', additionalGroups: [], currentGroups: u.groups || [] });
+      // 디렉터리 응답에 displayName이 있으면 그대로 채워, 전배 시 기존 표시 이름이 계정명으로 덮이지 않게 한다.
+      fillForm({ action: b.dataset.act, samAccountName: u.samAccountName, displayName: u.displayName || '', department: '', additionalGroups: [], currentGroups: u.groups || [] });
       $('#lc-sam', view).scrollIntoView({ behavior: 'smooth', block: 'center' });
       toast('수명주기 입력 채움', `${u.samAccountName} · ${ACTION_LABEL[b.dataset.act]}`, 'info', 3000);
     }));
@@ -164,6 +165,7 @@ export async function render(view) {
     const box = (id, name) => { $(id, view).innerHTML = groups.map((g) => `<label class="check"><input type="checkbox" name="${name}" value="${esc(g)}"> ${esc(g)}</label>`).join('') || '<span class="muted small">디렉터리 그룹을 불러오지 못했습니다.</span>'; };
     box('#lc-add-groups', 'add');
     box('#lc-cur-groups', 'cur');
+    syncDisplayHint();
     $('#lc-presets', view).innerHTML = SOD_PRESETS.map((p, i) => `<button type="button" class="btn sm" data-preset="${i}" title="${esc(p.hint)}">${esc(p.label)}</button>`).join('');
     $all('[data-preset]', view).forEach((b) => b.addEventListener('click', () => {
       fillForm(SOD_PRESETS[Number(b.dataset.preset)].form);
@@ -180,8 +182,17 @@ export async function render(view) {
     $all('input[name="add"]', view).forEach((c) => { c.checked = (f.additionalGroups || []).includes(c.value); });
     $all('input[name="cur"]', view).forEach((c) => { c.checked = (f.currentGroups || []).includes(c.value); });
     $('#lc-extra', view).value = (f.additionalGroups || []).filter((g) => !known.includes(g)).join(', ');
+    syncDisplayHint();
     invalidatePlan();
   }
+
+  /* 전배(Transfer)는 onboard_user.ps1이 표시 이름을 항상 덮어쓰므로(비우면 계정명) 현재 표시 이름 입력을 요구한다. */
+  function syncDisplayHint() {
+    const transfer = $('#lc-action', view).value === 'Transfer';
+    const input = $('#lc-display', view);
+    input.placeholder = transfer ? '전배 시 필수 — 현재 표시 이름 유지' : '선택 (비우면 계정명)';
+  }
+  $('#lc-action', view).addEventListener('change', syncDisplayHint);
 
   function readForm() {
     const extra = $('#lc-extra', view).value.split(',').map((s) => s.trim()).filter(Boolean);
@@ -209,6 +220,12 @@ export async function render(view) {
     const body = readForm();
     const out = $('#lc-result', view);
     if (!body.samAccountName) { out.innerHTML = '<div class="notice warn">계정명을 입력하세요.</div>'; return; }
+    if (body.action === 'Transfer' && !body.displayName) {
+      out.innerHTML = `<div class="notice warn"><strong>표시 이름을 입력하세요.</strong>
+        <div class="mt-8">전배는 표시 이름을 함께 갱신하며, 비워 두면 계정명(<span class="mono">${esc(body.samAccountName)}</span>)으로 덮어씁니다. 현재 표시 이름을 그대로 입력하면 유지됩니다.</div></div>`;
+      $('#lc-display', view).focus();
+      return;
+    }
     out.innerHTML = loadingHtml('SoD 정책 판정 중…');
     try {
       const plan = await api.post('/api/ad/lifecycle/plan', body);

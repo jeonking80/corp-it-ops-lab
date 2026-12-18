@@ -410,8 +410,16 @@ pre.log mark { background: rgba(251, 191, 36, 0.35); color: inherit; border-radi
   .workflow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
+  /* 좁은 화면: 사이드바를 상단 가로 메뉴 바로 바꿔 5개 메뉴 이동을 유지 */
   :root { --sidebar-w: 0px; }
-  .sidebar { display: none; }
+  .app { grid-template-columns: 1fr; grid-template-rows: var(--header-h) auto 1fr; }
+  .sidebar {
+    display: flex; gap: 6px; align-items: stretch;
+    padding: 8px 10px; overflow-x: auto; overflow-y: hidden;
+    border-right: 0; border-bottom: 1px solid var(--line);
+  }
+  .sidebar .nav-label, .sidebar .sidebar-foot, .sidebar .nav-desc { display: none; }
+  .sidebar .nav-item { flex: 0 0 auto; margin: 0; padding: 6px 10px; white-space: nowrap; }
   .g-2, .g-3 { grid-template-columns: 1fr; }
   .span-2 { grid-column: auto; }
   .brand { min-width: 0; }

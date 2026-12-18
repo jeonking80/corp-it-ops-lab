@@ -1,7 +1,7 @@
 // 메뉴 5 — DR 재해 복구 콘솔
 // API: GET /api/dr/scenarios, POST /api/dr/{scenario_id}/run (+ SSE GET /api/jobs/{job_id}/stream)
 import {
-  $, $all, esc, api, confirmAction, trackJob, toast, loadingHtml, errorHtml, statusPill, fmtDuration, showModal,
+  $, $all, esc, api, confirmAction, trackJob, watchJob, toast, loadingHtml, errorHtml, statusPill, fmtDuration, showModal,
 } from '../core.js';
 
 /* 실행 로그 문구로 4단계 타임라인 진행 위치를 추정 (dr0x_*.log 표기 규칙 기준) */
@@ -15,6 +15,65 @@ const STAGE_PATTERNS = [
 function slaPercent(rtoSec, targetMin) {
   if (!targetMin) return 0;
   return (Number(rtoSec) / (Number(targetMin) * 60)) * 100;
+}
+
+/*
+ * DR 실행 상태는 메뉴를 옮겨도 유지한다(모듈 범위).
+ * 화면을 다시 그려도 실행 중인 시나리오의 재실행 버튼이 다시 열리지 않게 하기 위함.
+ * active = 지금 화면에 떠 있는 DR 화면의 다시 그리기 훅(다른 메뉴에 있으면 null).
+ */
+const RUNS = {};
+let active = null;
+
+function detectProgress(run, line) {
+  STAGE_PATTERNS.forEach((re, i) => { if (re.test(line) && i > run.stage) run.stage = i; });
+  const m = line.match(/Measured RTO[:=]\s*([\d.]+\s*s?)/i);
+  if (m) run.measured = m[1];
+}
+
+function startTimer(id, run) {
+  clearInterval(run.timer);
+  run.timer = setInterval(() => {
+    run.elapsed = (Date.now() - run.start) / 1000;
+    const el = active && $(`[data-timer="${id}"]`, active.view);
+    if (el) el.textContent = `${run.elapsed.toFixed(1)}s`;
+  }, 100);
+}
+
+/** 작업 스트림을 실행 상태에 연결. 진행 단계·측정값이 바뀔 때마다 카드를 다시 그린다. */
+function followRun(id, run, handle) {
+  handle.on((ev) => {
+    if (ev.type === 'log') {
+      run.lines.push(ev.line);
+      const before = `${run.stage}|${run.measured}`;
+      detectProgress(run, ev.line);
+      if (active) {
+        if (`${run.stage}|${run.measured}` !== before) active.repaintCard(id);
+        active.paintLogIf(id);
+      }
+      return;
+    }
+    clearInterval(run.timer);
+    run.timer = null;
+    run.elapsed = (Date.now() - run.start) / 1000;
+    run.state = ev.type === 'done' ? 'done' : 'fail';
+    if (ev.type === 'done') run.stage = run.stageCount;
+    if (active) {
+      active.repaintCard(id);
+      active.paintLogIf(id);
+    }
+    const target = run.targetRtoMin * 60;
+    toast(`${id} ${ev.type === 'done' ? '완료' : '실패'}`,
+      `경과 ${run.elapsed.toFixed(1)}s / 목표 ${run.targetRtoMin}분 ${run.elapsed <= target ? '이내' : '초과'}`,
+      ev.type === 'done' ? 'ok' : 'crit', 9000);
+  });
+}
+
+function newRun(sc, start) {
+  return {
+    state: 'running', start, elapsed: (Date.now() - start) / 1000, stage: -1, lines: [], measured: null,
+    stageCount: (sc.timeline || []).length, targetRtoMin: sc.targetRtoMin, timer: null,
+  };
 }
 
 function highlight(text, q) {
@@ -51,7 +110,7 @@ export async function render(view) {
       <pre class="log tall" id="log-view"></pre>
     </div>`;
 
-  const ctx = { scenarios: [], runs: {} };
+  const ctx = { scenarios: [], runs: RUNS };
 
   function paintSummary() {
     const s = ctx.scenarios;
@@ -130,9 +189,30 @@ export async function render(view) {
     $('#log-view', view).innerHTML = highlight(text, q);
   }
 
+  /** 다른 화면·이전 접속에서 시작돼 아직 실행 중인 DR 작업을 GET /api/jobs로 찾아 상태를 복원 */
+  async function reconcileRunningJobs() {
+    let list = [];
+    try { list = await api.get('/api/jobs'); } catch { return; }
+    const running = list.filter((j) => String(j.operation || '').startsWith('dr:') && (j.status === 'running' || j.status === 'queued'));
+    await Promise.all(running.map(async (j) => {
+      const id = j.operation.slice(3);
+      const sc = ctx.scenarios.find((x) => x.id === id);
+      if (!sc || (RUNS[id] && RUNS[id].state === 'running')) return;
+      const run = newRun(sc, Date.parse(j.startedAt) || Date.now());
+      RUNS[id] = run;
+      try {
+        const handle = await watchJob(j.jobId);
+        handle.lines.forEach((l) => { run.lines.push(l); detectProgress(run, l); });
+        followRun(id, run, handle);
+      } catch { /* 스트림 연결 실패 시에도 재실행 버튼은 잠근 상태로 둔다 */ }
+      if (run.state === 'running') startTimer(id, run);
+    }));
+  }
+
   async function load() {
     try {
       ctx.scenarios = await api.get('/api/dr/scenarios');
+      await reconcileRunningJobs();
       paintSummary();
       paintCards();
       const sel = $('#log-sel', view);
@@ -147,6 +227,10 @@ export async function render(view) {
 
   async function runScenario(id) {
     const sc = ctx.scenarios.find((x) => x.id === id);
+    if (RUNS[id] && RUNS[id].state === 'running') {
+      toast(`${id} 실행 중`, '이전 실행이 끝난 뒤 다시 실행할 수 있습니다.', 'warn', 5000);
+      return;
+    }
     const dryRun = $('#dr-dry', view).checked;
     const ok = await confirmAction({
       title: `${id} ${dryRun ? '드라이런' : '실기 재현'} 실행`,
@@ -160,6 +244,13 @@ export async function render(view) {
       danger: true,
     });
     if (!ok) return;
+    // 확인 창이 떠 있는 사이 같은 시나리오가 실행된 경우(다른 탭·복원된 작업) 중복 요청하지 않는다.
+    await reconcileRunningJobs();
+    if (RUNS[id] && RUNS[id].state === 'running') {
+      repaintCard(id);
+      toast(`${id} 실행 중`, '이미 실행 중인 작업이 있어 요청하지 않았습니다.', 'warn', 6000);
+      return;
+    }
     let job;
     try {
       job = await api.post(`/api/dr/${id}/run`, { dryRun }, { confirm: true });
@@ -167,37 +258,13 @@ export async function render(view) {
       toast(`${id} 실행 요청 실패`, e.message, 'crit', 9000);
       return;
     }
-    const run = { state: 'running', start: performance.now(), elapsed: 0, stage: -1, lines: [], measured: null };
-    ctx.runs[id] = run;
+    const run = newRun(sc, Date.now());
+    RUNS[id] = run;
     repaintCard(id);
     $('#log-sel', view).value = id;
     paintLog();
-    run.timer = setInterval(() => {
-      run.elapsed = (performance.now() - run.start) / 1000;
-      const el = $(`[data-timer="${id}"]`, view);
-      if (el) el.textContent = `${run.elapsed.toFixed(1)}s`;
-    }, 100);
-    const t = trackJob(job);
-    t.on((ev) => {
-      if (ev.type === 'log') {
-        run.lines.push(ev.line);
-        STAGE_PATTERNS.forEach((re, i) => { if (re.test(ev.line) && i > run.stage) run.stage = i; });
-        const m = ev.line.match(/Measured RTO[:=]\s*([\d.]+\s*s?)/i);
-        if (m) run.measured = m[1];
-        if ($('#log-sel', view).value === id) paintLog();
-        return;
-      }
-      clearInterval(run.timer);
-      run.elapsed = (performance.now() - run.start) / 1000;
-      run.state = ev.type === 'done' ? 'done' : 'fail';
-      if (ev.type === 'done') run.stage = (sc.timeline || []).length;
-      repaintCard(id);
-      if ($('#log-sel', view).value === id) paintLog();
-      const target = sc.targetRtoMin * 60;
-      toast(`${id} ${ev.type === 'done' ? '완료' : '실패'}`,
-        `경과 ${run.elapsed.toFixed(1)}s / 목표 ${sc.targetRtoMin}분 ${run.elapsed <= target ? '이내' : '초과'}`,
-        ev.type === 'done' ? 'ok' : 'crit', 9000);
-    });
+    startTimer(id, run);
+    followRun(id, run, trackJob(job));
   }
 
   $('#log-sel', view).addEventListener('change', paintLog);
@@ -208,6 +275,13 @@ export async function render(view) {
   });
   $('#dr-refresh', view).addEventListener('click', load);
 
+  const hooks = {
+    view,
+    repaintCard,
+    paintLogIf: (id) => { if ($('#log-sel', view).value === id) paintLog(); },
+  };
+  active = hooks;
   await load();
-  return () => Object.values(ctx.runs).forEach((r) => r.timer && clearInterval(r.timer));
+  // 화면을 떠나도 실행 중인 작업의 타이머·스트림 구독은 유지하고, 화면 훅만 해제한다.
+  return () => { if (active === hooks) active = null; };
 }

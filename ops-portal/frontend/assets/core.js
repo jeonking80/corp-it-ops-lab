@@ -318,16 +318,23 @@ export async function refreshJobHistory() {
   }
 }
 
+/** 이미 실행 중이거나 끝난 작업을 GET /api/jobs/{id}로 불러와 추적 목록에 넣습니다. */
+async function ensureJob(jobId) {
+  if (jobs.has(jobId)) return jobs.get(jobId);
+  const detail = await api.get(`/api/jobs/${encodeURIComponent(jobId)}`);
+  if (jobs.has(jobId)) return jobs.get(jobId);
+  const logs = [...(detail.logs || [])];
+  jobs.set(jobId, { summary: detail, lines: logs, serverSeen: logs.length, status: detail.status, listeners: new Set() });
+  if (detail.status === 'running' || detail.status === 'queued') streamJob(jobId);
+  return jobs.get(jobId);
+}
+
 async function attachExistingJob(jobId) {
-  if (!jobs.has(jobId)) {
-    try {
-      const detail = await api.get(`/api/jobs/${encodeURIComponent(jobId)}`);
-      jobs.set(jobId, { summary: detail, lines: [...(detail.logs || [])], status: detail.status, listeners: new Set() });
-      if (detail.status === 'running' || detail.status === 'queued') streamJob(jobId, true);
-    } catch (e) {
-      toast('작업 조회 실패', e.message, 'crit');
-      return;
-    }
+  try {
+    await ensureJob(jobId);
+  } catch (e) {
+    toast('작업 조회 실패', e.message, 'crit');
+    return;
   }
   activeJobId = jobId;
   renderTabs();
@@ -335,15 +342,21 @@ async function attachExistingJob(jobId) {
   setDrawerOpen(true);
 }
 
-function streamJob(jobId, skipExisting = false) {
+function streamJob(jobId) {
   const j = jobs.get(jobId);
-  let skip = skipExisting ? j.lines.length : 0;
+  // 서버는 연결(재연결 포함)마다 로그를 처음부터 다시 보낸다(event id 없음).
+  // j.serverSeen = 지금까지 받은 서버 로그 수. 연결마다 cursor를 0부터 세어 이미 받은 앞부분은 건너뛴다.
+  if (typeof j.serverSeen !== 'number') j.serverSeen = 0;
+  let cursor = 0;
   const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/stream`);
   j.es = es;
+  es.addEventListener('open', () => { cursor = 0; });
   es.addEventListener('log', (ev) => {
     let line = ev.data;
     try { line = JSON.parse(ev.data).line; } catch { /* 원문 유지 */ }
-    if (skip > 0) { skip -= 1; return; }
+    cursor += 1;
+    if (cursor <= j.serverSeen) return;
+    j.serverSeen = cursor;
     j.lines.push(line);
     j.listeners.forEach((fn) => fn({ type: 'log', line }));
     if (jobId === activeJobId) {
@@ -386,7 +399,7 @@ function streamJob(jobId, skipExisting = false) {
  * @returns {{on:(fn)=>void}} log/done/error 이벤트 구독
  */
 export function trackJob(summary) {
-  const j = { summary, lines: [`[SYSTEM] ${summary.operation} 시작 · jobId=${summary.jobId} · mode=${summary.mode}`], status: summary.status, listeners: new Set() };
+  const j = { summary, lines: [`[SYSTEM] ${summary.operation} 시작 · jobId=${summary.jobId} · mode=${summary.mode}`], serverSeen: 0, status: summary.status, listeners: new Set() };
   jobs.set(summary.jobId, j);
   activeJobId = summary.jobId;
   renderTabs();
@@ -394,6 +407,16 @@ export function trackJob(summary) {
   setDrawerOpen(true);
   streamJob(summary.jobId);
   return { on: (fn) => j.listeners.add(fn) };
+}
+
+/**
+ * 다른 화면에서 시작된 작업을 드로어를 열지 않고 구독합니다(메뉴 이동 후 상태 복원용).
+ * @returns {Promise<{lines:string[], status:string, on:(fn)=>void}>}
+ */
+export async function watchJob(jobId) {
+  const j = await ensureJob(jobId);
+  renderTabs();
+  return { lines: [...j.lines], status: j.status, on: (fn) => j.listeners.add(fn) };
 }
 
 export function initDrawer() {
