@@ -1,0 +1,35 @@
+﻿=== DR-02: SQL Server 2022 QC_Trace_Lab DB Corruption Recovery ===
+Target RPO: 24h | Target RTO: <= 45 min
+--- [BASELINE] Before Fault Injection ---
+BaselineCount=5
+LotId BlockCode HullSection WeldStatus Inspector
+----- --------- ----------- ---------- ---------
+1 BLK-A101 Forward Bow PASS prod01
+2 BLK-A102 Forward Bow PASS prod01
+3 BLK-B201 Midship Hold PASS prod01
+4 BLK-B202 Midship Hold RECHECK prod01
+5 BLK-C301 Stern Engine PASS prod01
+
+T0 (Fault Injection Start): 2026-12-18T20:14:37.8072257+09:00
+[FAULT INJECTED] DROP TABLE dbo.InspectionLots DropExit=0
+[FAULT VERIFIED] QueryAfterDrop Exit=1 (Expected!=0) Output: Msg 208, Level 16, State 1, Server CORP-DB-01, Line 1
+Invalid object name 'dbo.InspectionLots'.
+[STAGE BACKUP] File=QC_Trace_Lab_full_20261218-021824.bak SizeBytes=557056 BackupTS=2026-12-18T02:18:24.7119570-08:00 LocalShaMatch=True StagedShaMatch=True
+[RESTORE VERIFYONLY] Exit=0 Output: The backup set on file 1 is valid.
+[RESTORE DATABASE] Exit=0
+Processed 536 pages for database 'QC_Trace_Lab', file 'QC_Trace_Lab' on file 1.
+Processed 2 pages for database 'QC_Trace_Lab', file 'QC_Trace_Lab_log' on file 1.
+RESTORE DATABASE successfully processed 538 pages in 0.020 seconds (209.960 MB/sec).
+--- [AFTER RESTORE] ---
+AfterCount=5 | RowsExactMatch=True
+LotId BlockCode HullSection WeldStatus Inspector
+----- --------- ----------- ---------- ---------
+1 BLK-A101 Forward Bow PASS prod01
+2 BLK-A102 Forward Bow PASS prod01
+3 BLK-B201 Midship Hold PASS prod01
+4 BLK-B202 Midship Hold RECHECK prod01
+5 BLK-C301 Stern Engine PASS prod01
+[VERIFY SRV->DB APP TIER] Source=CORP-FS-01(10.10.20.20) Tcp1433=True Endpoint=CORP-DB-01.corp.internal,1433 AppRowCount=5 Blocks=BLK-A101,BLK-A102,BLK-B201,BLK-B202,BLK-C301 Error=
+T_end (Verification Complete): 2026-12-18T20:14:47.1529706+09:00
+Measured RPO: 56.2 min (Target: <= 24h) | Measured RTO: 9.3s (0.16 min) | Target RTO: <= 45 min
+

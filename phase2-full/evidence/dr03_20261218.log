@@ -1,0 +1,39 @@
+﻿=== DR-03: HQ_CORP <-> SRV Firewall Misconfiguration Recovery ===
+Target RPO: 0 (pre-fault config.xml) | Target RTO: <= 15 min
+--- [BASELINE] Before Fault Injection ---
+FS_HTTPS_443_LISTEN=True | PC Baseline: Tcp445=True Tcp443=True SmbRead=True (ReadOK)
+UptimeKuma=corp-uptime-kuma Up 5 hours (healthy) | WebhookAlertLogCount=2
+
+T0 (Fault Injection Start): 2026-12-18T20:18:20.2481063+09:00
+--- [FAULT INJECTED on CORP-FW-01] ---
+PRE_SHA256=0a865843b8e8d3b477836799e25b7a3382ee3108b91a5f7e3de82cdea44f177a
+RELOAD_OUT=OK
+INJECT_OK=True
+--- [FAULT VERIFIED on CORP-PC-001] ---
+PC DuringFault: Tcp445=False Tcp443=False SmbRead=False (TimedOut(10s)_Blocked)
+--- [OPNSENSE LIVE VIEW BLOCKS & CONFIG RESTORE] ---
+===LIVEVIEW_BLOCKS===
+<134>1 2026-12-18T20:20:32+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2091"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,44958,0,DF,6,tcp,52,10.10.30.177,10.10.20.20,58299,445,0,S,2982373636,,65535,,mss;nop;wscale;nop;nop;sackOK
+<134>1 2026-12-18T20:20:32+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2092"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11930,0,none,17,udp,68,10.10.30.177,10.10.20.10,56237,53,48
+<134>1 2026-12-18T20:20:32+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2093"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11931,0,none,17,udp,68,10.10.30.177,10.10.20.10,56237,53,48
+<134>1 2026-12-18T20:20:32+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2094"] 246,,,dce6e34b-6c94-4efe-a343-e4846196b59e,vlan0.20,match,block,in,4,0x0,,128,24329,0,DF,6,tcp,41,10.10.20.20,10.10.30.177,445,58286,1,A,1762910963:1762910964,3930842077,8191,,
+<134>1 2026-12-18T20:20:33+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2101"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11932,0,none,17,udp,68,10.10.30.177,10.10.20.10,56237,53,48
+<134>1 2026-12-18T20:20:34+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2110"] 246,,,dce6e34b-6c94-4efe-a343-e4846196b59e,vlan0.20,match,block,in,4,0x0,,128,24330,0,DF,6,tcp,41,10.10.20.20,10.10.30.177,445,58286,1,A,1762910963:1762910964,3930842077,8191,,
+<134>1 2026-12-18T20:20:35+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2111"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11933,0,none,17,udp,68,10.10.30.177,10.10.20.10,56237,53,48
+<134>1 2026-12-18T20:20:36+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2112"] 246,,,dce6e34b-6c94-4efe-a343-e4846196b59e,vlan0.20,match,block,in,4,0x0,,128,24331,0,DF,6,tcp,41,10.10.20.20,10.10.30.177,445,58286,1,A,1762910963:1762910964,3930842077,8191,,
+<134>1 2026-12-18T20:20:38+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2113"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11934,0,none,17,udp,68,10.10.30.177,10.10.20.10,54548,53,48
+<134>1 2026-12-18T20:20:38+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2114"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11935,0,none,17,udp,68,10.10.30.177,10.10.20.10,54548,53,48
+<134>1 2026-12-18T20:20:38+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2115"] 246,,,dce6e34b-6c94-4efe-a343-e4846196b59e,vlan0.20,match,block,in,4,0x0,,128,24332,0,DF,6,tcp,41,10.10.20.20,10.10.30.177,445,58286,1,A,1762910963:1762910964,3930842077,8191,,
+<134>1 2026-12-18T20:20:39+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2116"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11936,0,none,17,udp,68,10.10.30.177,10.10.20.10,54548,53,48
+<134>1 2026-12-18T20:20:39+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2117"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11937,0,none,17,udp,68,10.10.30.177,10.10.20.10,56237,53,48
+<134>1 2026-12-18T20:20:40+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2118"] 246,,,dce6e34b-6c94-4efe-a343-e4846196b59e,vlan0.20,match,block,in,4,0x0,,128,24333,0,DF,6,tcp,40,10.10.20.20,10.10.30.177,445,58286,0,RA,1762910964,3930842077,0,,
+<134>1 2026-12-18T20:20:41+09:00 CORP-FW-01.corp.internal filterlog 79596 - [meta sequenceId="2119"] 117,,,a0b3e6f8-92fb-424d-9a69-c77b122e39c8,vlan0.30,match,block,in,4,0x0,,128,11938,0,none,17,udp,68,10.10.30.177,10.10.20.10,54548,53,48
+===RESTORE_RESULT===
+CONFIG_SHA_MATCH=True
+PRE_SHA256=0a865843b8e8d3b477836799e25b7a3382ee3108b91a5f7e3de82cdea44f177a
+POST_SHA256=0a865843b8e8d3b477836799e25b7a3382ee3108b91a5f7e3de82cdea44f177a
+RELOAD_OUT=OK
+--- [AFTER RESTORE on CORP-PC-001] ---
+PC AfterRestore: Tcp445=True Tcp443=True SmbRead=True (ReadOK)
+T_end (Verification Complete): 2026-12-18T20:20:49.4602714+09:00
+Measured RPO: 0 (config.xml exact SHA-256 restore=True) | Measured RTO: 149.2s (2.49 min) | Target RTO: <= 15 min
