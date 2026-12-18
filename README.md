@@ -22,7 +22,7 @@
 ### Phase 1 MVP (`phase1-mvp/`) — 2 VM 로컬 계정 완결형 데모 *(실기 검증 완료)*
 
 - **목표:** 생산팀(`prod01`) 배포 도면(`\\CORP-FS-01\CAD_Release`) 접근 불가 장애 1건을 **재현 → 스크립트 분기 진단 → 최소 권한 복구 → 이중 검증(Release 허용 / Source 거부 유지)** 까지 완결
-- **핵심 산출물:** [`diagnose_access.ps1`](./phase1-mvp/diagnose_access.ps1), 서버 ACL 점검·장애 주입·복구 스크립트, [`incident_report_INC-2026-001.md`](./phase1-mvp/incident_report_INC-2026-001.md) (`WO-01~03` + `P1-08` `icacls /save·/restore` 실기 검증 완료)
+- **핵심 산출물:** [`diagnose_access.ps1`](./phase1-mvp/diagnose_access.ps1), 서버 ACL 점검·장애 주입·복구 스크립트, [`incident_report_INC-2026-001.md`](./phase1-mvp/incident_report_INC-2026-001.md), [`summary.md` (면접용 2페이지 요약서)](./phase1-mvp/summary.md) (`WO-01~03` + `P1-08~10` 실기 검증·패키징 완료)
 - **핵심 3장면 바로가기:** [장면 1 (액세스 거부)](./phase1-mvp/evidence/scene1_access_denied_20261218.png) · [장면 2 (SMB/NTFS 분리 및 최소 복구)](./phase1-mvp/evidence/scene2_diagnose_and_fix_20261218.png) · [장면 3 (이중 검증)](./phase1-mvp/evidence/scene3_double_verify_20261218.png) · [검증 JSON (`0/10/20/30`)](./phase1-mvp/evidence/verify/)
 
 ### Phase 2 Full Lab (`phase2-full/`) — 단일 사업장 3구역 세그멘테이션 & DR
@@ -40,6 +40,7 @@ corp-it-ops-lab/
 ├── development-plan.md                    # 개발계획서 v1.1 (M0~M6, WBS, PR #1)
 ├── execution-plan.md                      # 실행 계획서 (확정 PC/Hyper-V 환경 기반)
 ├── phase1-mvp/                            # Phase 1 MVP (2 VM 완결형 데모)
+│   ├── summary.md                         # 면접용 2페이지 요약서 (1p/2p 완결본)
 │   ├── scripts/                           # lab_setup, check_share_acl, inject_fault, reset_lab
 │   ├── docs/                              # 작업지시서 WO-01~03
 │   └── evidence/                          # 진단 로그·3장면 캡처 (마스킹 후 커밋)
