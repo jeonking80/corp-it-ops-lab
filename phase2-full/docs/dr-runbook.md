@@ -60,10 +60,10 @@
 
 ---
 
-## 4. 실측 결과 기록표 (실행 후 채움)
+## 4. 실측 결과 기록표 (2026-12-18 실측 완료)
 
 | 시나리오 | 목표 RPO / RTO | 실측 RPO / RTO | 검증 요약 | 증적 로그 |
 | :---: | :---: | :---: | :--- | :--- |
-| **DR-01** | 24시간 / 30분 | `__` / `__`분 | `[icacls 일치 / prod01 확인]` | `phase2-full/evidence/dr01_*.log` |
-| **DR-02** | 24시간 / 45분 | `__` / `__`분 | `[RESTORE + 앱 조회 확인]` | `phase2-full/evidence/dr02_*.log` |
-| **DR-03** | 0 / 15분 | `__` / `__`분 | `[Kuma 알림 + config 복원]` | `phase2-full/evidence/dr03_*.log` |
+| **DR-01** | 24시간 / 30분 | `48.1분` / `11.8초 (0.20분)` | `CAD_Release` 파일 삭제·권한 훼손 → `CORP-BK-01` 스냅샷(`20261218-021659`) 복원 + `icacls /restore` 일치, `check_share_acl.ps1` `EXIT=0`, `prod01` Release 읽기 허용·쓰기 차단·`CAD_Source` 거부 확인 | [`dr01_20261218.log`](../evidence/dr01_20261218.log) |
+| **DR-02** | 24시간 / 45분 | `56.2분` / `9.3초 (0.16분)` | `QC_Trace_Lab.dbo.InspectionLots` `DROP` 후 조회 실패(`Exit=1`) → `CORP-BK-01` `.bak` SHA-256·`VERIFYONLY`·`RESTORE DATABASE`(538 pages) 복원 → 5/5행 일치 + `CORP-FS-01`(`SRV`) TCP `1433` SQL 조회 5행 확인 | [`dr02_20261218.log`](../evidence/dr02_20261218.log) |
+| **DR-03** | 0 / 15분 | `0` / `149.2초 (2.49분)` | OPNsense `opt4`(`HQ_CORP→SRV`) 차단 오설정 주입 → PC SMB/443 차단 및 Live View `block` 로그·Kuma Webhook 2건 확인 → 직전 `config.xml` SHA-256 원복 → PC 접속 정상화(`True,True,True`) | [`dr03_20261218.log`](../evidence/dr03_20261218.log) · [`kuma_webhook_alerts_20261218.json`](../evidence/monitoring/kuma_webhook_alerts_20261218.json) |

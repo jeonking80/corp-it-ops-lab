@@ -55,3 +55,17 @@ OPNsense 방화벽과 VLAN 8개(`MGMT`, `SRV`, `SRV_DB`, `HQ_CORP`, `YARD_OT`, `
   - [SQL Server `QC_Trace_Lab` Pull 백업·SHA-256 검증 로그 (`backup_mssql_pull_20261218-021823.json`)](./evidence/backup_mssql/backup_mssql_pull_20261218-021823.json)
   - [`M4_FINAL` `FW-09` 및 `:3001` 최종 검증 (`m4_kuma_fw_verify_20261218.json`)](./evidence/fw_matrix/m4_kuma_fw_verify_20261218.json)
   - [백업/점검 Windows 예약 작업 XML 템플릿 (`configs/scheduled_tasks/`)](./configs/scheduled_tasks/CORP-Pull-FileBackup-Daily.xml.example)
+
+## M5 (WO-06 후반) 실기 검증 현황
+
+- **실기 검증 결과:**
+  - **DR-01 (파일서버 데이터·NTFS ACL):** 실측 RPO `48.1분` (≤ 24시간) / 실측 RTO **`11.8초 (0.20분)`** (≤ 30분) — `CAD_Release` 파일 SHA-256 및 `icacls /restore` 100% 일치, `check_share_acl.ps1` `EXIT=0`, `prod01` Release 읽기 허용·쓰기 차단·`CAD_Source` 거부 확인
+  - **DR-02 (SQL Server 2022 `QC_Trace_Lab` DB):** 실측 RPO `56.2분` (≤ 24시간) / 실측 RTO **`9.3초 (0.16분)`** (≤ 45분) — `DROP TABLE` 후 조회 실패(`Exit=1`) 확인 → `CORP-BK-01` `.bak` SHA-256·`RESTORE VERIFYONLY`·`RESTORE DATABASE` 복원 → 5/5행 일치 및 `CORP-FS-01`(`SRV`) TCP `1433` SQL 조회 5행 확인
+  - **DR-03 (`HQ_CORP ↔ SRV` 방화벽 오설정):** 실측 RPO **`0`** / 실측 RTO **`149.2초 (2.49분)`** (≤ 15분) — OPNsense `opt4 → opt2` 차단 주입 후 `CORP-PC-001` SMB/443 차단·Live View `,block,` 로그·Kuma Webhook 2건 확인 → 직전 `config.xml` SHA-256 원복 → 접속 정상화(`True,True,True`)
+  - **보안/마스킹:** `tools/mask_check.ps1` **`0건`**
+- **검증 증적 바로가기:**
+  - [DR 리허설 런북 및 실측표 (`dr-runbook.md`)](./docs/dr-runbook.md)
+  - [DR-01 파일서버 데이터·NTFS ACL 복원 로그 (`dr01_20261218.log`)](./evidence/dr01_20261218.log)
+  - [DR-02 SQL Server `QC_Trace_Lab` DB 복원 로그 (`dr02_20261218.log`)](./evidence/dr02_20261218.log)
+  - [DR-03 OPNsense `HQ_CORP ↔ SRV` 방화벽 복원 로그 (`dr03_20261218.log`)](./evidence/dr03_20261218.log)
+  - [Uptime Kuma Webhook 알림 JSON (`kuma_webhook_alerts_20261218.json`)](./evidence/monitoring/kuma_webhook_alerts_20261218.json)

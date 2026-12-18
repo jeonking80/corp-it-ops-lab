@@ -107,4 +107,5 @@
 | **#11** | **M2 (WO-04 실기 마감)** | OPNsense 26.7 자동화(`configure_opnsense.py`, `run_m2_base_verify.ps1`), `M2_BASE` 39/39·DHCP 4/4·WireGuard 2/2 실측 증적, `config.masked.xml` 및 OPNsense 캡처 2종 | MERGED (`main`) |
 | **#12** | **M3 (WO-05 실기 마감)** | AD(`corp.internal`)·DNS/NTP, 3대 도메인 조인·GPO, 7개 공유 RBAC 0건·`HR_Finance` SACL(`4663`/`4670`), SQL Server 2022 `QC_Trace_Lab`, OPC UA `4840`, `-Stage ALL` 66/66 실측 증적 및 자동화 스크립트 3종 | MERGED (`main`) |
 | **#13** | **M4 (WO-06 전반 실기 마감)** | `CORP-MGMT-DOCKER` Uptime Kuma 7/7 + Webhook 알림 드릴, 비도메인 `CORP-BK-01` Pull 디스크(`.NET DriveInfo`)·파일/ACL·SQL 백업(`QC_Trace_Lab`), 예약 작업 XML 3종, `FW-09`·`:3001` 포함 방화벽 `67/67` 달성 및 전 VM `*_M4_ready` 체크포인트 | MERGED (`main`) |
-| **#14~** | **M5 ~ M6** | 로컬 Hyper-V Phase 2(`WO-06` 후반 DR-01~03 RTO 실측) 및 최종 패키징 PR | 진행 예정 (로컬 PC) |
+| **#14** | **M5 (WO-06 후반 실기 마감)** | DR-01(파일·NTFS ACL, RTO 11.8s)·DR-02(SQL `QC_Trace_Lab`, RTO 9.3s)·DR-03(OPNsense `HQ_CORP↔SRV` 오설정, RPO 0 / RTO 149.2s) 실측 로그 3건, Kuma Webhook 알림 JSON, `dr-runbook.md` 실측표 및 문서 갱신 | MERGED (`main`) |
+| **#15** | **M6** | 선택 확장 여부 확정·최종 마스킹/시크릿 감사·최종 패키징 PR | 진행 예정 |
