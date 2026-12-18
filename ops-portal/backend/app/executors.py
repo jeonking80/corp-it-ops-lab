@@ -51,10 +51,10 @@ VLAN_CATALOG: tuple[dict[str, Any], ...] = (
 )
 
 PORTFOLIO_LINKS: tuple[dict[str, str], ...] = (
-    {"name": "TradeFlow AI", "domain": "Export Sales Automation (OCR/RAG/Mock ERP)", "zone": "HQ_CORP (VLAN 30) + sales_vpn (VLAN 99)", "control": "Sales_Quotes RBAC, HTTPS 443 outbound control, DB 1433 denied"},
-    {"name": "WMS Lite", "domain": "Bonded Warehouse SaaS", "zone": "WH_BONDED (VLAN 50, Non-Domain)", "control": "Internal DNS 53 & SRV app 443 only; Internet & SMB 445 denied"},
-    {"name": "QC Trace", "domain": ".NET 8 + SQL Server 2022 Lot Inspection", "zone": "SRV_DB (VLAN 25)", "control": "SRV -> 1433 only, HQ_CORP -> 1433 denied, Pull backup + DR-02 9.3s"},
-    {"name": "HMI-MES", "domain": "OPC UA Equipment Control", "zone": "YARD_OT (VLAN 40)", "control": "Internet blocked, SRV -> OT:4840 & MGMT -> OT:22 only"},
+    {"name": "HQ Office & VPN", "domain": "Corporate Workstations & Remote Split Tunnel", "zone": "HQ_CORP (VLAN 30) + WG_VPN (VLAN 99)", "control": "AD/GPO, 7-share RBAC, HTTPS 443 outbound allowed, DB 1433 denied"},
+    {"name": "Bonded Warehouse Zone", "domain": "Non-Domain Warehouse Terminals", "zone": "WH_BONDED (VLAN 50, Non-Domain)", "control": "Internal DNS 53 & SRV HTTPS 443 only; Internet & SMB 445 denied"},
+    {"name": "Isolated SQL DB Tier", "domain": "SQL Server 2022 (QC_Trace_Lab)", "zone": "SRV_DB (VLAN 25)", "control": "SRV -> 1433 only, HQ_CORP -> 1433 denied, Pull backup + DR-02 9.3s"},
+    {"name": "Yard OT Zone", "domain": "OPC UA 4840 Industrial Segment", "zone": "YARD_OT (VLAN 40)", "control": "Internet blocked, SRV -> OT:4840 & MGMT -> OT:22 only"},
 )
 
 KUMA_MONITORS: tuple[dict[str, Any], ...] = (

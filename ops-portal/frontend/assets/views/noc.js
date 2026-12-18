@@ -63,7 +63,7 @@ export async function render(view) {
     <div class="page-head">
       <div>
         <h1 class="page-title">통합 관제 대시보드</h1>
-        <div class="page-sub">Hyper-V 8 VM 상태·전원 제어, 8-VLAN 토폴로지와 포트폴리오 연계, 방화벽 매트릭스, 모니터링·VPN 상태</div>
+        <div class="page-sub">Hyper-V 8 VM 상태·전원 제어, 8-VLAN 토폴로지와 구역별 보안 통제, 방화벽 매트릭스, 모니터링·VPN 상태</div>
       </div>
       <div class="page-actions">
         <label class="check"><input type="checkbox" id="noc-auto" checked> 30초 자동 새로고침</label>
@@ -96,7 +96,7 @@ export async function render(view) {
     </div>
 
     <div class="card mt-16">
-      <div class="card-head"><div class="card-title">기존 포트폴리오 4종 연계</div><span class="card-api">topology.portfolios</span></div>
+      <div class="card-head"><div class="card-title">핵심 업무 구역별 보안 통제</div><span class="card-api">topology.portfolios</span></div>
       <div class="grid g-4" id="portfolios">${loadingHtml()}</div>
     </div>
 

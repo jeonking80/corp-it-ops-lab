@@ -51,7 +51,7 @@
 
 ## 포트폴리오 제출용 산출물 (`deliverables/`)
 
-- [사람인 제출용 2장 개요서 PDF](./deliverables/corp-it-ops-lab-saramin-2page.pdf) ([HTML 원본](./deliverables/saramin_2page.html)) — 8-VLAN 토폴로지, 핵심 정량 KPI, 4개 기존 포트폴리오 연계, DR-01~03 실측, 대표 실기 캡처 3종
+- [사람인 제출용 2장 개요서 PDF](./deliverables/corp-it-ops-lab-saramin-2page.pdf) ([HTML 원본](./deliverables/saramin_2page.html)) — 8-VLAN 토폴로지, 핵심 검증 KPI, 업무 구역별 보안 통제 정책, DR-01~03 복구 검증, 대표 실기 캡처 3종
 - [상세 기술 설명서 PDF (7쪽)](./deliverables/corp-it-ops-lab-technical-guide.pdf) ([HTML 원본](./deliverables/technical_guide.html)) — 전체 아키텍처·방화벽 67/67·AD RBAC/SACL/SoD·Pull 백업·DR 타임라인·트러블슈팅 6건·`ops-portal`·실기 캡처 7종
 - [PDF 빌드 스크립트 (`build_pdfs.py`)](./deliverables/build_pdfs.py) — Playwright/Chromium 기반 A4 PDF 재생성 및 깨진 이미지·쪽수 검증
 

@@ -123,7 +123,7 @@
 
   <section>
     <h2><span class="no">01</span>프로젝트 개요</h2>
-    <p>기존에 만든 앱·AI·설비 포트폴리오 4종(TradeFlow AI, WMS Lite, QC Trace, HMI-MES)은 "프로그램을 만드는" 역량을 보여주지만, 그 프로그램이 놓일 <b>사내 네트워크·계정·권한·백업·복구</b>를 운영하는 역량은 보여주지 못했습니다. 이 프로젝트는 그 빈자리를 채우기 위해 제조·물류 기업(사무·현장·창고)의 사내 IT 환경을 Hyper-V 가상화 환경에 구축하고, 실제 장애를 주입해 진단·복구 시간을 측정했습니다.</p>
+    <p>제조·물류 기업(사무실·생산 현장·보세창고)에서는 업무 구역마다 보안 수준과 통신 요구가 다릅니다. 이 프로젝트는 단일 PC(Windows 11 Pro · Hyper-V) 안에 8개 VLAN · 8대 VM으로 사내 IT 인프라를 직접 구축하고, 방화벽 망 분리·AD 최소 권한 통제·비도메인 격리 Pull 백업·장애/재해 복구(DR)·통합 웹 운영 포털까지 전 과정을 실기 검증했습니다.</p>
     <ul>
       <li><b>Phase 1 (MVP):</b> VM 2대로 "생산팀 직원이 배포 도면 폴더를 못 연다"는 헬프데스크 장애 1건을 재현하고, 5단계 진단 스크립트로 원인을 분리한 뒤 최소 권한 1건만 복구했습니다.</li>
       <li><b>Phase 2 (Full Lab):</b> OPNsense 방화벽으로 8개 VLAN을 나누고, AD 도메인·7개 공유폴더 권한·감사·모니터링·격리 백업을 갖춘 뒤 DR 시나리오 3종의 복구 시간(RTO/RPO)을 검증했습니다.</li>
@@ -143,14 +143,14 @@
   </section>
 
   <section>
-    <h2><span class="no">02</span>기존 포트폴리오 4종과의 인프라 연계</h2>
+    <h2><span class="no">02</span>업무 구역별 네트워크·보안 통제 설계</h2>
     <table>
-      <thead><tr><th style="width:17%">포트폴리오</th><th style="width:22%">업무 영역</th><th style="width:24%">배치 구역</th><th>통제 정책</th></tr></thead>
+      <thead><tr><th style="width:17%">구역</th><th style="width:22%">대상 업무</th><th style="width:24%">배치 VLAN</th><th>핵심 통제 정책</th></tr></thead>
       <tbody>
-        <tr><td><b>TradeFlow AI</b></td><td>해외영업 자동화 (OCR/RAG/Mock ERP)</td><td><code>HQ_CORP</code> (VLAN 30) + 외근 <code>sales_vpn</code></td><td><code>Sales_Quotes</code> RBAC, 대외 API HTTPS 443 통제, DB 1433 직접 접근 차단</td></tr>
-        <tr><td><b>WMS Lite</b></td><td>보세창고 운영관리 SaaS</td><td><code>WH_BONDED</code> (VLAN 50, 도메인 비가입)</td><td>내부 DNS 53·SRV 앱 443·<code>WH_Bonded</code> 공유만 허용, 외부 인터넷 차단</td></tr>
-        <tr><td><b>QC Trace</b></td><td>.NET 8 + SQL Server 2022 검사 이력</td><td><code>SRV_DB</code> (VLAN 25)</td><td><code>SRV → SRV_DB:1433</code>만 허용, 사무망 직접 접근 차단, Pull 백업 + DR-02 복원</td></tr>
-        <tr><td><b>HMI-MES</b></td><td>OPC UA 설비 감시·제어</td><td><code>YARD_OT</code> (VLAN 40)</td><td>인터넷 전면 차단, <code>SRV → YARD_OT:4840</code>·<code>MGMT → OT:22</code>만 허용(역방향 차단)</td></tr>
+        <tr><td><b>사무망 · 원격</b></td><td>본사 사무 단말 · 외근/관리자 VPN</td><td><code>HQ_CORP</code> (VLAN 30) + <code>WG_VPN</code> (VLAN 99)</td><td>AD·GPO, 7공유 RBAC, 대외 HTTPS 443 허용, DB 1433 직접 접근 차단</td></tr>
+        <tr><td><b>보세창고 단말망</b></td><td>입출고·재고 단말</td><td><code>WH_BONDED</code> (VLAN 50, 도메인 비가입)</td><td>내부 DNS 53·SRV 앱 443·<code>WH_Bonded</code> 공유만 허용, 외부 인터넷 차단</td></tr>
+        <tr><td><b>데이터베이스망</b></td><td>SQL Server 2022 (<code>QC_Trace_Lab</code>)</td><td><code>SRV_DB</code> (VLAN 25)</td><td><code>SRV → SRV_DB:1433</code>만 허용, 사무망 직접 접근 차단, Pull 백업 + DR-02 복원</td></tr>
+        <tr><td><b>현장 설비망 (OT)</b></td><td>OPC UA 설비 프로토콜 (<code>4840</code>)</td><td><code>YARD_OT</code> (VLAN 40)</td><td>인터넷 전면 차단, <code>SRV → YARD_OT:4840</code>·<code>MGMT → OT:22</code>만 허용(역방향 차단)</td></tr>
       </tbody>
     </table>
   </section>
@@ -202,14 +202,14 @@
           <text x="380" y="190" fill="#0f172a">DB-01 .10</text>
           <text x="380" y="203" fill="#64748b">SQL Server 2022</text>
           <text x="380" y="219" fill="#64748b">QC_Trace_Lab</text>
-          <text x="380" y="231" font-weight="700" fill="#0e7490">QC Trace</text>
+          <text x="380" y="231" font-weight="700" fill="#0e7490">SRV→1433만 허용</text>
           <rect x="549" y="142" width="160" height="96" rx="6" fill="#ecfdf5" stroke="#34d399"/>
           <text x="559" y="159" font-size="10.5" font-weight="700" fill="#065f46">VLAN 30 · HQ_CORP</text>
           <text x="559" y="173" fill="#475569">10.10.30.0/24 · DHCP</text>
           <text x="559" y="190" fill="#0f172a">PC-001 (Win11 + vTPM)</text>
           <text x="559" y="203" fill="#64748b">도메인 가입 · GPO</text>
           <text x="559" y="219" fill="#64748b">사무망</text>
-          <text x="559" y="231" font-weight="700" fill="#047857">TradeFlow AI</text>
+          <text x="559" y="231" font-weight="700" fill="#047857">DB 1433 직접 차단</text>
           <!-- row 2 -->
           <line x1="92" y1="238" x2="92" y2="252" stroke="#cbd5e1"/>
           <rect x="12" y="252" width="216" height="92" rx="6" fill="#fff7ed" stroke="#fb923c"/>
@@ -217,13 +217,13 @@
           <text x="22" y="283" fill="#475569">10.10.40.0/24</text>
           <text x="22" y="300" fill="#0f172a">TEST-LNX .100 · OPC UA 4840</text>
           <text x="22" y="314" fill="#64748b">인터넷 차단 · SRV→4840만</text>
-          <text x="22" y="334" font-weight="700" fill="#c2410c">HMI-MES</text>
+          <text x="22" y="334" font-weight="700" fill="#c2410c">설비 제어망 · 인터넷 격리</text>
           <rect x="252" y="252" width="216" height="92" rx="6" fill="#fefce8" stroke="#facc15"/>
           <text x="262" y="269" font-size="10.5" font-weight="700" fill="#854d0e">VLAN 50 · WH_BONDED</text>
           <text x="262" y="283" fill="#475569">10.10.50.0/24 · 도메인 비가입</text>
           <text x="262" y="300" fill="#0f172a">TEST-LNX VLAN 전환 .100</text>
           <text x="262" y="314" fill="#64748b">DNS 53 · SRV 443만 허용</text>
-          <text x="262" y="334" font-weight="700" fill="#a16207">WMS Lite</text>
+          <text x="262" y="334" font-weight="700" fill="#a16207">창고 단말 · 인터넷 격리</text>
           <rect x="492" y="252" width="216" height="92" rx="6" fill="#fdf2f8" stroke="#f472b6"/>
           <text x="502" y="269" font-size="10.5" font-weight="700" fill="#9d174d">VLAN 60 · GUEST_WIFI</text>
           <text x="502" y="283" fill="#475569">10.10.60.0/24</text>
@@ -286,7 +286,7 @@
       <thead><tr><th style="width:17%">공유</th><th style="width:27%">용도</th><th class="c">G_IT</th><th class="c">G_Sales</th><th class="c">G_Design</th><th class="c">G_Prod</th><th class="c">G_WH</th><th class="c">G_Admin</th><th class="c">svc_backup</th></tr></thead>
       <tbody>
         <tr><td><code>Common_Notice</code></td><td>사내 공지·표준 양식</td><td class="c fc">Full</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rw">M</td><td class="c rx">R</td></tr>
-        <tr><td><code>Sales_Quotes</code></td><td>견적·수주·TradeFlow AI 문서</td><td class="c no-access">-</td><td class="c rw">M</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c rx">R</td></tr>
+        <tr><td><code>Sales_Quotes</code></td><td>영업 견적·수주 문서</td><td class="c no-access">-</td><td class="c rw">M</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c rx">R</td></tr>
         <tr><td><code>CAD_Source</code></td><td>CAD/CAM 원본 도면 (격리)</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rw">M</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rx">R</td></tr>
         <tr><td><code>CAD_Release</code></td><td>배포용 PDF/STEP 도면</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c rw">M</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c no-access">-</td><td class="c rx">R</td></tr>
         <tr><td><code>QC_Reports</code></td><td>용접·치수 검사 리포트</td><td class="c no-access">-</td><td class="c rx">R</td><td class="c rx">R</td><td class="c rw">M</td><td class="c rx">R</td><td class="c no-access">-</td><td class="c rx">R</td></tr>
@@ -412,7 +412,7 @@
     <table>
       <thead><tr><th style="width:24%">메뉴</th><th style="width:38%">주요 기능</th><th>API</th></tr></thead>
       <tbody>
-        <tr><td><b>1. 통합 관제 대시보드</b></td><td>8 VM 상태·Start/Stop, 8-VLAN 토폴로지(구역 클릭 시 출발·도착 규칙), 포트폴리오 연계, Kuma 7/7·Webhook, Live View 차단 로그, WireGuard, 67건 매트릭스 필터</td><td class="small"><code>GET /api/noc/overview · topology · firewall/matrix · firewall/live-blocks · wireguard · kuma/alerts</code>, <code>POST /api/noc/vms/{vm}/power</code></td></tr>
+        <tr><td><b>1. 통합 관제 대시보드</b></td><td>8 VM 상태·Start/Stop, 8-VLAN 토폴로지(구역 클릭 시 출발·도착 규칙), 구역별 보안 통제, Kuma 7/7·Webhook, Live View 차단 로그, WireGuard, 67건 매트릭스 필터</td><td class="small"><code>GET /api/noc/overview · topology · firewall/matrix · firewall/live-blocks · wireguard · kuma/alerts</code>, <code>POST /api/noc/vms/{vm}/power</code></td></tr>
         <tr><td><b>2. AD · 공유 권한 · 감사</b></td><td>디렉터리, 입사·전배·퇴사 프리뷰 → SoD 위반 차단 → DC-01 실행, 7공유 ACL 점검, HR_Finance 4663/4670</td><td class="small"><code>GET /api/ad/directory</code>, <code>POST /api/ad/lifecycle/plan · execute</code>, <code>GET /api/fs/acl/check · audit/hr-events</code></td></tr>
         <tr><td><b>3. 헬프데스크 진단 · 복구</b></td><td>INC-2026-001 5단계 진단(0/10/20/30/40), 원인 A/B/C 주입, 최소 복구 + 세션 초기화 + 이중 검증, 실기 캡처 갤러리</td><td class="small"><code>POST /api/helpdesk/diagnose · inject-fault · remediate</code>, <code>GET /api/evidence/screenshots</code></td></tr>
         <tr><td><b>4. 격리 Pull 백업 관리</b></td><td>BK-01 상태, 5서버 10볼륨 사용률 바(80/90%), 7공유 + icacls, SQL .bak·SHA-256·VERIFYONLY, 예약 작업 3종, 실시간 실행</td><td class="small"><code>GET /api/backup/status</code>, <code>POST /api/backup/disk-check/run · files/run · sql/run</code></td></tr>
