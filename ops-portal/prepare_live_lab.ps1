@@ -94,7 +94,7 @@ function Wait-LabSshReady {
     while ((Get-Date) -lt $deadline) {
         $probe = Test-LabSshReady -User $User -TargetHost $TargetHost -Command $Command
         if ($probe.Ready) {
-            Write-Output "[READY] $Label SSH (${User}@${TargetHost}): $($probe.Output)"
+            Write-Information -MessageData "[READY] $Label SSH (${User}@${TargetHost}): $($probe.Output)" -InformationAction Continue
             return [PSCustomObject]@{ Ready = $true; Detail = $probe.Output }
         }
         $lastOut = $probe.Output
@@ -138,7 +138,7 @@ function Wait-LabVmReady {
                 }
             }
             if (@($probe.Missing).Count -eq 0) {
-                Write-Output "[READY] $VmName PowerShell Direct ($($probe.HostName))"
+                Write-Information -MessageData "[READY] $VmName PowerShell Direct ($($probe.HostName))" -InformationAction Continue
                 return [PSCustomObject]@{ Ready = $true; Detail = "Host=$($probe.HostName)" }
             }
             $lastErr = "Waiting for services: $($probe.Missing -join ', ')"
