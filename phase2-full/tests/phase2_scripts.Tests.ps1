@@ -294,6 +294,26 @@ Describe 'Pull Disk Threshold & CollectorHost Helper (Get-DiskAlertStatus / Get-
         ($kumaTargets | Where-Object { $_.Host -eq 'CORP-MGMT-DOCKER' }).OsType | Should -Be 'LocalLinux'
         ($kumaTargets | Where-Object { $_.Host -eq 'CORP-BK-01' }).OsType | Should -Be 'Windows'
     }
+
+    It 'ignores leading SSH/stderr warning lines and Filesystem header in ConvertFrom-DfOutput' {
+        $raw = @(
+            'load pubkey "C:\ProgramData\CorpBackupSsh\id_ed25519": invalid format',
+            'Warning: Permanently added ''10.10.10.15'' (ED25519) to the list of known hosts.',
+            'Filesystem     1G-blocks  Used Available Capacity Mounted on',
+            '/dev/sda2            38G    4G       32G      11% /',
+            '/dev/sda1             2G    1G        1G      15% /boot'
+        )
+        $parsed = ConvertFrom-DfOutput -RawLines $raw
+        $parsed.Count | Should -Be 2
+        $parsed[0].Volume | Should -Be '/'
+        $parsed[0].SizeGB | Should -Be 38
+        $parsed[0].FreeGB | Should -Be 32
+        $parsed[0].UsedPercent | Should -Be 11
+        $parsed[1].Volume | Should -Be '/boot'
+        $parsed[1].SizeGB | Should -Be 2
+        $parsed[1].FreeGB | Should -Be 1
+        $parsed[1].UsedPercent | Should -Be 15
+    }
 }
 
 Describe 'Connectivity Matrix Helpers (Compare-MatrixRowResult / Select-MatrixRow)' {
