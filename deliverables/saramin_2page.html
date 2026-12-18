@@ -110,18 +110,18 @@
       </ul>
     </div>
     <div class="box">
-      <h3>기존 포트폴리오 4종과의 인프라 연계</h3>
+      <h3>핵심 업무 구역별 보안 통제</h3>
       <table>
         <colgroup><col style="width:23%"><col style="width:26%"><col style="width:51%"></colgroup>
-        <thead><tr><th>프로젝트</th><th>배치 구역</th><th>핵심 통제</th></tr></thead>
+        <thead><tr><th>구역</th><th>배치 VLAN</th><th>핵심 통제</th></tr></thead>
         <tbody>
-          <tr><td class="nowrap"><b>TradeFlow AI</b></td><td>HQ_CORP · VPN</td><td>Sales_Quotes RBAC, HTTPS 443</td></tr>
-          <tr><td class="nowrap"><b>WMS Lite</b></td><td>WH_BONDED</td><td>도메인 비가입, DNS·443만 허용</td></tr>
-          <tr><td class="nowrap"><b>QC Trace</b></td><td>SRV_DB</td><td>SRV→1433 허용, <span class="nowrap">Pull 백업·DR-02</span></td></tr>
-          <tr><td class="nowrap"><b>HMI-MES</b></td><td>YARD_OT</td><td>인터넷 차단, SRV→4840만 허용</td></tr>
+          <tr><td class="nowrap"><b>사무망 · 원격</b></td><td>HQ_CORP · VPN</td><td>AD·GPO, 공유 RBAC, DB 1433 차단</td></tr>
+          <tr><td class="nowrap"><b>창고 단말망</b></td><td>WH_BONDED</td><td>도메인 비가입, 내부 DNS·443만 허용</td></tr>
+          <tr><td class="nowrap"><b>DB 전용망</b></td><td>SRV_DB</td><td>SRV→1433만 허용, <span class="nowrap">Pull 백업·DR-02</span></td></tr>
+          <tr><td class="nowrap"><b>현장 OT망</b></td><td>YARD_OT</td><td>인터넷 차단, <span class="nowrap">SRV→OPC UA 4840만</span></td></tr>
         </tbody>
       </table>
-      <p class="small muted" style="margin-top:1.3mm">애플리케이션 개발을 넘어 운영 환경의 망 분리·권한 통제·백업·장애 복구까지 통합 설계·운영할 수 있음을 검증했습니다.</p>
+      <p class="small muted" style="margin-top:1.3mm">모든 구역은 OPNsense 인터페이스별 Default Deny(Block + Log)를 적용해 미허가 트래픽을 원천 차단합니다.</p>
     </div>
   </div>
 
@@ -174,14 +174,14 @@
         <text x="384" y="102" font-size="8" fill="#64748b">10.10.25.0/24</text>
         <text x="384" y="117" fill="#0f172a">DB-01 · SQL Server 2022</text>
         <text x="384" y="130" fill="#0f172a">QC_Trace_Lab (1433)</text>
-        <text x="384" y="149" font-weight="700" fill="#0e7490">QC Trace</text>
+        <text x="384" y="149" font-weight="700" fill="#0e7490">SRV→1433만 허용</text>
 
         <rect x="554" y="74" width="152" height="84" rx="6" fill="#ecfdf5" stroke="#34d399"/>
         <text x="564" y="90" font-size="9.8" font-weight="700" fill="#065f46">VLAN 30 · HQ_CORP</text>
         <text x="564" y="102" font-size="8" fill="#64748b">10.10.30.0/24 · DHCP</text>
         <text x="564" y="117" fill="#0f172a">PC-001 · 도메인 · GPO</text>
         <text x="564" y="130" fill="#0f172a">본사 사무망 단말</text>
-        <text x="564" y="149" font-weight="700" fill="#047857">TradeFlow AI</text>
+        <text x="564" y="149" font-weight="700" fill="#047857">DB 1433 직접 차단</text>
 
         <!-- Row 2 Drops -->
         <line x1="126" y1="168" x2="126" y2="176" stroke="#64748b" stroke-width="1.4"/>
@@ -192,13 +192,13 @@
         <text x="24" y="192" font-size="9.8" font-weight="700" fill="#9a3412">VLAN 40 · YARD_OT (현장)</text>
         <text x="24" y="205" font-size="8" fill="#64748b">10.10.40.0/24</text>
         <text x="24" y="222" fill="#0f172a">OPC UA 4840 · 인터넷 차단 · SRV→4840만</text>
-        <text x="24" y="247" font-weight="700" fill="#c2410c">HMI-MES</text>
+        <text x="24" y="247" font-weight="700" fill="#c2410c">설비 제어망 · 인터넷 격리</text>
 
         <rect x="248" y="176" width="224" height="82" rx="6" fill="#fefce8" stroke="#facc15"/>
         <text x="258" y="192" font-size="9.8" font-weight="700" fill="#854d0e">VLAN 50 · WH_BONDED (보세창고)</text>
         <text x="258" y="205" font-size="8" fill="#64748b">10.10.50.0/24</text>
         <text x="258" y="222" fill="#0f172a">도메인 비가입 · 내부 DNS·HTTPS 443만 허용</text>
-        <text x="258" y="247" font-weight="700" fill="#a16207">WMS Lite</text>
+        <text x="258" y="247" font-weight="700" fill="#a16207">창고 단말 · 인터넷 격리</text>
 
         <rect x="482" y="176" width="224" height="82" rx="6" fill="#fdf2f8" stroke="#f472b6"/>
         <text x="492" y="192" font-size="9.8" font-weight="700" fill="#9d174d">VLAN 60 · GUEST_WIFI (방문객)</text>
